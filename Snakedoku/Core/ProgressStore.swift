@@ -23,6 +23,8 @@ struct ProgressData: Codable, Equatable {
     var needles: Int = ProgressData.startingNeedles
     var seenPrologue: Bool = false
     var run: SavedRun? = nil
+    /// Id of Purl's chosen yarn colour.
+    var yarn: String = Yarn.terracotta.id
 
     static let startingNeedles = 3
     static let needlesPerChapter = 3
@@ -39,6 +41,7 @@ struct ProgressData: Codable, Equatable {
         needles = try c.decodeIfPresent(Int.self, forKey: .needles) ?? ProgressData.startingNeedles
         seenPrologue = try c.decodeIfPresent(Bool.self, forKey: .seenPrologue) ?? false
         run = try c.decodeIfPresent(SavedRun.self, forKey: .run)
+        yarn = try c.decodeIfPresent(String.self, forKey: .yarn) ?? Yarn.terracotta.id
     }
 }
 
@@ -105,6 +108,18 @@ final class ProgressStore: ObservableObject {
 
     func addNeedles(_ count: Int) {
         data.needles += max(0, count)
+        save()
+    }
+
+    /// Purl's yarn: the chosen one if owned, terracotta otherwise.
+    var yarn: Yarn {
+        let chosen = Yarn.find(data.yarn)
+        return chosen.isOwned(nextLevel: data.level) ? chosen : .terracotta
+    }
+
+    func chooseYarn(_ yarn: Yarn) {
+        guard yarn.isOwned(nextLevel: data.level), data.yarn != yarn.id else { return }
+        data.yarn = yarn.id
         save()
     }
 

@@ -2,10 +2,12 @@ import SwiftUI
 
 /// 24 levels make one chapter quilt. Chapters 1–10 tell Nine's story; after that
 /// the quilts are seasonal.
-struct Chapter: Equatable, Hashable {
+struct Chapter: Equatable, Hashable, Identifiable {
     static let size = 24
 
     let number: Int
+
+    var id: Int { number }
 
     init(number: Int) {
         self.number = max(1, number)

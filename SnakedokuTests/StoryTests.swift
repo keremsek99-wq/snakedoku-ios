@@ -119,3 +119,96 @@ final class ProgressUpgradeTests: XCTestCase {
         XCTAssertNil(store.savedRun(for: 1))
     }
 }
+
+final class YarnTests: XCTestCase {
+    func testOneYarnPerStoryChapter() {
+        XCTAssertEqual(Yarn.all.count, 11)
+        XCTAssertEqual(Set(Yarn.all.map(\.id)).count, Yarn.all.count)
+        for n in 1...10 { XCTAssertNotNil(Yarn.earned(by: n), "chapter \(n)") }
+        XCTAssertNil(Yarn.earned(by: 0))
+        XCTAssertNil(Yarn.earned(by: 11))
+    }
+
+    func testOwnership() {
+        let sage = Yarn.find("sage")
+        XCTAssertTrue(Yarn.terracotta.isOwned(nextLevel: 1))
+        XCTAssertFalse(sage.isOwned(nextLevel: 24))
+        XCTAssertTrue(sage.isOwned(nextLevel: 25))
+        XCTAssertEqual(Yarn.find("nope"), .terracotta)
+    }
+
+    func testChoosingNeedsOwnership() {
+        var seed = ProgressData()
+        seed.level = 10
+        let store = ProgressStore(fileURL: nil, seed: seed)
+        store.chooseYarn(Yarn.find("sage"))
+        XCTAssertEqual(store.yarn, .terracotta)
+        store.recordLevel(24, hints: 0)
+        store.chooseYarn(Yarn.find("sage"))
+        XCTAssertEqual(store.yarn.id, "sage")
+    }
+
+    func testOldFilesGetTerracotta() throws {
+        let data = try JSONDecoder().decode(ProgressData.self, from: Data(#"{"level":3}"#.utf8))
+        XCTAssertEqual(data.yarn, "terracotta")
+    }
+}
+
+final class MonthQuiltTests: XCTestCase {
+    private var calendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "Europe/Istanbul")!
+        return c
+    }
+
+    func testCalendarLayout() {
+        let december = MonthQuilt(year: 2026, month: 12)
+        XCTAssertEqual(december.dayCount(calendar: calendar), 31)
+        XCTAssertEqual(december.leadingBlanks(calendar: calendar), 1) // 01.12.2026 is a Tuesday
+        let february = MonthQuilt(year: 2027, month: 2)
+        XCTAssertEqual(february.dayCount(calendar: calendar), 28)
+        XCTAssertEqual(february.leadingBlanks(calendar: calendar), 0) // 01.02.2027 is a Monday
+        XCTAssertEqual(december.key(day: 5), "2026-12-05")
+        XCTAssertEqual(MonthQuilt(dayKey: "2027-03-09"), MonthQuilt(year: 2027, month: 3))
+    }
+
+    func testMonthsNewestFirst() {
+        let results = ["2026-11-30": DailyResult(seconds: 60, hints: 0),
+                       "2026-12-02": DailyResult(seconds: 60, hints: 0),
+                       "2026-12-03": DailyResult(seconds: 60, hints: 0)]
+        let today = calendar.date(from: DateComponents(year: 2027, month: 1, day: 2, hour: 12))!
+        let months = MonthQuilt.months(with: results, today: today, calendar: calendar)
+        XCTAssertEqual(months.map(\.id), ["2027-01", "2026-12", "2026-11"])
+        XCTAssertEqual(MonthQuilt(year: 2026, month: 12).stitched(in: results), 2)
+    }
+
+    func testEveryDayKeyHasAPuzzle() {
+        let store = PackStore(bundle: .main)
+        XCTAssertNotNil(store.daily(forKey: "2026-12-05"))
+        XCTAssertNotNil(store.daily(forKey: "2027-06-15"))
+        XCTAssertNil(store.daily(forKey: "not-a-day"))
+    }
+}
+
+final class TutorialTests: XCTestCase {
+    func testGuideRunsFromButtonOneTowardButtonTwo() {
+        let store = PackStore(bundle: .main)
+        for n in 1...3 {
+            guard let puzzle = store.level(n) else { return XCTFail("level \(n)") }
+            let guide = PatchDesign.tutorialGuide(for: puzzle)
+            XCTAssertEqual(guide.first, puzzle.startCell)
+            XCTAssertGreaterThan(guide.count, 1)
+            XCTAssertLessThanOrEqual(guide.count, 6)
+            XCTAssertEqual(Array(puzzle.solution.prefix(guide.count)), guide)
+            if guide.count < 6 { XCTAssertEqual(puzzle.numbers[guide.last!], 2) }
+        }
+    }
+
+    func testPointAlongPolyline() {
+        let points = [CGPoint(x: 0, y: 0), CGPoint(x: 10, y: 0), CGPoint(x: 10, y: 10)]
+        XCTAssertEqual(TutorialHand.point(along: points, at: 0), CGPoint(x: 0, y: 0))
+        XCTAssertEqual(TutorialHand.point(along: points, at: 0.5), CGPoint(x: 10, y: 0))
+        XCTAssertEqual(TutorialHand.point(along: points, at: 0.75), CGPoint(x: 10, y: 5))
+        XCTAssertEqual(TutorialHand.point(along: points, at: 1), CGPoint(x: 10, y: 10))
+    }
+}

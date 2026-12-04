@@ -108,6 +108,12 @@ jobs:
           shot 08-wake 6 -seedState empty -screen prologue -prologueScene 2
           shot 09-daily 7 -seedState sample -screen daily
           shot 10-album 6 -seedState sample -screen album
+          shot 11-dailydone 9 -seedState sample -screen dailydone
+          shot 12-memory1 7 -seedState sample -screen memory -level 24 -memoryFrame 0
+          shot 13-memory2 7 -seedState sample -screen memory -level 48 -memoryFrame 1
+          shot 14-memory3 7 -seedState sample -screen memory -level 72 -memoryFrame 2
+          shot 15-threads 6 -seedState sample -screen threads
+          shot 16-tutorial 7 -seedState empty -screen level -level 1
 
       - name: Publish screenshots to ci-screenshots branch
         if: success()

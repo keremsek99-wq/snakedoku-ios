@@ -45,11 +45,12 @@ enum Art {
     // MARK: - Purl
 
     /// Purl's head: a yarn ball with button eyes and Nine's needle stuck in it.
-    static func purlHead(_ c: GraphicsContext, center p: CGPoint, radius hr: CGFloat, direction d: CGVector, mood: PurlMood) {
+    static func purlHead(_ c: GraphicsContext, center p: CGPoint, radius hr: CGFloat, direction d: CGVector, mood: PurlMood,
+                         yarn: Yarn = .terracotta) {
         let lw = hr * 0.13
         let head = Path(ellipseIn: CGRect(x: p.x - hr, y: p.y - hr, width: hr * 2, height: hr * 2))
-        c.fill(head, with: .color(Theme.yarn))
-        c.stroke(head, with: .color(Theme.yarnDark), lineWidth: lw)
+        c.fill(head, with: .color(yarn.main))
+        c.stroke(head, with: .color(yarn.dark), lineWidth: lw)
 
         var needle = Path()
         needle.move(to: CGPoint(x: p.x - hr * 0.2, y: p.y - hr * 0.55))
@@ -97,34 +98,34 @@ enum Art {
             knot.addCurve(to: CGPoint(x: x + k * 1.3, y: y - k * 0.4),
                           control1: CGPoint(x: x - k * 0.7, y: y + k),
                           control2: CGPoint(x: x + k * 0.2, y: y - k * 0.9))
-            c.stroke(knot, with: .color(Theme.yarnDark), style: StrokeStyle(lineWidth: lw * 1.1, lineCap: .round))
+            c.stroke(knot, with: .color(yarn.dark), style: StrokeStyle(lineWidth: lw * 1.1, lineCap: .round))
         }
     }
 
     /// A length of yarn body along an SVG path: rim, body and twist.
-    static func yarn(_ c: GraphicsContext, _ d: String, width: CGFloat) {
-        stroke(c, d, Theme.yarnDark, width * 1.25)
-        stroke(c, d, Theme.yarn, width)
-        stroke(c, d, Theme.yarnLight, width * 0.22, dash: [width * 0.22, width * 0.4])
+    static func yarn(_ c: GraphicsContext, _ d: String, width: CGFloat, yarn: Yarn = .terracotta) {
+        stroke(c, d, yarn.dark, width * 1.25)
+        stroke(c, d, yarn.main, width)
+        stroke(c, d, yarn.light, width * 0.22, dash: [width * 0.22, width * 0.4])
     }
 
     /// Full-body Purl in a 220 x 170 box.
-    static func purl(_ c: GraphicsContext, mood: PurlMood = .normal) {
-        yarn(c, "M20 140c30-40 70 10 100-30s50-30 60-60", width: 24)
-        stroke(c, "M8 150c-6 6 -2 14 6 12", Theme.yarn, 5)
-        purlHead(c, center: CGPoint(x: 180, y: 46), radius: 30, direction: CGVector(dx: 0.2, dy: -1), mood: mood)
+    static func purl(_ c: GraphicsContext, mood: PurlMood = .normal, yarn colour: Yarn = .terracotta) {
+        yarn(c, "M20 140c30-40 70 10 100-30s50-30 60-60", width: 24, yarn: colour)
+        stroke(c, "M8 150c-6 6 -2 14 6 12", colour.main, 5)
+        purlHead(c, center: CGPoint(x: 180, y: 46), radius: 30, direction: CGVector(dx: 0.2, dy: -1), mood: mood, yarn: colour)
     }
 
     /// Purl peeking over an edge, 74 x 60 box.
-    static func purlPeek(_ c: GraphicsContext) {
-        yarn(c, "M6 52c10-14 26-14 34-4s20 8 26-6", width: 12)
-        purlHead(c, center: CGPoint(x: 62, y: 26), radius: 13, direction: CGVector(dx: 0.4, dy: -1), mood: .normal)
+    static func purlPeek(_ c: GraphicsContext, yarn colour: Yarn = .terracotta) {
+        yarn(c, "M6 52c10-14 26-14 34-4s20 8 26-6", width: 12, yarn: colour)
+        purlHead(c, center: CGPoint(x: 62, y: 26), radius: 13, direction: CGVector(dx: 0.4, dy: -1), mood: .normal, yarn: colour)
     }
 
     /// Purl stretching after a finished patch, 96 x 72 box.
-    static func purlHappy(_ c: GraphicsContext) {
-        yarn(c, "M8 62c14-4 22-18 38-14s22 6 30-10", width: 12)
-        purlHead(c, center: CGPoint(x: 78, y: 30), radius: 15, direction: CGVector(dx: 0.3, dy: -1), mood: .happy)
+    static func purlHappy(_ c: GraphicsContext, yarn colour: Yarn = .terracotta) {
+        yarn(c, "M8 62c14-4 22-18 38-14s22 6 30-10", width: 12, yarn: colour)
+        purlHead(c, center: CGPoint(x: 78, y: 30), radius: 15, direction: CGVector(dx: 0.3, dy: -1), mood: .happy, yarn: colour)
     }
 
     // MARK: - Nine (170 x 170 box)
@@ -150,6 +151,48 @@ enum Art {
         stroke(c, "M74 98q11 9 22 0", Theme.yarnDark, 2.6)
         circle(c, 62, 94, 5, Theme.rose.opacity(0.6))
         circle(c, 108, 94, 5, Theme.rose.opacity(0.6))
+    }
+
+    // MARK: - Ada, the granddaughter (170 x 170 box)
+
+    static func ada(_ c: GraphicsContext) {
+        fill(c, "M48 170c2-34 16-50 37-50s35 16 37 50z", Color(hex: 0xD98C8C))
+        stroke(c, "M70 124l15 12 15-12", Color(hex: 0xB86F6F), 3)
+        circle(c, 50, 92, 12, Color(hex: 0x5A3A2A))
+        circle(c, 120, 92, 12, Color(hex: 0x5A3A2A))
+        circle(c, 85, 84, 31, Color(hex: 0xF0C4A0))
+        fill(c, "M54 86c-4-30 12-46 31-46s35 16 31 46c-6-16-16-22-31-22s-25 6-31 22z", Color(hex: 0x5A3A2A))
+        fill(c, "M42 84l-8-6v14zM128 84l8-6v14z", Theme.yarn)
+        circle(c, 74, 88, 3.2, Theme.ink)
+        circle(c, 96, 88, 3.2, Theme.ink)
+        stroke(c, "M76 100q9 8 18 0", Theme.yarnDark, 2.6)
+        circle(c, 64, 98, 4.5, Theme.rose.opacity(0.6))
+        circle(c, 106, 98, 4.5, Theme.rose.opacity(0.6))
+    }
+
+    // MARK: - Dede, the grandfather (170 x 170 box)
+
+    static func dede(_ c: GraphicsContext) {
+        fill(c, "M26 170c4-40 28-60 59-60s55 20 59 60z", Color(hex: 0x3D5A80))
+        stroke(c, "M70 112l15 16 15-16", Color(hex: 0x2C4260), 3)
+        circle(c, 51, 82, 6, Color(hex: 0xE2AE88))
+        circle(c, 119, 82, 6, Color(hex: 0xE2AE88))
+        circle(c, 85, 80, 34, Color(hex: 0xE2AE88))
+        // Flat cap.
+        fill(c, "M50 66c2-22 17-32 35-32s33 10 35 32z", Color(hex: 0x6E5F50))
+        ellipse(c, 92, 66, 42, 7, Color(hex: 0x55483C))
+        stroke(c, "M68 84q5-4 10 0M92 84q5-4 10 0", Theme.ink, 2.2)
+        circle(c, 85, 92, 5, Color(hex: 0xD39A73))
+        // White moustache.
+        fill(c, "M66 100c6-8 14-8 19-2c5-6 13-6 19 2c-6 6-14 6-19 1c-5 5-13 5-19-1z", Color(hex: 0xF2EEE6))
+    }
+
+    /// A context moved to (x, y) and scaled, for placing a figure inside a scene.
+    static func place(_ c: GraphicsContext, _ x: CGFloat, _ y: CGFloat, _ scale: CGFloat) -> GraphicsContext {
+        var k = c
+        k.translateBy(x: x, y: y)
+        k.scaleBy(x: scale, y: scale)
+        return k
     }
 
     // MARK: - Düğüm the kitten (170 x 170 box)
@@ -210,14 +253,14 @@ struct ArtView: View {
 }
 
 extension ArtView {
-    static func purl(mood: PurlMood = .normal) -> ArtView {
-        ArtView(box: CGSize(width: 220, height: 170)) { Art.purl($0, mood: mood) }
+    static func purl(mood: PurlMood = .normal, yarn: Yarn = .terracotta) -> ArtView {
+        ArtView(box: CGSize(width: 220, height: 170)) { Art.purl($0, mood: mood, yarn: yarn) }
     }
-    static func purlPeek() -> ArtView {
-        ArtView(box: CGSize(width: 74, height: 60)) { Art.purlPeek($0) }
+    static func purlPeek(yarn: Yarn = .terracotta) -> ArtView {
+        ArtView(box: CGSize(width: 74, height: 60)) { Art.purlPeek($0, yarn: yarn) }
     }
-    static func purlHappy() -> ArtView {
-        ArtView(box: CGSize(width: 96, height: 72)) { Art.purlHappy($0) }
+    static func purlHappy(yarn: Yarn = .terracotta) -> ArtView {
+        ArtView(box: CGSize(width: 96, height: 72)) { Art.purlHappy($0, yarn: yarn) }
     }
     static func nine() -> ArtView {
         ArtView(box: CGSize(width: 170, height: 170)) { Art.nine($0) }

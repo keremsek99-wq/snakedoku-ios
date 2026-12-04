@@ -7,7 +7,7 @@ enum Session: Hashable {
 
 /// States CI opens straight into for screenshots.
 enum DebugScene: String, Hashable {
-    case tangle, spools, patch, chapter
+    case tangle, spools, patch, chapter, memory
 }
 
 struct GameView: View {
@@ -34,6 +34,7 @@ struct GameView: View {
     @State private var showNeedleBox = false
     @State private var showPatch = false
     @State private var showChapter = false
+    @State private var showMemory = false
     @State private var prepared = false
 
     static let spoolsPerLevel = 3
@@ -45,7 +46,7 @@ struct GameView: View {
         let puzzle: Puzzle
         switch session {
         case .daily(let key):
-            puzzle = PackStore.shared.dailies[key] ?? PackStore.shared.daily(for: Date()) ?? PackStore.shared.levels[0]
+            puzzle = PackStore.shared.daily(forKey: key) ?? PackStore.shared.daily(for: Date()) ?? PackStore.shared.levels[0]
         case .levels:
             puzzle = PackStore.shared.level(startLevel) ?? PackStore.shared.levels[0]
         }
@@ -61,16 +62,22 @@ struct GameView: View {
     }
     private var chapter: Chapter { Chapter(level: levelNumber) }
     private var locked: Bool {
-        solved || mood == .tangled || showOutOfSpools || showNeedleBox || showPatch || showChapter
+        solved || mood == .tangled || showOutOfSpools || showNeedleBox || showPatch || showChapter || showMemory
     }
 
     private var design: PatchDesign {
         switch session {
-        case .daily:
-            return PatchDesign.forDaily(puzzle)
+        case .daily(let key):
+            return PatchDesign.forDaily(puzzle, key: key)
         case .levels:
             return PatchDesign.forLevel(levelNumber) ?? PatchDesign(puzzle: puzzle, palette: chapter.palette)
         }
+    }
+
+    /// Levels 1–3 show a hand tracing the first run.
+    private var guide: [Int] {
+        guard !isDaily, levelNumber <= 3, !solved else { return [] }
+        return PatchDesign.tutorialGuide(for: puzzle)
     }
 
     private var title: String {
@@ -117,6 +124,15 @@ struct GameView: View {
                                   onReplayTune: { playTune(startingIn: 0, spread: revealDuration) })
                     .transition(.move(edge: .bottom))
             }
+            if showMemory {
+                MemoryView(chapter: chapter, onDone: {
+                    withAnimation(.easeInOut(duration: 0.35)) {
+                        showMemory = false
+                        showChapter = true
+                    }
+                })
+                .transition(.opacity)
+            }
             if showChapter {
                 ChapterCompleteView(chapter: chapter, onContinue: { load(level: chapter.lastLevel + 1) })
                     .transition(.opacity)
@@ -153,7 +169,7 @@ struct GameView: View {
                 } else {
                     HStack(spacing: 2) {
                         ForEach(0..<GameView.spoolsPerLevel, id: \.self) { i in
-                            SpoolIcon(full: i < spools)
+                            SpoolIcon(full: i < spools, yarn: progress.yarn)
                         }
                     }
                     .accessibilityElement(children: .ignore)
@@ -189,7 +205,7 @@ struct GameView: View {
 
     private var boardArea: some View {
         BoardView(puzzle: puzzle, path: board.path, reveal: reveal, design: design, hintCells: hintCells,
-                  flashCell: flashCell, mood: mood,
+                  flashCell: flashCell, mood: mood, yarn: progress.yarn, guide: guide,
                   onTouch: { cell, first in touch(cell, first: first) },
                   onRelease: {
                       tracking = false
@@ -349,6 +365,12 @@ struct GameView: View {
             reveal = 1
             mood = .happy
             showChapter = true
+        case .memory:
+            board.applyHint(steps: puzzle.cellCount)
+            finalSeconds = 60
+            reveal = 1
+            mood = .happy
+            showMemory = true
         }
     }
 
@@ -532,8 +554,15 @@ struct GameView: View {
     }
 
     private func next() {
-        if !isDaily, Chapter.isLastPatch(levelNumber), !showChapter {
-            withAnimation(.easeInOut(duration: 0.35)) { showChapter = true }
+        if !isDaily, Chapter.isLastPatch(levelNumber), !showChapter, !showMemory {
+            withAnimation(.easeInOut(duration: 0.35)) {
+                showPatch = false
+                if Memories.has(chapter) {
+                    showMemory = true
+                } else {
+                    showChapter = true
+                }
+            }
             return
         }
         load(level: levelNumber + 1)
@@ -554,6 +583,7 @@ struct GameView: View {
         withAnimation(.easeInOut(duration: 0.3)) {
             showPatch = false
             showChapter = false
+            showMemory = false
         }
     }
 

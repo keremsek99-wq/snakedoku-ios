@@ -94,6 +94,18 @@ struct PatchDesign {
         return pairs.sorted { $0.0 < $1.0 }.map { $0.1 }
     }
 
+    /// Cells the tutorial hand traces: from button 1 along the solution to
+    /// button 2, at most `limit` cells.
+    static func tutorialGuide(for puzzle: Puzzle, limit: Int = 6) -> [Int] {
+        var out: [Int] = []
+        for (i, cell) in puzzle.solution.enumerated() {
+            out.append(cell)
+            if out.count >= limit { break }
+            if i > 0, puzzle.numbers[cell] != nil { break }
+        }
+        return out
+    }
+
     /// FNV-1a; Swift's own hashValue changes between launches.
     static func stableHash(_ text: String) -> UInt64 {
         var hash: UInt64 = 0xcbf29ce484222325
@@ -117,14 +129,19 @@ struct PatchDesign {
         return design
     }
 
-    static func forDaily(_ puzzle: Puzzle) -> PatchDesign {
-        let key = puzzle.id
-        if let hit = cache[key] { return hit }
-        // Daily patches take the colours of the chapter matching the puzzle's month.
-        let parts = puzzle.id.split(separator: "-")
-        let month = parts.count >= 3 ? (Int(parts[2]) ?? 1) : 1
+    static func forDaily(_ puzzle: Puzzle, key: String) -> PatchDesign {
+        let cacheKey = "D:" + key
+        if let hit = cache[cacheKey] { return hit }
+        // Daily patches take the colours of the chapter matching the day's month.
+        let parts = key.split(separator: "-")
+        let month = parts.count >= 2 ? (Int(parts[1]) ?? 1) : 1
         let design = PatchDesign(puzzle: puzzle, palette: Chapter(number: month).palette)
-        cache[key] = design
+        cache[cacheKey] = design
         return design
+    }
+
+    static func forDay(_ key: String) -> PatchDesign? {
+        guard let puzzle = PackStore.shared.daily(forKey: key) else { return nil }
+        return forDaily(puzzle, key: key)
     }
 }

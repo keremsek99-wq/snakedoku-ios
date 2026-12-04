@@ -29,6 +29,19 @@ struct PatchCompleteView: View {
         return "Level \(level) · Patch \(Chapter.slot(of: level) + 1) of \(Chapter.size)".uppercased()
     }
 
+    private var dayKey: String {
+        if case .daily(let key) = session { return key }
+        return PackStore.dayKey(Date())
+    }
+
+    private var month: MonthQuilt { MonthQuilt(dayKey: dayKey) ?? MonthQuilt(date: Date()) }
+
+    private var monthLine: String {
+        let streak = progress.streak()
+        let days = "\(month.stitched(in: progress.data.daily)) of \(month.dayCount()) days this month"
+        return streak > 1 ? "\(days) · \(streak)-day streak" : days
+    }
+
     private var time: String { String(format: "%d:%02d", seconds / 60, seconds % 60) }
 
     private var hintText: String {
@@ -37,7 +50,8 @@ struct PatchCompleteView: View {
 
     var body: some View {
         GeometryReader { geo in
-            let side = min(geo.size.width - 100, geo.size.height * 0.4, 300)
+            let side = isDaily ? min(geo.size.width - 120, geo.size.height * 0.3, 250)
+                               : min(geo.size.width - 100, geo.size.height * 0.4, 300)
             VStack(spacing: 0) {
                 Text(kicker)
                     .font(Theme.ui(13, .heavy))
@@ -64,14 +78,13 @@ struct PatchCompleteView: View {
                     Text("\(time) · \(hintText)")
                         .font(Theme.ui(18, .heavy).monospacedDigit())
                         .foregroundStyle(Theme.ink)
-                        .padding(.top, 14)
-                    let streak = progress.streak()
-                    if streak > 1 {
-                        Text("\(streak)-day streak")
-                            .font(Theme.ui(14, .bold))
-                            .foregroundStyle(Theme.quiet)
-                            .padding(.top, 4)
-                    }
+                        .padding(.top, 12)
+                    Text(monthLine)
+                        .font(Theme.ui(14, .bold))
+                        .foregroundStyle(Theme.quiet)
+                        .padding(.top, 4)
+                    MonthQuiltView(month: month, results: progress.data.daily, todayKey: dayKey, cell: 22, gap: 3)
+                        .padding(.top, 10)
                 } else {
                     strip.padding(.top, 16)
                 }
@@ -106,7 +119,7 @@ struct PatchCompleteView: View {
             )
             .rotationEffect(.degrees(-2))
             .overlay(alignment: .bottomTrailing) {
-                ArtView.purlHappy()
+                ArtView.purlHappy(yarn: progress.yarn)
                     .frame(width: 96, height: 72)
                     .offset(x: 22, y: 40)
             }
@@ -168,7 +181,7 @@ struct PatchCompleteView: View {
 
     @MainActor
     private func renderShareImage() {
-        let card = ShareCard(design: design, kicker: kicker, line: isDaily ? "\(time) · \(hintText)" : chapter.title)
+        let card = ShareCard(design: design, kicker: kicker, line: isDaily ? "\(time) · \(hintText) · \(monthLine)" : chapter.title)
         let renderer = ImageRenderer(content: card)
         renderer.scale = 3
         if let image = renderer.uiImage {
@@ -242,6 +255,14 @@ struct ChapterCompleteView: View {
                         Label("+\(ProgressData.needlesPerChapter) needles", systemImage: "plus.circle.fill")
                             .font(Theme.ui(15, .heavy))
                             .foregroundStyle(Theme.sewn)
+                        if let yarn = Yarn.earned(by: chapter.number) {
+                            HStack(spacing: 6) {
+                                SpoolIcon(full: true, size: 20, yarn: yarn)
+                                Text("New yarn: \(yarn.name)")
+                                    .font(Theme.ui(15, .heavy))
+                                    .foregroundStyle(yarn.dark)
+                            }
+                        }
                         Text("Next: \(chapter.next.title)")
                             .font(Theme.ui(15, .bold))
                             .foregroundStyle(Theme.quiet)

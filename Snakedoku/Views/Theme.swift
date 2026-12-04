@@ -160,6 +160,7 @@ struct RoundControl<Icon: View>: View {
 struct SpoolIcon: View {
     let full: Bool
     var size: CGFloat = 24
+    var yarn: Yarn = .terracotta
 
     var body: some View {
         Canvas { context, s in
@@ -172,13 +173,13 @@ struct SpoolIcon: View {
             context.stroke(flanges, with: .color(Theme.wood), style: StrokeStyle(lineWidth: 2 * k, lineCap: .round))
             let body = Path(roundedRect: CGRect(x: 7.5 * k, y: 5 * k, width: 9 * k, height: 14 * k), cornerRadius: 2.5 * k)
             if full {
-                context.fill(body, with: .color(Theme.yarn))
+                context.fill(body, with: .color(yarn.main))
                 var wraps = Path()
                 wraps.move(to: CGPoint(x: 8 * k, y: 9 * k))
                 wraps.addLine(to: CGPoint(x: 16 * k, y: 11 * k))
                 wraps.move(to: CGPoint(x: 8 * k, y: 13 * k))
                 wraps.addLine(to: CGPoint(x: 16 * k, y: 15 * k))
-                context.stroke(wraps, with: .color(Theme.yarnLight), lineWidth: 1.4 * k)
+                context.stroke(wraps, with: .color(yarn.light), lineWidth: 1.4 * k)
             } else {
                 context.stroke(body, with: .color(Theme.dash), lineWidth: 1.8 * k)
             }

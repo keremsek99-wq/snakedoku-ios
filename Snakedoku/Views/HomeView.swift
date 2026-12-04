@@ -2,9 +2,11 @@ import SwiftUI
 
 enum Route: Hashable {
     case daily(String)
+    case dailyScene(String, DebugScene)
     case level(Int)
     case scene(Int, DebugScene)
     case album
+    case threads
 }
 
 /// Home is Nine's wall: this chapter's quilt and one big button to keep stitching.
@@ -12,7 +14,6 @@ struct HomeView: View {
     @EnvironmentObject private var progress: ProgressStore
     @State private var routes: [Route]
     @State private var showSettings = false
-    @State private var showHowTo = false
     @State private var showPrologue: Bool
     @State private var checkedPrologue = false
 
@@ -48,9 +49,12 @@ struct HomeView: View {
                         }
                         .buttonStyle(SecondaryButtonStyle())
                         Button {
-                            showHowTo = true
+                            routes.append(.threads)
                         } label: {
-                            Label("How to play", systemImage: "questionmark.circle")
+                            HStack(spacing: 8) {
+                                SpoolIcon(full: true, size: 22, yarn: progress.yarn)
+                                Text("Threads")
+                            }
                         }
                         .buttonStyle(SecondaryButtonStyle())
                     }
@@ -65,12 +69,16 @@ struct HomeView: View {
                 switch route {
                 case .daily(let key):
                     GameView(session: .daily(key: key))
+                case .dailyScene(let key, let scene):
+                    GameView(session: .daily(key: key), debugScene: scene)
                 case .level(let n):
                     GameView(session: .levels, startLevel: n)
                 case .scene(let n, let scene):
                     GameView(session: .levels, startLevel: n, debugScene: scene)
                 case .album:
                     AlbumView()
+                case .threads:
+                    ThreadsView()
                 }
             }
         }
@@ -81,9 +89,6 @@ struct HomeView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { showPrologue = true }
             })
             .environmentObject(progress)
-        }
-        .sheet(isPresented: $showHowTo) {
-            HowToPlayView()
         }
         .fullScreenCover(isPresented: $showPrologue) {
             PrologueView(onDone: finishPrologue)
@@ -131,7 +136,7 @@ struct HomeView: View {
     private var quilt: some View {
         QuiltView(chapter: chapter, nextLevel: nextLevel)
             .overlay(alignment: .topTrailing) {
-                ArtView.purlPeek()
+                ArtView.purlPeek(yarn: progress.yarn)
                     .frame(width: 74, height: 60)
                     .offset(x: 26, y: -40)
             }
@@ -165,10 +170,14 @@ struct HomeView: View {
     }
 }
 
-/// Every chapter quilt so far.
+/// Every chapter quilt so far, and the month quilts of daily patches.
 struct AlbumView: View {
     @EnvironmentObject private var progress: ProgressStore
     @Environment(\.dismiss) private var dismiss
+    @State private var memory: Chapter? = nil
+    @State private var monthImages: [String: Image] = [:]
+
+    private var todayKey: String { PackStore.dayKey(Date()) }
 
     var body: some View {
         let current = Chapter(level: progress.data.level)
@@ -184,21 +193,15 @@ struct AlbumView: View {
                     Color.clear.frame(width: 44, height: 44)
                 }
                 .padding(.top, 8)
+
+                sectionTitle("Nine's quilts")
                 ForEach(Array((1...current.number).reversed()), id: \.self) { n in
-                    let chapter = Chapter(number: n)
-                    let done = max(0, min(Chapter.size, progress.data.level - chapter.firstLevel))
-                    VStack(alignment: .leading, spacing: 10) {
-                        Text("Chapter \(n) · \(done) of \(Chapter.size)".uppercased())
-                            .font(Theme.ui(12, .heavy))
-                            .tracking(1.3)
-                            .foregroundStyle(Theme.quiet)
-                        Text(chapter.title)
-                            .font(Theme.title(22))
-                            .foregroundStyle(Theme.ink)
-                        QuiltView(chapter: chapter, nextLevel: progress.data.level, cell: 40, gap: 4)
-                            .frame(maxWidth: .infinity)
-                    }
-                    .padding(.top, 26)
+                    chapterRow(Chapter(number: n))
+                }
+
+                sectionTitle("Daily quilts")
+                ForEach(MonthQuilt.months(with: progress.data.daily)) { month in
+                    monthRow(month)
                 }
             }
             .padding(.horizontal, 20)
@@ -206,6 +209,85 @@ struct AlbumView: View {
         }
         .background(Theme.paper.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+        .fullScreenCover(item: $memory) { chapter in
+            MemoryView(chapter: chapter, onDone: { memory = nil })
+        }
+        .onAppear(perform: renderMonthImages)
+    }
+
+    private func sectionTitle(_ text: String) -> some View {
+        Text(text)
+            .font(Theme.title(22))
+            .foregroundStyle(Theme.yarnDark)
+            .padding(.top, 26)
+    }
+
+    private func chapterRow(_ chapter: Chapter) -> some View {
+        let done = max(0, min(Chapter.size, progress.data.level - chapter.firstLevel))
+        return VStack(alignment: .leading, spacing: 10) {
+            Text("Chapter \(chapter.number) · \(done) of \(Chapter.size)".uppercased())
+                .font(Theme.ui(12, .heavy))
+                .tracking(1.3)
+                .foregroundStyle(Theme.quiet)
+            HStack(alignment: .firstTextBaseline) {
+                Text(chapter.title)
+                    .font(Theme.title(20))
+                    .foregroundStyle(Theme.ink)
+                Spacer()
+                if done == Chapter.size && Memories.has(chapter) {
+                    Button {
+                        memory = chapter
+                    } label: {
+                        Label("Memory", systemImage: "photo.on.rectangle")
+                            .font(Theme.ui(14, .bold))
+                            .foregroundStyle(Theme.yarnDark)
+                    }
+                    .buttonStyle(.plain)
+                }
+            }
+            QuiltView(chapter: chapter, nextLevel: progress.data.level, cell: 40, gap: 4)
+                .frame(maxWidth: .infinity)
+        }
+        .padding(.top, 18)
+    }
+
+    private func monthRow(_ month: MonthQuilt) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            HStack(alignment: .firstTextBaseline) {
+                VStack(alignment: .leading, spacing: 2) {
+                    Text("\(month.stitched(in: progress.data.daily)) of \(month.dayCount()) days".uppercased())
+                        .font(Theme.ui(12, .heavy))
+                        .tracking(1.3)
+                        .foregroundStyle(Theme.quiet)
+                    Text(month.title())
+                        .font(Theme.title(20))
+                        .foregroundStyle(Theme.ink)
+                }
+                Spacer()
+                if let image = monthImages[month.id] {
+                    ShareLink(item: image, subject: Text("Purl"), message: Text("My \(month.title()) quilt in Purl"),
+                              preview: SharePreview("\(month.title()) quilt", image: image)) {
+                        Label("Share", systemImage: "square.and.arrow.up")
+                            .font(Theme.ui(14, .bold))
+                            .foregroundStyle(Theme.yarnDark)
+                    }
+                }
+            }
+            MonthQuiltView(month: month, results: progress.data.daily, todayKey: todayKey, cell: 38, gap: 4)
+                .frame(maxWidth: .infinity)
+        }
+        .padding(.top, 18)
+    }
+
+    @MainActor
+    private func renderMonthImages() {
+        for month in MonthQuilt.months(with: progress.data.daily) where monthImages[month.id] == nil {
+            let renderer = ImageRenderer(content: MonthShareCard(month: month, results: progress.data.daily, todayKey: todayKey))
+            renderer.scale = 3
+            if let image = renderer.uiImage {
+                monthImages[month.id] = Image(uiImage: image)
+            }
+        }
     }
 }
 
@@ -232,6 +314,9 @@ struct SettingsView: View {
                     Toggle("Haptics", isOn: $hapticsOn)
                 }
                 Section {
+                    NavigationLink("How to play") {
+                        HowToPlayView(showsClose: false)
+                    }
                     Button("Watch the story again", action: onReplayStory)
                     LabeledContent("Needles in the box", value: "\(progress.data.needles)")
                     LabeledContent("Patches stitched", value: "\(progress.data.levelsSolved)")
@@ -255,6 +340,7 @@ struct SettingsView: View {
 }
 
 struct HowToPlayView: View {
+    var showsClose = true
     @Environment(\.dismiss) var dismiss
 
     var body: some View {
@@ -264,7 +350,9 @@ struct HowToPlayView: View {
                     .font(Theme.title(28))
                     .foregroundStyle(Theme.ink)
                 Spacer()
-                TopBarButton(symbol: "xmark", label: "Close") { dismiss() }
+                if showsClose {
+                    TopBarButton(symbol: "xmark", label: "Close") { dismiss() }
+                }
             }
             rule("1", "Start on button 1 and drag. Purl is the yarn.")
             rule("2", "Sew the buttons in order: 1, 2, 3…")

@@ -41,6 +41,19 @@ final class PackStore {
         return dailies[dailyKeys[seed % dailyKeys.count]]
     }
 
+    /// The puzzle for a "yyyy-MM-dd" key (the same fallback as `daily(for:)`).
+    func daily(forKey key: String, calendar: Calendar = .current) -> Puzzle? {
+        if let puzzle = dailies[key] { return puzzle }
+        guard let date = PackStore.date(fromKey: key, calendar: calendar) else { return nil }
+        return daily(for: date, calendar: calendar)
+    }
+
+    static func date(fromKey key: String, calendar: Calendar = .current) -> Date? {
+        let parts = key.split(separator: "-").compactMap { Int($0) }
+        guard parts.count == 3 else { return nil }
+        return calendar.date(from: DateComponents(year: parts[0], month: parts[1], day: parts[2], hour: 12))
+    }
+
     static func dayKey(_ date: Date, calendar: Calendar = .current) -> String {
         let parts = calendar.dateComponents([.year, .month, .day], from: date)
         return String(format: "%04d-%02d-%02d", parts.year ?? 0, parts.month ?? 0, parts.day ?? 0)

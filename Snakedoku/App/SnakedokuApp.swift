@@ -14,7 +14,8 @@ struct SnakedokuApp: App {
 
     /// Debug launch arguments for CI screenshots:
     ///   -seedState empty|sample
-    ///   -screen home|prologue|level|tangle|spools|patch|chapter|daily|album
+    ///   -screen home|prologue|level|tangle|spools|patch|chapter|memory|daily|dailydone|album|threads
+    ///   -memoryFrame N, -prologueScene N
     ///   -level N
     private static func makeProgress() -> ProgressStore {
         #if DEBUG
@@ -53,6 +54,9 @@ struct SnakedokuApp: App {
         case "patch": return [.scene(level, .patch)]
         case "chapter": return [.scene(level, .chapter)]
         case "album": return [.album]
+        case "threads": return [.threads]
+        case "memory": return [.scene(level, .memory)]
+        case "dailydone": return [.dailyScene(PackStore.dayKey(Date()), .patch)]
         default: return []
         }
         #else

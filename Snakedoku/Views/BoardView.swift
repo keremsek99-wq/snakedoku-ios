@@ -10,6 +10,9 @@ struct BoardView: View, Animatable {
     var hintCells: Set<Int> = []
     var flashCell: Int? = nil
     var mood: PurlMood = .normal
+    var yarn: Yarn = .terracotta
+    /// Cells the tutorial hand traces before the first stitch (levels 1–3).
+    var guide: [Int] = []
     var onTouch: (Int, Bool) -> Void = { _, _ in }
     var onRelease: () -> Void = {}
 
@@ -28,13 +31,20 @@ struct BoardView: View, Animatable {
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
                     BoardPainter(puzzle: puzzle, path: path, reveal: reveal, design: design, hintCells: hintCells,
-                                 flashCell: flashCell, mood: mood, unit: unit).paint(&context)
+                                 flashCell: flashCell, mood: mood, yarn: yarn, unit: unit).paint(&context)
                 }
                 .frame(width: width, height: height)
                 if path.count == 1 && reveal == 0 {
-                    StartPulse(diameter: unit * 0.86)
+                    StartPulse(diameter: unit * 0.86, color: yarn.main)
                         .position(x: (CGFloat(puzzle.col(of: puzzle.startCell)) + 0.5) * unit,
                                   y: (CGFloat(puzzle.row(of: puzzle.startCell)) + 0.5) * unit)
+                    if guide.count > 1 {
+                        TutorialHand(points: guide.map { cell in
+                            CGPoint(x: (CGFloat(puzzle.col(of: cell)) + 0.5) * unit,
+                                    y: (CGFloat(puzzle.row(of: cell)) + 0.5) * unit)
+                        }, unit: unit, color: yarn.main)
+                        .frame(width: width, height: height)
+                    }
                 }
             }
             .frame(width: width, height: height)
@@ -65,11 +75,12 @@ struct BoardView: View, Animatable {
 /// Ring that breathes around button 1 until the first stitch.
 struct StartPulse: View {
     let diameter: CGFloat
+    var color: Color = Theme.yarn
     @State var on = false
 
     var body: some View {
         Circle()
-            .stroke(Theme.yarn, lineWidth: 3)
+            .stroke(color, lineWidth: 3)
             .frame(width: diameter, height: diameter)
             .scaleEffect(on ? 1.4 : 0.95)
             .opacity(on ? 0 : 0.9)
@@ -77,6 +88,67 @@ struct StartPulse: View {
             .onAppear {
                 withAnimation(.easeOut(duration: 1.3).repeatForever(autoreverses: false)) { on = true }
             }
+    }
+}
+
+/// A hand that traces the first run, from button 1 toward button 2, until the
+/// player makes the first stitch.
+struct TutorialHand: View {
+    let points: [CGPoint]
+    let unit: CGFloat
+    let color: Color
+
+    private let cycle = 2.8
+
+    var body: some View {
+        TimelineView(.animation) { timeline in
+            let phase = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: cycle)
+            let travel = min(1, max(0, (phase - 0.4) / 1.7))
+            let fade = phase < 0.3 ? phase / 0.3 : (phase > cycle - 0.4 ? max(0, (cycle - phase) / 0.4) : 1)
+            let tip = TutorialHand.point(along: points, at: travel)
+            ZStack(alignment: .topLeading) {
+                Canvas { context, _ in
+                    guard points.count > 1 else { return }
+                    var ghost = Path()
+                    ghost.move(to: points[0])
+                    for p in points.dropFirst() { ghost.addLine(to: p) }
+                    context.stroke(ghost, with: .color(color.opacity(0.35)),
+                                   style: StrokeStyle(lineWidth: unit * 0.18, lineCap: .round, lineJoin: .round,
+                                                      dash: [unit * 0.12, unit * 0.16]))
+                    context.stroke(ghost.trimmedPath(from: 0, to: CGFloat(travel)), with: .color(color.opacity(0.55)),
+                                   style: StrokeStyle(lineWidth: unit * 0.32, lineCap: .round, lineJoin: .round))
+                }
+                Image(systemName: "hand.point.up.left.fill")
+                    .font(.system(size: unit * 0.62))
+                    .foregroundStyle(Theme.ink)
+                    .shadow(color: .white, radius: 0, x: 1, y: 1)
+                    .position(x: tip.x + unit * 0.2, y: tip.y + unit * 0.26)
+            }
+            .opacity(fade)
+        }
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
+    }
+
+    /// Point at fraction `t` (0...1) of the polyline's length.
+    static func point(along points: [CGPoint], at t: Double) -> CGPoint {
+        guard let first = points.first else { return .zero }
+        guard points.count > 1 else { return first }
+        var lengths: [CGFloat] = []
+        for i in 1..<points.count {
+            lengths.append(hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y))
+        }
+        var remaining = CGFloat(max(0, min(1, t))) * lengths.reduce(0, +)
+        for i in 1..<points.count {
+            let segment = lengths[i - 1]
+            if remaining <= segment || i == points.count - 1 {
+                let f = segment > 0 ? min(1, remaining / segment) : 0
+                return CGPoint(x: points[i - 1].x + (points[i].x - points[i - 1].x) * f,
+                               y: points[i - 1].y + (points[i].y - points[i - 1].y) * f)
+            }
+            remaining -= segment
+        }
+        return points[points.count - 1]
     }
 }
 
@@ -88,6 +160,7 @@ struct BoardPainter {
     let hintCells: Set<Int>
     let flashCell: Int?
     let mood: PurlMood
+    let yarn: Yarn
     let unit: CGFloat
 
     func center(_ cell: Int) -> CGPoint {
@@ -191,11 +264,11 @@ struct BoardPainter {
             line.move(to: center(path[0]))
             for cell in path.dropFirst() { line.addLine(to: center(cell)) }
             let fade = 1 - min(1, reveal) * 0.92
-            context.stroke(line, with: .color(Theme.yarnDark.opacity(fade)),
+            context.stroke(line, with: .color(yarn.dark.opacity(fade)),
                            style: StrokeStyle(lineWidth: unit * 0.56, lineCap: .round, lineJoin: .round))
-            context.stroke(line, with: .color(Theme.yarn.opacity(fade)),
+            context.stroke(line, with: .color(yarn.main.opacity(fade)),
                            style: StrokeStyle(lineWidth: unit * 0.46, lineCap: .round, lineJoin: .round))
-            context.stroke(line, with: .color(Theme.yarnLight.opacity(fade)),
+            context.stroke(line, with: .color(yarn.light.opacity(fade)),
                            style: StrokeStyle(lineWidth: unit * 0.12, lineCap: .round, lineJoin: .round,
                                               dash: [unit * 0.1, unit * 0.18]))
             if reveal > 0 {
@@ -239,7 +312,7 @@ struct BoardPainter {
             let a = center(path[path.count - 2])
             let b = center(head)
             let direction = CGVector(dx: (b.x - a.x) / unit, dy: (b.y - a.y) / unit)
-            Art.purlHead(context, center: b, radius: unit * 0.38, direction: direction, mood: mood)
+            Art.purlHead(context, center: b, radius: unit * 0.38, direction: direction, mood: mood, yarn: yarn)
         }
     }
 }
