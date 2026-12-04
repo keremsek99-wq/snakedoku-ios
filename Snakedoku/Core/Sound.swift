@@ -64,11 +64,11 @@ final class Sound {
     // MARK: - Engine
 
     func play(midi: Int, voice: Voice, volume: Float) {
-        guard enabled, !players.isEmpty, start(), let buffer = buffer(midi: midi, voice: voice) else { return }
+        guard enabled, !players.isEmpty, start(), let pcm = self.buffer(midi: midi, voice: voice) else { return }
         let player = players[nextPlayer]
         nextPlayer = (nextPlayer + 1) % players.count
         player.volume = volume
-        player.scheduleBuffer(buffer, at: nil, options: [], completionHandler: nil)
+        player.scheduleBuffer(pcm, at: nil, options: [], completionHandler: nil)
         if !player.isPlaying { player.play() }
     }
 
@@ -89,7 +89,7 @@ final class Sound {
     private func buffer(midi: Int, voice: Voice) -> AVAudioPCMBuffer? {
         let key = "\(voice.rawValue)-\(midi)"
         if let hit = buffers[key] { return hit }
-        guard let format else { return nil }
+        guard let format = self.format else { return nil }
         let frequency = 440 * pow(2, Double(midi - 69) / 12)
         let duration: Double
         switch voice {
@@ -98,9 +98,9 @@ final class Sound {
         case .thud: duration = 0.35
         }
         let frames = AVAudioFrameCount(duration * sampleRate)
-        guard let buffer = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames),
-              let channel = buffer.floatChannelData?[0] else { return nil }
-        buffer.frameLength = frames
+        guard let made = AVAudioPCMBuffer(pcmFormat: format, frameCapacity: frames),
+              let channel = made.floatChannelData?[0] else { return nil }
+        made.frameLength = frames
         for i in 0..<Int(frames) {
             let t = Double(i) / sampleRate
             let attack = min(1, t / 0.004)
@@ -125,7 +125,7 @@ final class Sound {
             let tail = min(1, (duration - t) / 0.01)
             channel[i] = Float(sample * tail)
         }
-        buffers[key] = buffer
-        return buffer
+        buffers[key] = made
+        return made
     }
 }

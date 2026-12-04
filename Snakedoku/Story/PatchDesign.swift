@@ -27,8 +27,9 @@ struct PatchDesign {
         cols = puzzle.cols
         solution = puzzle.solution
         buttons = puzzle.numbers
-        run = PatchDesign.runs(for: puzzle)
-        let count = max(1, (run.max() ?? 0) + 1)
+        let runs = PatchDesign.runs(for: puzzle)
+        run = runs
+        let count = max(1, (runs.max() ?? 0) + 1)
         runCount = count
         let seed = PatchDesign.stableHash(puzzle.id)
         let colorOffset = Int(seed % 997)
