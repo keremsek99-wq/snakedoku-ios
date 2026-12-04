@@ -16,7 +16,7 @@ enum AdPolicy {
 @MainActor
 final class Store: ObservableObject {
     static let shared = Store()
-    static let noAdsID = "com.keremsekerci.snakedoku.noads"
+    nonisolated static let noAdsID = "com.keremsekerci.snakedoku.noads"
     private static let ownedKey = "noAdsOwned"
 
     @Published private(set) var noAds: Bool

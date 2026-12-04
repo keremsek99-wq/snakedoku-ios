@@ -6,15 +6,15 @@ import UIKit
 @MainActor
 final class GameCenter: NSObject, ObservableObject, GKGameCenterControllerDelegate {
     static let shared = GameCenter()
-    static let dailyBoard = "com.keremsekerci.snakedoku.daily_time"
+    nonisolated static let dailyBoard = "com.keremsekerci.snakedoku.daily_time"
     /// Each needle adds this many seconds to the leaderboard time.
-    static let needlePenalty = 30
+    nonisolated static let needlePenalty = 30
 
     @Published private(set) var signedIn = false
     private var asked = false
 
     /// Leaderboard value in seconds (format: elapsed time to the second).
-    static func leaderboardScore(seconds: Int, needles: Int) -> Int {
+    nonisolated static func leaderboardScore(seconds: Int, needles: Int) -> Int {
         max(1, seconds) + max(0, needles) * needlePenalty
     }
 
