@@ -5,27 +5,43 @@ enum Session: Hashable {
     case levels
 }
 
+/// States CI opens straight into for screenshots.
+enum DebugScene: String, Hashable {
+    case tangle, spools, patch, chapter
+}
+
 struct GameView: View {
     let session: Session
-    var autoSolve = false
+    let debugScene: DebugScene?
 
     @EnvironmentObject private var progress: ProgressStore
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.scenePhase) private var scenePhase
 
     @State private var levelNumber: Int
     @State private var board: PathBoard
+    @State private var spools = GameView.spoolsPerLevel
     @State private var startedAt = Date()
     @State private var finalSeconds: Int? = nil
-    @State private var hints = 0
-    @State private var replay: Double = 1
+    @State private var hintsUsed = 0
+    @State private var reveal: Double = 0
     @State private var hintCells: Set<Int> = []
     @State private var flashCell: Int? = nil
     @State private var tracking = false
-    @State private var showWin = false
+    @State private var mood: PurlMood = .normal
+    @State private var kittenVisible = false
+    @State private var showOutOfSpools = false
+    @State private var showNeedleBox = false
+    @State private var showPatch = false
+    @State private var showChapter = false
+    @State private var prepared = false
 
-    init(session: Session, startLevel: Int = 1, autoSolve: Bool = false) {
+    static let spoolsPerLevel = 3
+    private let revealDuration = 1.6
+
+    init(session: Session, startLevel: Int = 1, debugScene: DebugScene? = nil) {
         self.session = session
-        self.autoSolve = autoSolve
+        self.debugScene = debugScene
         let puzzle: Puzzle
         switch session {
         case .daily(let key):
@@ -33,103 +49,316 @@ struct GameView: View {
         case .levels:
             puzzle = PackStore.shared.level(startLevel) ?? PackStore.shared.levels[0]
         }
-        _levelNumber = State(initialValue: startLevel)
+        _levelNumber = State(initialValue: max(1, startLevel))
         _board = State(initialValue: PathBoard(puzzle: puzzle))
     }
 
     private var puzzle: Puzzle { board.puzzle }
     private var solved: Bool { finalSeconds != nil }
+    private var isDaily: Bool {
+        if case .daily = session { return true }
+        return false
+    }
+    private var chapter: Chapter { Chapter(level: levelNumber) }
+    private var locked: Bool {
+        solved || mood == .tangled || showOutOfSpools || showNeedleBox || showPatch || showChapter
+    }
+
+    private var design: PatchDesign {
+        switch session {
+        case .daily:
+            return PatchDesign.forDaily(puzzle)
+        case .levels:
+            return PatchDesign.forLevel(levelNumber) ?? PatchDesign(puzzle: puzzle, palette: chapter.palette)
+        }
+    }
 
     private var title: String {
-        switch session {
-        case .daily: return "Daily"
-        case .levels: return "Level \(levelNumber)"
+        isDaily ? "Today's patch" : "Level \(levelNumber)"
+    }
+
+    private var ribbonTitle: String {
+        if isDaily {
+            return "\(Date().formatted(.dateTime.month(.wide).day())) · \(puzzle.tier.label)".uppercased()
         }
+        return "\(chapter.title) · Patch \(Chapter.slot(of: levelNumber) + 1) of \(Chapter.size)".uppercased()
     }
 
     var body: some View {
-        VStack(spacing: 18) {
-            header
-            BoardView(puzzle: puzzle, path: board.path, replay: replay, hintCells: hintCells,
-                      flashCell: flashCell,
-                      onTouch: { cell, first in touch(cell, first: first) },
-                      onRelease: { tracking = false })
-                .padding(.horizontal, 16)
-            controls
-            Spacer(minLength: 0)
-        }
-        .padding(.top, 8)
-        .background(Theme.paper.ignoresSafeArea())
-        .navigationTitle(title)
-        .navigationBarTitleDisplayMode(.inline)
-        .sheet(isPresented: $showWin) {
-            WinView(session: session, levelNumber: levelNumber, seconds: finalSeconds ?? 0, hints: hints,
-                    tier: puzzle.tier, dateKey: dateKey,
-                    onNext: nextLevel, onHome: { showWin = false; dismiss() })
-                .environmentObject(progress)
-                .presentationDetents([.medium])
-                .interactiveDismissDisabled()
-        }
-        .onAppear {
-            if autoSolve { solveForScreenshot() }
-        }
-    }
-
-    private var dateKey: String? {
-        if case .daily(let key) = session { return key }
-        return nil
-    }
-
-    private var header: some View {
-        HStack(alignment: .firstTextBaseline) {
-            VStack(alignment: .leading, spacing: 2) {
-                Text(puzzle.tier.label.uppercased())
-                    .font(.caption.weight(.bold))
-                    .tracking(1.2)
-                    .foregroundStyle(Theme.quiet)
-                Text("Connect 1 to \(puzzle.lastNumber). Fill every cell.")
-                    .font(.subheadline)
-                    .foregroundStyle(Theme.ink)
+        ZStack {
+            Theme.paper.ignoresSafeArea()
+            VStack(spacing: 0) {
+                topBar
+                ribbon
+                Spacer(minLength: 12)
+                boardArea
+                Spacer(minLength: 12)
+                controls
             }
+
+            if showOutOfSpools {
+                dimmer
+                OverlayCard {
+                    outOfSpools
+                }
+                .transition(.move(edge: .bottom))
+            }
+            if showNeedleBox {
+                dimmer.onTapGesture { withAnimation { showNeedleBox = false } }
+                OverlayCard {
+                    needleBox
+                }
+                .transition(.move(edge: .bottom))
+            }
+            if showPatch {
+                PatchCompleteView(session: session, level: levelNumber, design: design,
+                                  seconds: finalSeconds ?? 0, hints: hintsUsed,
+                                  onNext: next, onDone: { dismiss() },
+                                  onReplayTune: { playTune(startingIn: 0, spread: revealDuration) })
+                    .transition(.move(edge: .bottom))
+            }
+            if showChapter {
+                ChapterCompleteView(chapter: chapter, onContinue: { load(level: chapter.lastLevel + 1) })
+                    .transition(.opacity)
+            }
+        }
+        .toolbar(.hidden, for: .navigationBar)
+        .onAppear(perform: prepare)
+        .onChange(of: scenePhase) { _, phase in
+            if phase != .active { saveRun() }
+        }
+    }
+
+    // MARK: - Layout
+
+    private var topBar: some View {
+        HStack {
+            TopBarButton(symbol: "house", label: "Home") {
+                saveRun()
+                dismiss()
+            }
+            .frame(width: 84, alignment: .leading)
             Spacer()
-            TimelineView(.periodic(from: startedAt, by: 1)) { context in
-                Text(clock(finalSeconds ?? Int(context.date.timeIntervalSince(startedAt))))
-                    .font(.system(.title3, design: .rounded).monospacedDigit().weight(.semibold))
-                    .foregroundStyle(Theme.ink)
+            Text(title)
+                .font(Theme.ui(20, .heavy))
+                .foregroundStyle(Theme.ink)
+            Spacer()
+            Group {
+                if isDaily {
+                    TimelineView(.periodic(from: startedAt, by: 1)) { context in
+                        Text(clock(finalSeconds ?? Int(context.date.timeIntervalSince(startedAt))))
+                            .font(Theme.ui(18, .heavy).monospacedDigit())
+                            .foregroundStyle(Theme.ink)
+                    }
+                } else {
+                    HStack(spacing: 2) {
+                        ForEach(0..<GameView.spoolsPerLevel, id: \.self) { i in
+                            SpoolIcon(full: i < spools)
+                        }
+                    }
+                    .accessibilityElement(children: .ignore)
+                    .accessibilityLabel("\(spools) of \(GameView.spoolsPerLevel) spools left")
+                }
             }
+            .frame(width: 84, alignment: .trailing)
         }
         .padding(.horizontal, 20)
+        .padding(.top, 8)
+    }
+
+    private var ribbon: some View {
+        VStack(spacing: 10) {
+            Text(ribbonTitle)
+                .font(Theme.ui(13, .heavy))
+                .tracking(1.4)
+                .foregroundStyle(Theme.quiet)
+                .lineLimit(1)
+                .minimumScaleFactor(0.7)
+            HStack(spacing: 10) {
+                ThreadBar(fraction: board.filledFraction, color: Theme.yarn)
+                Text("\(board.path.count) / \(puzzle.cellCount)")
+                    .font(Theme.ui(14, .heavy).monospacedDigit())
+                    .foregroundStyle(Theme.quiet)
+            }
+            .accessibilityElement(children: .ignore)
+            .accessibilityLabel("\(board.path.count) of \(puzzle.cellCount) holes stitched")
+        }
+        .padding(.horizontal, 24)
+        .padding(.top, 20)
+    }
+
+    private var boardArea: some View {
+        BoardView(puzzle: puzzle, path: board.path, reveal: reveal, design: design, hintCells: hintCells,
+                  flashCell: flashCell, mood: mood,
+                  onTouch: { cell, first in touch(cell, first: first) },
+                  onRelease: {
+                      tracking = false
+                      saveRun()
+                  })
+            .padding(.horizontal, 20)
+            .overlay(alignment: .topTrailing) {
+                if kittenVisible {
+                    ArtView.kittenPeek()
+                        .frame(width: 96, height: 74)
+                        .offset(x: -24, y: -60)
+                        .transition(.move(edge: .top).combined(with: .opacity))
+                        .allowsHitTesting(false)
+                }
+            }
     }
 
     private var controls: some View {
-        HStack(spacing: 12) {
-            ControlButton(symbol: "arrow.uturn.backward", label: "Undo") {
-                board.undo()
-                hintCells = []
+        HStack(spacing: 28) {
+            RoundControl(label: "Undo", action: undo) {
+                Image(systemName: "arrow.uturn.backward").font(.system(size: 22, weight: .semibold))
             }
-            .disabled(solved || board.path.count <= 1)
-            ControlButton(symbol: "arrow.counterclockwise", label: "Reset") {
-                board.reset()
-                hintCells = []
+            .disabled(locked || board.path.count <= 1)
+            RoundControl(label: "Needle hint, \(progress.data.needles) left",
+                         badge: progress.data.needles > 0 ? "\(progress.data.needles)" : "+",
+                         action: hint) {
+                NeedleIcon()
             }
-            .disabled(solved || board.path.count <= 1)
-            ControlButton(symbol: "lightbulb", label: "Hint", tint: Theme.hint) {
-                hint()
+            .disabled(locked)
+            RoundControl(label: "Restart", action: restart) {
+                Image(systemName: "arrow.counterclockwise").font(.system(size: 22, weight: .semibold))
             }
-            .disabled(solved)
+            .disabled(locked || board.path.count <= 1)
         }
-        .padding(.horizontal, 16)
+        .padding(.bottom, 28)
+    }
+
+    private var dimmer: some View {
+        Color.black.opacity(0.38).ignoresSafeArea().transition(.opacity)
+    }
+
+    private var outOfSpools: some View {
+        VStack(spacing: 14) {
+            HStack(spacing: 4) {
+                ForEach(0..<GameView.spoolsPerLevel, id: \.self) { _ in SpoolIcon(full: false, size: 30) }
+            }
+            Text("Purl got tangled")
+                .font(Theme.title(28))
+                .foregroundStyle(Theme.ink)
+            Text("Düğüm got to the yarn and you're out of spools. Nine has a fresh one, and your stitches stay where they are.")
+                .font(Theme.ui(16, .regular))
+                .foregroundStyle(Theme.quiet)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                RewardedAd.show { granted in
+                    guard granted else { return }
+                    spools = 1
+                    withAnimation(.easeInOut(duration: 0.25)) { showOutOfSpools = false }
+                    saveRun()
+                }
+            } label: {
+                Label("Fresh spool · watch an ad", systemImage: "play.fill")
+            }
+            .buttonStyle(PrimaryButtonStyle(height: 60))
+            Button("Try again") {
+                board.reset()
+                spools = GameView.spoolsPerLevel
+                hintCells = []
+                withAnimation(.easeInOut(duration: 0.25)) { showOutOfSpools = false }
+                saveRun()
+            }
+            .buttonStyle(SecondaryButtonStyle())
+        }
+        .overlay(alignment: .topTrailing) {
+            ArtView.kittenPeek()
+                .frame(width: 96, height: 74)
+                .offset(x: 6, y: -92)
+        }
+    }
+
+    private var needleBox: some View {
+        VStack(spacing: 14) {
+            NeedleIcon(size: 44)
+            Text("The needle box is empty")
+                .font(Theme.title(26))
+                .foregroundStyle(Theme.ink)
+                .multilineTextAlignment(.center)
+            Text("A needle stitches the next three holes for you. Purl can open a fresh box.")
+                .font(Theme.ui(16, .regular))
+                .foregroundStyle(Theme.quiet)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button {
+                RewardedAd.show { granted in
+                    guard granted else { return }
+                    progress.addNeedles(2)
+                    withAnimation(.easeInOut(duration: 0.25)) { showNeedleBox = false }
+                }
+            } label: {
+                Label("2 needles · watch an ad", systemImage: "play.fill")
+            }
+            .buttonStyle(PrimaryButtonStyle(height: 60))
+            Button("Not now") {
+                withAnimation(.easeInOut(duration: 0.25)) { showNeedleBox = false }
+            }
+            .buttonStyle(SecondaryButtonStyle())
+        }
+    }
+
+    // MARK: - Setup
+
+    private func prepare() {
+        guard !prepared else { return }
+        prepared = true
+        switch session {
+        case .levels:
+            if let run = progress.savedRun(for: levelNumber) {
+                board.restore(run.path)
+                spools = min(GameView.spoolsPerLevel, max(0, run.spools))
+                if spools == 0 { showOutOfSpools = true }
+            }
+        case .daily(let key):
+            if let result = progress.result(for: key) {
+                // Already stitched today: show the patch again.
+                board.applyHint(steps: puzzle.cellCount)
+                finalSeconds = result.seconds
+                hintsUsed = result.hints
+                reveal = 1
+                mood = .happy
+                showPatch = true
+            }
+        }
+        if let debugScene { applyDebug(debugScene) }
+    }
+
+    private func applyDebug(_ scene: DebugScene) {
+        switch scene {
+        case .tangle:
+            if let demo = PathBoard.demoTangle(for: puzzle) { board = demo }
+            spools = 2
+            mood = .tangled
+            kittenVisible = true
+        case .spools:
+            if let demo = PathBoard.demoTangle(for: puzzle) {
+                board = demo
+                board.rewindToLastButton()
+            }
+            spools = 0
+            showOutOfSpools = true
+        case .patch:
+            board.applyHint(steps: puzzle.cellCount)
+            finish()
+        case .chapter:
+            board.applyHint(steps: puzzle.cellCount)
+            finalSeconds = 60
+            reveal = 1
+            mood = .happy
+            showChapter = true
+        }
     }
 
     // MARK: - Input
 
     private func touch(_ cell: Int, first: Bool) {
-        guard !solved else { return }
+        guard !locked else { return }
         if first {
             // A new touch starts on the line (cuts back to it) or right next to the head.
-            if board.contains(cell) {
-                tracking = true
-            } else if puzzle.canStep(from: board.head, to: cell) {
+            if board.contains(cell) || puzzle.canStep(from: board.head, to: cell) {
                 tracking = true
             } else {
                 tracking = false
@@ -143,7 +372,7 @@ struct GameView: View {
     /// Walks the head toward the finger one cell at a time, so fast drags don't skip cells.
     private func follow(to target: Int) {
         var guardSteps = 0
-        while board.head != target && guardSteps < 16 && !solved {
+        while board.head != target && guardSteps < 16 && !locked {
             guardSteps += 1
             let next: Int
             if board.contains(target) {
@@ -174,11 +403,14 @@ struct GameView: View {
         case .extended:
             hintCells.remove(cell)
             Haptics.step()
-            return true
-        case .reachedNumber:
+            Sound.shared.stitch(progress: board.filledFraction)
+            return checkTangle()
+        case .reachedNumber(let k):
             hintCells.remove(cell)
             Haptics.number()
-            return true
+            let notes = PatchDesign.melody(for: puzzle)
+            if k - 1 >= 0 && k - 1 < notes.count { Sound.shared.button(note: notes[k - 1]) }
+            return checkTangle()
         case .retracted:
             return true
         case .solved:
@@ -186,11 +418,18 @@ struct GameView: View {
             return false
         case .blocked:
             Haptics.blocked()
+            Sound.shared.blocked()
             flash(cell)
             return false
         case .ignored:
             return false
         }
+    }
+
+    private func checkTangle() -> Bool {
+        guard board.isTangled else { return true }
+        tangle()
+        return false
     }
 
     private func flash(_ cell: Int) {
@@ -201,13 +440,57 @@ struct GameView: View {
         }
     }
 
+    /// Dead end: Düğüm paws at the yarn, a spool goes, and the yarn winds back
+    /// to the last button. The daily patch has no spools.
+    private func tangle() {
+        guard !solved, mood != .tangled else { return }
+        tracking = false
+        mood = .tangled
+        Haptics.tangled()
+        Sound.shared.tangle()
+        withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { kittenVisible = true }
+        if !isDaily { spools = max(0, spools - 1) }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            board.rewindToLastButton()
+            hintCells = []
+            mood = .normal
+            withAnimation(.easeIn(duration: 0.25)) { kittenVisible = false }
+            saveRun()
+            if !isDaily && spools == 0 {
+                withAnimation(.easeInOut(duration: 0.3)) { showOutOfSpools = true }
+            }
+        }
+    }
+
+    private func undo() {
+        board.undo()
+        hintCells = []
+        saveRun()
+    }
+
+    private func restart() {
+        board.reset()
+        hintCells = []
+        saveRun()
+    }
+
     private func hint() {
-        guard !solved else { return }
-        hints += 1
+        guard !locked else { return }
+        guard progress.useNeedle() else {
+            withAnimation(.easeInOut(duration: 0.3)) { showNeedleBox = true }
+            return
+        }
+        hintsUsed += 1
         let added = board.applyHint(steps: 3)
         hintCells = Set(added)
         Haptics.number()
+        saveRun()
         if board.isSolved { finish() }
+    }
+
+    private func saveRun() {
+        guard !isDaily, !solved else { return }
+        progress.saveRun(level: levelNumber, path: board.path, spools: spools)
     }
 
     // MARK: - Finish
@@ -217,37 +500,61 @@ struct GameView: View {
         let seconds = max(1, Int(Date().timeIntervalSince(startedAt)))
         finalSeconds = seconds
         hintCells = []
+        tracking = false
+        mood = .happy
         Haptics.solved()
         switch session {
         case .daily(let key):
-            progress.recordDaily(key: key, seconds: seconds, hints: hints)
+            progress.recordDaily(key: key, seconds: seconds, hints: hintsUsed)
         case .levels:
-            progress.recordLevel(levelNumber, hints: hints)
+            progress.recordLevel(levelNumber, hints: hintsUsed)
         }
-        // Replay: draw the finished snake from its tail to its head, then show the result.
-        replay = 0
+        // The line turns into fabric from tail to head while the patch's tune plays.
+        reveal = 0
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
-            withAnimation(.easeInOut(duration: 1.3)) { replay = 1 }
+            withAnimation(.linear(duration: revealDuration)) { reveal = 1 }
         }
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.5) { showWin = true }
+        playTune(startingIn: 0.05, spread: revealDuration)
+        DispatchQueue.main.asyncAfter(deadline: .now() + revealDuration + 0.7) {
+            withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { showPatch = true }
+        }
     }
 
-    private func nextLevel() {
-        showWin = false
-        let next = levelNumber + 1
-        guard let puzzle = PackStore.shared.level(next) else { return }
-        levelNumber = next
-        board = PathBoard(puzzle: puzzle)
-        startedAt = Date()
+    private func playTune(startingIn start: Double, spread: Double) {
+        let notes = PatchDesign.melody(for: puzzle)
+        let indices = PatchDesign.buttonIndices(for: puzzle)
+        let count = Double(max(1, puzzle.solution.count))
+        var sequence: [(midi: Int, delay: Double)] = []
+        for (k, note) in notes.enumerated() where k < indices.count {
+            sequence.append((midi: note, delay: start + spread * Double(indices[k] + 1) / count))
+        }
+        Sound.shared.sequence(sequence)
+    }
+
+    private func next() {
+        if !isDaily, Chapter.isLastPatch(levelNumber), !showChapter {
+            withAnimation(.easeInOut(duration: 0.35)) { showChapter = true }
+            return
+        }
+        load(level: levelNumber + 1)
+    }
+
+    private func load(level: Int) {
+        guard let nextPuzzle = PackStore.shared.level(level) else { return }
+        levelNumber = level
+        board = PathBoard(puzzle: nextPuzzle)
+        spools = GameView.spoolsPerLevel
         finalSeconds = nil
-        hints = 0
+        hintsUsed = 0
         hintCells = []
-        replay = 1
-    }
-
-    private func solveForScreenshot() {
-        board.applyHint(steps: puzzle.cellCount)
-        finish()
+        reveal = 0
+        mood = .normal
+        kittenVisible = false
+        startedAt = Date()
+        withAnimation(.easeInOut(duration: 0.3)) {
+            showPatch = false
+            showChapter = false
+        }
     }
 
     private func clock(_ seconds: Int) -> String {
@@ -255,25 +562,35 @@ struct GameView: View {
     }
 }
 
-struct ControlButton: View {
-    let symbol: String
-    let label: String
-    var tint: Color = Theme.ink
-    let action: () -> Void
+/// Thin progress bar of thread.
+struct ThreadBar: View {
+    let fraction: Double
+    let color: Color
 
     var body: some View {
-        Button(action: action) {
-            VStack(spacing: 4) {
-                Image(systemName: symbol)
-                    .font(.system(size: 20, weight: .semibold))
-                Text(label)
-                    .font(.caption.weight(.semibold))
+        GeometryReader { geo in
+            ZStack(alignment: .leading) {
+                Capsule().fill(Theme.grid)
+                Capsule().fill(color).frame(width: geo.size.width * CGFloat(max(0, min(1, fraction))))
             }
-            .foregroundStyle(tint)
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 12)
-            .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
         }
-        .buttonStyle(.plain)
+        .frame(height: 8)
+    }
+}
+
+/// Bottom card used for the out-of-spools and needle-box moments.
+struct OverlayCard<Content: View>: View {
+    @ViewBuilder let content: Content
+
+    var body: some View {
+        VStack {
+            Spacer()
+            content
+                .padding(24)
+                .frame(maxWidth: .infinity)
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .padding(.horizontal, 12)
+                .padding(.bottom, 12)
+        }
     }
 }

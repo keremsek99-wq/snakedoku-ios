@@ -49,6 +49,70 @@ struct PathBoard {
         path.firstIndex(of: cell)
     }
 
+    /// True when the head may legally step onto `cell` right now.
+    func canEnter(_ cell: Int) -> Bool {
+        guard cell >= 0, cell < puzzle.cellCount, !onPath[cell], !isSolved else { return false }
+        guard puzzle.canStep(from: head, to: cell) else { return false }
+        if let k = puzzle.numbers[cell], k != reachedNumber + 1 { return false }
+        if cell == puzzle.endCell && path.count + 1 != puzzle.cellCount { return false }
+        return true
+    }
+
+    /// The yarn is stuck: not finished and no legal cell next to the head.
+    var isTangled: Bool {
+        guard !isSolved else { return false }
+        return !puzzle.neighbours(of: head).contains(where: { canEnter($0) })
+    }
+
+    /// Index in `path` of the last numbered cell before the head (the head itself excluded).
+    var lastButtonBeforeHead: Int {
+        var i = path.count - 2
+        while i > 0 {
+            if puzzle.numbers[path[i]] != nil { return i }
+            i -= 1
+        }
+        return 0
+    }
+
+    /// After a tangle: wind the yarn back to the last button it passed.
+    /// Returns how many cells were removed.
+    @discardableResult
+    mutating func rewindToLastButton() -> Int {
+        let before = path.count
+        truncate(keeping: lastButtonBeforeHead + 1)
+        return before - path.count
+    }
+
+    /// Replays a saved line through the rules. Stops at the first illegal step.
+    mutating func restore(_ saved: [Int]) {
+        reset()
+        guard saved.first == puzzle.startCell else { return }
+        for cell in saved.dropFirst() {
+            let step = move(to: cell)
+            if step == .ignored || step == .blocked || step == .retracted { break }
+        }
+    }
+
+    /// A line that follows the solution for a while, then wanders into a dead end.
+    /// Used for screenshots and tests.
+    static func demoTangle(for puzzle: Puzzle, minimumLength: Int = 10) -> PathBoard? {
+        guard puzzle.solution.count > 4 else { return nil }
+        for prefix in stride(from: 3, to: puzzle.solution.count - 2, by: 1) {
+            var board = PathBoard(puzzle: puzzle)
+            for cell in puzzle.solution[1..<prefix] { board.move(to: cell) }
+            var guardSteps = 0
+            while !board.isTangled && !board.isSolved && guardSteps < puzzle.cellCount {
+                guardSteps += 1
+                let options = puzzle.neighbours(of: board.head).filter { board.canEnter($0) }
+                let onSolution = board.path.count < puzzle.solution.count ? puzzle.solution[board.path.count] : -1
+                guard let next = options.first(where: { $0 != onSolution }) ?? options.first else { break }
+                board.move(to: next)
+            }
+            if board.isTangled && board.path.count >= minimumLength { return board }
+        }
+        return nil
+    }
+
     /// Try to move the head onto `cell` (one drag step).
     /// Moving back onto the line cuts it back to that cell.
     @discardableResult

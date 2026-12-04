@@ -5,6 +5,13 @@ struct DailyResult: Codable, Equatable {
     var hints: Int
 }
 
+/// A level left half-stitched, so the app reopens where the player stopped.
+struct SavedRun: Codable, Equatable {
+    var level: Int
+    var path: [Int]
+    var spools: Int
+}
+
 struct ProgressData: Codable, Equatable {
     /// Next level to play (1-based).
     var level: Int = 1
@@ -12,6 +19,27 @@ struct ProgressData: Codable, Equatable {
     var hintsUsed: Int = 0
     /// "yyyy-MM-dd" -> first result of that day's puzzle.
     var daily: [String: DailyResult] = [:]
+    /// Needle hints in the box.
+    var needles: Int = ProgressData.startingNeedles
+    var seenPrologue: Bool = false
+    var run: SavedRun? = nil
+
+    static let startingNeedles = 3
+    static let needlesPerChapter = 3
+
+    init() {}
+
+    /// Every key is optional so files written by older builds still load.
+    init(from decoder: Decoder) throws {
+        let c = try decoder.container(keyedBy: CodingKeys.self)
+        level = try c.decodeIfPresent(Int.self, forKey: .level) ?? 1
+        levelsSolved = try c.decodeIfPresent(Int.self, forKey: .levelsSolved) ?? 0
+        hintsUsed = try c.decodeIfPresent(Int.self, forKey: .hintsUsed) ?? 0
+        daily = try c.decodeIfPresent([String: DailyResult].self, forKey: .daily) ?? [:]
+        needles = try c.decodeIfPresent(Int.self, forKey: .needles) ?? ProgressData.startingNeedles
+        seenPrologue = try c.decodeIfPresent(Bool.self, forKey: .seenPrologue) ?? false
+        run = try c.decodeIfPresent(SavedRun.self, forKey: .run)
+    }
 }
 
 /// Progress lives in one JSON file in Application Support. No accounts, no server.
@@ -40,11 +68,19 @@ final class ProgressStore: ObservableObject {
         return dir.appendingPathComponent("progress.json")
     }
 
-    func recordLevel(_ number: Int, hints: Int) {
-        if number >= data.level { data.level = number + 1 }
+    /// Records a solved level. Finishing a chapter's last patch fills the needle box.
+    /// Returns true when this solve completed a chapter for the first time.
+    @discardableResult
+    func recordLevel(_ number: Int, hints: Int) -> Bool {
+        let firstTime = number >= data.level
+        if firstTime { data.level = number + 1 }
         data.levelsSolved += 1
         data.hintsUsed += hints
+        if data.run?.level == number { data.run = nil }
+        let completedChapter = firstTime && Chapter.isLastPatch(number)
+        if completedChapter { data.needles += ProgressData.needlesPerChapter }
         save()
+        return completedChapter
     }
 
     func recordDaily(key: String, seconds: Int, hints: Int) {
@@ -57,6 +93,37 @@ final class ProgressStore: ObservableObject {
 
     func result(for key: String) -> DailyResult? {
         data.daily[key]
+    }
+
+    /// Takes one needle from the box. False when the box is empty.
+    func useNeedle() -> Bool {
+        guard data.needles > 0 else { return false }
+        data.needles -= 1
+        save()
+        return true
+    }
+
+    func addNeedles(_ count: Int) {
+        data.needles += max(0, count)
+        save()
+    }
+
+    func markPrologueSeen() {
+        guard !data.seenPrologue else { return }
+        data.seenPrologue = true
+        save()
+    }
+
+    func saveRun(level: Int, path: [Int], spools: Int) {
+        let run = SavedRun(level: level, path: path, spools: spools)
+        guard data.run != run else { return }
+        data.run = path.count > 1 || spools < 3 ? run : nil
+        save()
+    }
+
+    func savedRun(for level: Int) -> SavedRun? {
+        guard let run = data.run, run.level == level else { return nil }
+        return run
     }
 
     /// Consecutive solved days ending today, or ending yesterday if today is still open.

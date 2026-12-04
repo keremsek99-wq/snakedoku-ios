@@ -1,0 +1,264 @@
+import SwiftUI
+
+/// After a level: the line has become a fabric patch with its own tune.
+struct PatchCompleteView: View {
+    let session: Session
+    let level: Int
+    let design: PatchDesign
+    let seconds: Int
+    let hints: Int
+    let onNext: () -> Void
+    let onDone: () -> Void
+    let onReplayTune: () -> Void
+
+    @EnvironmentObject var progress: ProgressStore
+    @State var shareImage: Image? = nil
+    @State var landed = false
+
+    private var isDaily: Bool {
+        if case .daily = session { return true }
+        return false
+    }
+
+    private var chapter: Chapter { Chapter(level: level) }
+
+    private var kicker: String {
+        if isDaily {
+            return "Today's patch · \(Date().formatted(.dateTime.month(.abbreviated).day()))".uppercased()
+        }
+        return "Level \(level) · Patch \(Chapter.slot(of: level) + 1) of \(Chapter.size)".uppercased()
+    }
+
+    private var time: String { String(format: "%d:%02d", seconds / 60, seconds % 60) }
+
+    private var hintText: String {
+        hints == 0 ? "no needles" : (hints == 1 ? "1 needle" : "\(hints) needles")
+    }
+
+    var body: some View {
+        GeometryReader { geo in
+            let side = min(geo.size.width - 100, geo.size.height * 0.4, 300)
+            VStack(spacing: 0) {
+                Text(kicker)
+                    .font(Theme.ui(13, .heavy))
+                    .tracking(1.4)
+                    .foregroundStyle(Theme.quiet)
+                    .padding(.top, 24)
+                Text("Patch stitched")
+                    .font(Theme.title(34))
+                    .foregroundStyle(Theme.ink)
+                    .padding(.top, 4)
+
+                patchCard(side: side)
+                    .padding(.top, 22)
+
+                Button(action: onReplayTune) {
+                    Label("Play this patch's tune", systemImage: "music.note")
+                        .font(Theme.ui(14, .bold))
+                        .foregroundStyle(Theme.yarnDark)
+                }
+                .buttonStyle(.plain)
+                .padding(.top, 34)
+
+                if isDaily {
+                    Text("\(time) · \(hintText)")
+                        .font(Theme.ui(18, .heavy).monospacedDigit())
+                        .foregroundStyle(Theme.ink)
+                        .padding(.top, 14)
+                    let streak = progress.streak()
+                    if streak > 1 {
+                        Text("\(streak)-day streak")
+                            .font(Theme.ui(14, .bold))
+                            .foregroundStyle(Theme.quiet)
+                            .padding(.top, 4)
+                    }
+                } else {
+                    strip.padding(.top, 16)
+                }
+
+                Spacer(minLength: 12)
+
+                HStack(spacing: 12) {
+                    shareButton
+                    Button(isDaily ? "Done" : "Next level", action: isDaily ? onDone : onNext)
+                        .buttonStyle(PrimaryButtonStyle())
+                }
+                .padding(.horizontal, 24)
+                .padding(.bottom, 20)
+            }
+            .frame(width: geo.size.width)
+        }
+        .background(Theme.paper.ignoresSafeArea())
+        .onAppear {
+            renderShareImage()
+            withAnimation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.2)) { landed = true }
+        }
+    }
+
+    private func patchCard(side: CGFloat) -> some View {
+        PatchView(design: design, buttons: true)
+            .frame(width: side, height: side)
+            .padding(12)
+            .background(Theme.thread, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 18, style: .continuous)
+                    .stroke(Theme.dash, style: StrokeStyle(lineWidth: 2, dash: [6, 5]))
+            )
+            .rotationEffect(.degrees(-2))
+            .overlay(alignment: .bottomTrailing) {
+                ArtView.purlHappy()
+                    .frame(width: 96, height: 72)
+                    .offset(x: 22, y: 40)
+            }
+    }
+
+    /// Six slots of the chapter quilt around the new patch.
+    private var strip: some View {
+        let slot = Chapter.slot(of: level)
+        let start = max(0, min(slot - 3, Chapter.size - 6))
+        return HStack(spacing: 6) {
+            ForEach(start..<(start + 6), id: \.self) { i in
+                let n = chapter.firstLevel + i
+                if n <= level, let patch = PatchDesign.forLevel(n) {
+                    PatchView(design: patch)
+                        .frame(width: 40, height: 40)
+                        .clipShape(RoundedRectangle(cornerRadius: 5))
+                        .overlay(RoundedRectangle(cornerRadius: 5).stroke(n == level ? Theme.yarn : .clear, lineWidth: 3))
+                        .scaleEffect(n == level && !landed ? 1.6 : 1)
+                        .zIndex(n == level ? 1 : 0)
+                } else {
+                    RoundedRectangle(cornerRadius: 5)
+                        .stroke(Theme.dash, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
+                        .frame(width: 40, height: 40)
+                }
+            }
+        }
+        .padding(10)
+        .background(Theme.linenDeep, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Quilt row with the new patch")
+    }
+
+    private var shareText: String {
+        if isDaily {
+            return "Purl · today's patch\n\(time) · \(hintText)\nOne thread. Every hole. Buttons in order."
+        }
+        return "Purl · Level \(level) · \(chapter.title)\nOne thread. Every hole. Buttons in order."
+    }
+
+    @ViewBuilder
+    private var shareButton: some View {
+        let label = Image(systemName: "square.and.arrow.up")
+            .font(.system(size: 20, weight: .semibold))
+            .foregroundStyle(Theme.ink)
+            .frame(width: 64, height: 64)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Theme.grid, lineWidth: 2))
+        if let shareImage {
+            ShareLink(item: shareImage, subject: Text("Purl"), message: Text(shareText),
+                      preview: SharePreview("Purl patch", image: shareImage)) {
+                label
+            }
+            .accessibilityLabel("Share patch")
+        } else {
+            ShareLink(item: shareText) { label }
+                .accessibilityLabel("Share patch")
+        }
+    }
+
+    @MainActor
+    private func renderShareImage() {
+        let card = ShareCard(design: design, kicker: kicker, line: isDaily ? "\(time) · \(hintText)" : chapter.title)
+        let renderer = ImageRenderer(content: card)
+        renderer.scale = 3
+        if let image = renderer.uiImage {
+            shareImage = Image(uiImage: image)
+        }
+    }
+}
+
+/// The picture that goes out when a player shares a patch.
+struct ShareCard: View {
+    let design: PatchDesign
+    let kicker: String
+    let line: String
+
+    var body: some View {
+        VStack(spacing: 14) {
+            Text("Purl")
+                .font(Theme.title(34))
+                .foregroundStyle(Theme.yarnDark)
+            Text(kicker)
+                .font(Theme.ui(13, .heavy))
+                .tracking(1.4)
+                .foregroundStyle(Theme.quiet)
+            PatchView(design: design)
+                .frame(width: 280, height: 280)
+                .padding(12)
+                .background(Theme.thread, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
+            Text(line)
+                .font(Theme.ui(16, .bold))
+                .foregroundStyle(Theme.ink)
+            Text("One thread. Every hole. Buttons in order.")
+                .font(Theme.ui(13, .regular))
+                .foregroundStyle(Theme.quiet)
+        }
+        .padding(28)
+        .frame(width: 380)
+        .background(Theme.paper)
+    }
+}
+
+/// The 24th patch: the chapter quilt is finished.
+struct ChapterCompleteView: View {
+    let chapter: Chapter
+    let onContinue: () -> Void
+
+    var body: some View {
+        ScrollView {
+            VStack(spacing: 0) {
+                Text("Chapter \(chapter.number) complete".uppercased())
+                    .font(Theme.ui(13, .heavy))
+                    .tracking(1.4)
+                    .foregroundStyle(Theme.quiet)
+                    .padding(.top, 28)
+                Text(chapter.title)
+                    .font(Theme.title(32))
+                    .foregroundStyle(Theme.ink)
+                    .padding(.top, 4)
+
+                QuiltView(chapter: chapter, nextLevel: chapter.lastLevel + 1, cell: 46, gap: 5)
+                    .overlay(alignment: .top) {
+                        ArtView.kitten(asleep: true, withYarn: false)
+                            .frame(width: 96, height: 96)
+                            .offset(y: -58)
+                    }
+                    .padding(.top, 64)
+
+                HStack(alignment: .center, spacing: 12) {
+                    ArtView.nine()
+                        .frame(width: 84, height: 84)
+                    VStack(alignment: .leading, spacing: 6) {
+                        Label("+\(ProgressData.needlesPerChapter) needles", systemImage: "plus.circle.fill")
+                            .font(Theme.ui(15, .heavy))
+                            .foregroundStyle(Theme.sewn)
+                        Text("Next: \(chapter.next.title)")
+                            .font(Theme.ui(15, .bold))
+                            .foregroundStyle(Theme.quiet)
+                    }
+                    Spacer(minLength: 0)
+                }
+                .padding(.horizontal, 32)
+                .padding(.top, 18)
+
+                Button("Start the next quilt", action: onContinue)
+                    .buttonStyle(PrimaryButtonStyle())
+                    .padding(.horizontal, 24)
+                    .padding(.top, 20)
+                    .padding(.bottom, 24)
+            }
+            .frame(maxWidth: .infinity)
+        }
+        .background(Theme.paper.ignoresSafeArea())
+    }
+}

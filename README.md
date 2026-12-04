@@ -1,15 +1,24 @@
-# Snakedoku (working name)
+# Purl (working name; repo and target still called Snakedoku)
 
-**One line. Every cell. In order.** Drag a snake from 1, eat the numbers in order, fill every cell
-and finish on the last number. A daily puzzle shared by everyone plus a 1,000-level ladder.
+**One thread. Every hole. Buttons in order.** Purl is a yarn snake. Drag from button 1, sew the
+buttons in order, pass through every hole once and finish on the last button. Each solved level
+turns into a fabric patch (colours cut from the solution path) with its own five-note tune, and
+24 patches make one chapter of Nine's memory quilt. A daily patch is shared by everyone.
 Every puzzle has exactly one solution, proven by the generator.
+
+Dead ends tangle the yarn: Düğüm the kitten paws at it, a spool goes (3 per level) and the yarn
+winds back to the last button. Out of spools: a fresh spool (rewarded ad, placeholder until the
+ad SDK lands) or try again. Needles (hints) stitch the next three holes.
 
 | Path | What |
 | --- | --- |
 | `Snakedoku/` | SwiftUI app (iOS 17). XcodeGen: `xcodegen generate` |
-| `Snakedoku/Core/` | Puzzle model, `PathBoard` (drawing rules), pack loader, progress |
+| `Snakedoku/Core/` | Puzzle model, `PathBoard` (rules, tangles), pack loader, progress, sound, haptics |
+| `Snakedoku/Story/` | Chapters and palettes, `PatchDesign` (patch runs, motifs, tunes) |
+| `Snakedoku/Art/` | Purl, Nine and Düğüm drawn from code (small SVG path reader) |
+| `Snakedoku/Views/` | Home quilt, game, patch and chapter screens, prologue, album, settings |
 | `Snakedoku/Resources/` | `levels.json` (1,000 levels), `daily.json` (one per day, 2026-12-07 .. 2028-12-31) |
-| `SnakedokuTests/` | Drawing rules, every bundled solution plays through, streaks |
+| `SnakedokuTests/` | Rules and tangles, every bundled solution plays through, patches and tunes, saved progress |
 | `pipeline/` | Generator (`zipgen.py`), pack builder, pack checker |
 
 ## Levels

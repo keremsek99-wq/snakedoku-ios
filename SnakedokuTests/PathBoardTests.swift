@@ -99,4 +99,62 @@ final class PathBoardTests: XCTestCase {
         board.applyHint(steps: 99)
         XCTAssertTrue(board.isSolved)
     }
+
+    // MARK: - Tangles
+
+    func testDeadEndIsATangle() {
+        var board = PathBoard(puzzle: small())
+        XCTAssertEqual(board.move(to: 1), .extended)
+        XCTAssertEqual(board.move(to: 4), .extended)
+        XCTAssertFalse(board.isTangled)
+        XCTAssertEqual(board.move(to: 5), .extended)
+        XCTAssertEqual(board.move(to: 2), .extended)
+        XCTAssertTrue(board.isTangled)
+    }
+
+    func testRewindGoesBackToLastButton() {
+        var board = PathBoard(puzzle: small())
+        board.move(to: 1)
+        board.move(to: 4)
+        board.move(to: 5)
+        board.move(to: 2)
+        XCTAssertEqual(board.rewindToLastButton(), 4)
+        XCTAssertEqual(board.path, [0])
+        XCTAssertFalse(board.isTangled)
+    }
+
+    func testSolutionNeverTangles() {
+        let puzzle = small()
+        var board = PathBoard(puzzle: puzzle)
+        for cell in puzzle.solution.dropFirst() {
+            XCTAssertFalse(board.isTangled)
+            board.move(to: cell)
+        }
+        XCTAssertTrue(board.isSolved)
+        XCTAssertFalse(board.isTangled)
+    }
+
+    func testRestoreKeepsOnlyALegalLine() {
+        var board = PathBoard(puzzle: small())
+        board.restore([0, 1, 2, 5])
+        XCTAssertEqual(board.path, [0, 1, 2, 5])
+        board.restore([0, 2, 5])
+        XCTAssertEqual(board.path, [0])
+        board.restore([3, 4])
+        XCTAssertEqual(board.path, [0])
+    }
+
+    func testDemoTangleOnRealLevels() {
+        let store = PackStore(bundle: .main)
+        var found = 0
+        for n in 1...80 {
+            guard let puzzle = store.level(n), let board = PathBoard.demoTangle(for: puzzle) else { continue }
+            XCTAssertTrue(board.isTangled, puzzle.id)
+            XCTAssertFalse(board.isSolved, puzzle.id)
+            found += 1
+        }
+        XCTAssertGreaterThan(found, 40)
+        XCTAssertNotNil(store.level(64).flatMap { PathBoard.demoTangle(for: $0) })
+        XCTAssertNotNil(store.level(37).flatMap { PathBoard.demoTangle(for: $0) })
+    }
 }

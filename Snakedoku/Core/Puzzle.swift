@@ -59,6 +59,18 @@ struct Puzzle: Identifiable, Hashable {
         row >= 0 && row < rows && col >= 0 && col < cols
     }
 
+    /// Orthogonal neighbours inside the board, walls ignored.
+    func neighbours(of cell: Int) -> [Int] {
+        let r = row(of: cell)
+        let c = col(of: cell)
+        var out: [Int] = []
+        if r > 0 { out.append(cell - cols) }
+        if r < rows - 1 { out.append(cell + cols) }
+        if c > 0 { out.append(cell - 1) }
+        if c < cols - 1 { out.append(cell + 1) }
+        return out
+    }
+
     /// Orthogonal neighbours with no wall in between.
     func canStep(from a: Int, to b: Int) -> Bool {
         guard a >= 0, b >= 0, a < cellCount, b < cellCount, a != b else { return false }

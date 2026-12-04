@@ -1,19 +1,21 @@
 import SwiftUI
 
-/// Draws the grid, walls, numbers and the snake. Reports the cell under the finger.
+/// The linen board: holes, seams, buttons and Purl's yarn. Reports the cell
+/// under the finger. `reveal` (0...1) animates the finished line into fabric.
 struct BoardView: View, Animatable {
     let puzzle: Puzzle
     let path: [Int]
-    /// 0...1 share of the line drawn; animated for the end-of-level replay.
-    var replay: Double = 1
+    var reveal: Double = 0
+    var design: PatchDesign? = nil
     var hintCells: Set<Int> = []
     var flashCell: Int? = nil
+    var mood: PurlMood = .normal
     var onTouch: (Int, Bool) -> Void = { _, _ in }
     var onRelease: () -> Void = {}
 
     var animatableData: Double {
-        get { replay }
-        set { replay = newValue }
+        get { reveal }
+        set { reveal = newValue }
     }
 
     @State var touching = false
@@ -23,9 +25,17 @@ struct BoardView: View, Animatable {
             let unit = min(geo.size.width / CGFloat(puzzle.cols), geo.size.height / CGFloat(puzzle.rows))
             let width = unit * CGFloat(puzzle.cols)
             let height = unit * CGFloat(puzzle.rows)
-            Canvas { context, _ in
-                BoardPainter(puzzle: puzzle, path: path, replay: replay, hintCells: hintCells,
-                             flashCell: flashCell, unit: unit).paint(&context)
+            ZStack(alignment: .topLeading) {
+                Canvas { context, _ in
+                    BoardPainter(puzzle: puzzle, path: path, reveal: reveal, design: design, hintCells: hintCells,
+                                 flashCell: flashCell, mood: mood, unit: unit).paint(&context)
+                }
+                .frame(width: width, height: height)
+                if path.count == 1 && reveal == 0 {
+                    StartPulse(diameter: unit * 0.86)
+                        .position(x: (CGFloat(puzzle.col(of: puzzle.startCell)) + 0.5) * unit,
+                                  y: (CGFloat(puzzle.row(of: puzzle.startCell)) + 0.5) * unit)
+                }
             }
             .frame(width: width, height: height)
             .contentShape(Rectangle())
@@ -48,16 +58,36 @@ struct BoardView: View, Animatable {
         }
         .aspectRatio(CGFloat(puzzle.cols) / CGFloat(puzzle.rows), contentMode: .fit)
         .accessibilityElement()
-        .accessibilityLabel("Puzzle board, \(puzzle.rows) by \(puzzle.cols)")
+        .accessibilityLabel("Board, \(puzzle.rows) by \(puzzle.cols), \(path.count) of \(puzzle.cellCount) holes stitched")
+    }
+}
+
+/// Ring that breathes around button 1 until the first stitch.
+struct StartPulse: View {
+    let diameter: CGFloat
+    @State var on = false
+
+    var body: some View {
+        Circle()
+            .stroke(Theme.yarn, lineWidth: 3)
+            .frame(width: diameter, height: diameter)
+            .scaleEffect(on ? 1.4 : 0.95)
+            .opacity(on ? 0 : 0.9)
+            .allowsHitTesting(false)
+            .onAppear {
+                withAnimation(.easeOut(duration: 1.3).repeatForever(autoreverses: false)) { on = true }
+            }
     }
 }
 
 struct BoardPainter {
     let puzzle: Puzzle
     let path: [Int]
-    let replay: Double
+    let reveal: Double
+    let design: PatchDesign?
     let hintCells: Set<Int>
     let flashCell: Int?
+    let mood: PurlMood
     let unit: CGFloat
 
     func center(_ cell: Int) -> CGPoint {
@@ -65,110 +95,151 @@ struct BoardPainter {
                 y: (CGFloat(puzzle.row(of: cell)) + 0.5) * unit)
     }
 
+    func cellRect(_ cell: Int) -> CGRect {
+        CGRect(x: CGFloat(puzzle.col(of: cell)) * unit, y: CGFloat(puzzle.row(of: cell)) * unit,
+               width: unit, height: unit)
+    }
+
     func paint(_ context: inout GraphicsContext) {
-        let full = CGRect(x: 0, y: 0, width: unit * CGFloat(puzzle.cols), height: unit * CGFloat(puzzle.rows))
-        context.fill(Path(roundedRect: full, cornerRadius: unit * 0.22), with: .color(Theme.board))
+        let width = unit * CGFloat(puzzle.cols)
+        let height = unit * CGFloat(puzzle.rows)
+        let full = CGRect(x: 0, y: 0, width: width, height: height)
+        let cloth = Path(roundedRect: full, cornerRadius: unit * 0.3, style: .continuous)
+        context.fill(cloth, with: .color(Theme.linen))
 
-        // grid
-        var grid = Path()
-        for c in 1..<puzzle.cols {
-            let x = CGFloat(c) * unit
-            grid.move(to: CGPoint(x: x, y: unit * 0.12))
-            grid.addLine(to: CGPoint(x: x, y: full.height - unit * 0.12))
-        }
-        for r in 1..<puzzle.rows {
-            let y = CGFloat(r) * unit
-            grid.move(to: CGPoint(x: unit * 0.12, y: y))
-            grid.addLine(to: CGPoint(x: full.width - unit * 0.12, y: y))
-        }
-        context.stroke(grid, with: .color(Theme.grid), lineWidth: 1)
+        let onLine = Set(path)
+        context.drawLayer { layer in
+            layer.clip(to: cloth)
 
-        // hint glow
-        for cell in hintCells {
-            let rect = CGRect(x: CGFloat(puzzle.col(of: cell)) * unit, y: CGFloat(puzzle.row(of: cell)) * unit,
-                              width: unit, height: unit).insetBy(dx: unit * 0.1, dy: unit * 0.1)
-            context.fill(Path(roundedRect: rect, cornerRadius: unit * 0.2), with: .color(Theme.hint.opacity(0.28)))
-        }
-
-        // snake body
-        let visible = max(1, Int((Double(path.count) * replay).rounded()))
-        let body = Array(path.prefix(visible))
-        if body.count > 1 {
-            var line = Path()
-            line.move(to: center(body[0]))
-            for cell in body.dropFirst() {
-                line.addLine(to: center(cell))
+            // Linen weave.
+            var weave = Path()
+            var x: CGFloat = 2
+            while x < width {
+                weave.move(to: CGPoint(x: x, y: 0))
+                weave.addLine(to: CGPoint(x: x, y: height))
+                x += 4
             }
-            let style = { (width: CGFloat) in StrokeStyle(lineWidth: width, lineCap: .round, lineJoin: .round) }
-            context.stroke(line, with: .color(Theme.snakeDark), style: style(unit * 0.66))
-            context.stroke(line, with: .color(Theme.snake), style: style(unit * 0.52))
-            context.stroke(line, with: .color(Theme.snakeBelly.opacity(0.55)), style: style(unit * 0.14))
+            var y: CGFloat = 2
+            while y < height {
+                weave.move(to: CGPoint(x: 0, y: y))
+                weave.addLine(to: CGPoint(x: width, y: y))
+                y += 4
+            }
+            layer.stroke(weave, with: .color(Theme.ink.opacity(0.035)), lineWidth: 1)
+
+            // Faint hole grid.
+            var grid = Path()
+            let inset = unit * 0.16
+            for c in 1..<max(1, puzzle.cols) {
+                let gx = CGFloat(c) * unit
+                grid.move(to: CGPoint(x: gx, y: inset))
+                grid.addLine(to: CGPoint(x: gx, y: height - inset))
+            }
+            for r in 1..<max(1, puzzle.rows) {
+                let gy = CGFloat(r) * unit
+                grid.move(to: CGPoint(x: inset, y: gy))
+                grid.addLine(to: CGPoint(x: width - inset, y: gy))
+            }
+            layer.stroke(grid, with: .color(Theme.grid), lineWidth: 1.5)
+
+            // Fabric appears from tail to head once the patch is done.
+            if reveal > 0, let design {
+                let shown = Int((Double(path.count) * min(1, reveal)).rounded(.down))
+                for cell in path.prefix(shown) where cell < design.run.count {
+                    let run = design.run[cell]
+                    PatchPainter.fabric(layer, rect: cellRect(cell).insetBy(dx: -0.3, dy: -0.3),
+                                        color: design.colors[run], motif: design.motifs[run])
+                }
+            }
         }
 
-        // walls
-        var walls = Path()
+        // Empty holes.
+        var holes = Path()
+        let hr = unit * 0.05
+        for cell in 0..<puzzle.cellCount where !onLine.contains(cell) && puzzle.numbers[cell] == nil {
+            let p = center(cell)
+            holes.addEllipse(in: CGRect(x: p.x - hr, y: p.y - hr, width: hr * 2, height: hr * 2))
+        }
+        context.fill(holes, with: .color(Theme.hole))
+
+        // Needle hint glow.
+        for cell in hintCells {
+            let rect = cellRect(cell).insetBy(dx: unit * 0.08, dy: unit * 0.08)
+            context.fill(Path(roundedRect: rect, cornerRadius: unit * 0.2), with: .color(Theme.button.opacity(0.32)))
+        }
+
+        // Seams: the line may not cross them.
+        var seams = Path()
+        let e = unit * 0.08
         for edge in puzzle.walls {
             let r = CGFloat(puzzle.row(of: edge.a))
             let c = CGFloat(puzzle.col(of: edge.a))
             if edge.b == edge.a + 1 {
-                walls.move(to: CGPoint(x: (c + 1) * unit, y: r * unit))
-                walls.addLine(to: CGPoint(x: (c + 1) * unit, y: (r + 1) * unit))
+                seams.move(to: CGPoint(x: (c + 1) * unit, y: r * unit + e))
+                seams.addLine(to: CGPoint(x: (c + 1) * unit, y: (r + 1) * unit - e))
             } else {
-                walls.move(to: CGPoint(x: c * unit, y: (r + 1) * unit))
-                walls.addLine(to: CGPoint(x: (c + 1) * unit, y: (r + 1) * unit))
+                seams.move(to: CGPoint(x: c * unit + e, y: (r + 1) * unit))
+                seams.addLine(to: CGPoint(x: (c + 1) * unit - e, y: (r + 1) * unit))
             }
         }
-        context.stroke(walls, with: .color(Theme.wall), style: StrokeStyle(lineWidth: unit * 0.1, lineCap: .round))
+        context.stroke(seams, with: .color(Theme.seam),
+                       style: StrokeStyle(lineWidth: unit * 0.08, lineCap: .round, dash: [unit * 0.14, unit * 0.1]))
 
-        // numbers: fruit until eaten, dark badge once the snake has passed
-        let eaten = Set(body)
+        // Purl's yarn.
+        if path.count > 1 {
+            var line = Path()
+            line.move(to: center(path[0]))
+            for cell in path.dropFirst() { line.addLine(to: center(cell)) }
+            let fade = 1 - min(1, reveal) * 0.92
+            context.stroke(line, with: .color(Theme.yarnDark.opacity(fade)),
+                           style: StrokeStyle(lineWidth: unit * 0.56, lineCap: .round, lineJoin: .round))
+            context.stroke(line, with: .color(Theme.yarn.opacity(fade)),
+                           style: StrokeStyle(lineWidth: unit * 0.46, lineCap: .round, lineJoin: .round))
+            context.stroke(line, with: .color(Theme.yarnLight.opacity(fade)),
+                           style: StrokeStyle(lineWidth: unit * 0.12, lineCap: .round, lineJoin: .round,
+                                              dash: [unit * 0.1, unit * 0.18]))
+            if reveal > 0 {
+                let stitched = line.trimmedPath(from: 0, to: CGFloat(min(1, reveal)))
+                context.stroke(stitched, with: .color(Theme.thread),
+                               style: StrokeStyle(lineWidth: unit * 0.07, lineCap: .round, lineJoin: .round,
+                                                  dash: [unit * 0.18, unit * 0.12]))
+            }
+        }
+
+        // Buttons: mustard until sewn, indigo once the yarn passes through.
         for (cell, number) in puzzle.numbers {
             let p = center(cell)
-            let radius = unit * 0.3
-            let rect = CGRect(x: p.x - radius, y: p.y - radius, width: radius * 2, height: radius * 2)
-            let isEaten = eaten.contains(cell)
-            let flash = flashCell == cell
-            let fill: Color = flash ? Theme.hint : (isEaten ? Theme.snakeDark : Theme.fruit)
-            context.fill(Path(ellipseIn: rect), with: .color(fill))
-            if !isEaten {
-                var leaf = Path()
-                leaf.addEllipse(in: CGRect(x: p.x + radius * 0.15, y: p.y - radius * 1.25,
-                                           width: radius * 0.55, height: radius * 0.38))
-                context.fill(leaf, with: .color(Theme.snake))
+            let r = unit * 0.3
+            let disc = Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2))
+            let sewn = onLine.contains(cell)
+            var fill = sewn ? Theme.sewn : Theme.button
+            var rim = sewn ? Theme.sewnDark : Theme.buttonDark
+            var ink = sewn ? Color.white : Theme.buttonText
+            if reveal > 0 {
+                fill = Theme.thread
+                rim = Theme.dash
+                ink = Theme.buttonText
             }
+            if flashCell == cell {
+                fill = Theme.rose
+                rim = Theme.yarnDark
+                ink = .white
+            }
+            context.fill(disc, with: .color(fill))
+            context.stroke(disc, with: .color(rim), lineWidth: unit * 0.04)
             let label = Text("\(number)")
                 .font(.system(size: unit * 0.3, weight: .heavy, design: .rounded))
-                .foregroundColor(.white)
+                .foregroundColor(ink)
             context.draw(label, at: p)
         }
 
-        // head
-        let headCell = body[body.count - 1]
-        let hp = center(headCell)
-        let hr = unit * 0.36
-        context.fill(Path(ellipseIn: CGRect(x: hp.x - hr, y: hp.y - hr, width: hr * 2, height: hr * 2)),
-                     with: .color(Theme.snakeDark))
-        let inner = hr * 0.84
-        context.fill(Path(ellipseIn: CGRect(x: hp.x - inner, y: hp.y - inner, width: inner * 2, height: inner * 2)),
-                     with: .color(Theme.snake))
-        var dx: CGFloat = 1
-        var dy: CGFloat = 0
-        if body.count > 1 {
-            let prev = center(body[body.count - 2])
-            dx = (hp.x - prev.x) / unit
-            dy = (hp.y - prev.y) / unit
-        }
-        for side in [-1.0, 1.0] {
-            let s = CGFloat(side)
-            let eye = CGPoint(x: hp.x + dx * hr * 0.35 - dy * hr * 0.45 * s,
-                              y: hp.y + dy * hr * 0.35 + dx * hr * 0.45 * s)
-            let er = unit * 0.085
-            context.fill(Path(ellipseIn: CGRect(x: eye.x - er, y: eye.y - er, width: er * 2, height: er * 2)),
-                         with: .color(.white))
-            let pr = er * 0.55
-            let pupil = CGPoint(x: eye.x + dx * er * 0.35, y: eye.y + dy * er * 0.35)
-            context.fill(Path(ellipseIn: CGRect(x: pupil.x - pr, y: pupil.y - pr, width: pr * 2, height: pr * 2)),
-                         with: .color(.black))
+        // Purl's head leads the line.
+        if path.count > 1 {
+            let head = path[path.count - 1]
+            let a = center(path[path.count - 2])
+            let b = center(head)
+            let direction = CGVector(dx: (b.x - a.x) / unit, dy: (b.y - a.y) / unit)
+            Art.purlHead(context, center: b, radius: unit * 0.38, direction: direction, mood: mood)
         }
     }
 }

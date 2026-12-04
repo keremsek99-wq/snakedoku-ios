@@ -99,10 +99,15 @@ jobs:
             sleep 1
           }
           shot 01-home 6 -seedState sample -screen home
-          shot 02-daily 7 -seedState sample -screen daily
-          shot 03-level 7 -seedState sample -screen level -level 37
-          shot 04-solved 9 -seedState sample -screen solved -level 37
-          shot 05-first 6 -seedState empty -screen home
+          shot 02-level 7 -seedState sample -screen level -level 64
+          shot 03-tangle 7 -seedState sample -screen tangle -level 64
+          shot 04-spools 7 -seedState sample -screen spools -level 64
+          shot 05-patch 9 -seedState sample -screen patch -level 64
+          shot 06-chapter 7 -seedState sample -screen chapter -level 24
+          shot 07-first 6 -seedState empty -screen home
+          shot 08-wake 6 -seedState empty -screen prologue -prologueScene 2
+          shot 09-daily 7 -seedState sample -screen daily
+          shot 10-album 6 -seedState sample -screen album
 
       - name: Publish screenshots to ci-screenshots branch
         if: success()
