@@ -45,6 +45,12 @@ CI (`.github/workflows/build.yml`) builds, runs the unit tests and pushes simula
 `ci-screenshots` branch. `checks.yml` validates the packs on Linux. `testflight.yml` uploads a build
 once the App Store Connect secrets exist (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KEY_P8`).
 
+## App Store
+
+App Store Connect: "Snakedoku: Number Path" (Apple ID 6843124768, SKU `snakedoku-ios`, English (U.S.)),
+bundle id `com.keremsekerci.snakedoku`, In-App Purchase enabled. Home-screen name stays "Snakedoku".
+TestFlight: run `testflight` from the Actions tab, or push a tag `testflight-<anything>`.
+
 ## Not in v0.1 yet
 
 Ads (AppLovin MAX) and the No Ads purchase, Game Center leaderboards and challenges, home-screen widget,

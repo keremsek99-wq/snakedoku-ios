@@ -7,12 +7,17 @@
 # first time, so Xcode can create the Apple Distribution certificate and the
 # App Store provisioning profile for com.keremsekerci.snakedoku.
 # Register that bundle id and create the App Store Connect app record first.
-# This workflow is not run on push or pull request.
+# Runs from the Actions tab or on a pushed testflight-* tag, never on branch pushes or PRs.
 
 name: testflight
 
 on:
   workflow_dispatch:
+  # Pushing a tag named testflight-<anything> also uploads that commit. For when the
+  # Actions page cannot be reached; the build number rule below is the same.
+  push:
+    tags:
+      - "testflight-*"
 
 permissions:
   contents: read
