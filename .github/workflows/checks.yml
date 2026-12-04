@@ -1,0 +1,44 @@
+name: checks
+
+# Level pack validation (Linux, cheap). Every puzzle is checked for a legal solution;
+# every 25th is re-proven to have exactly one solution.
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  packs:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate bundled level packs
+        run: python pipeline/check_packs.py
+      - name: Generator is deterministic
+        run: |
+          python - <<'PY'
+          import sys, json
+          sys.path.insert(0, "pipeline")
+          from build_packs import make_level, make_daily
+          import datetime as dt
+          levels = json.load(open("Snakedoku/Resources/levels.json"))["levels"]
+          days = json.load(open("Snakedoku/Resources/daily.json"))["days"]
+          for n in (1, 13, 61, 250, 999):
+              assert make_level(n) == levels[n - 1], n
+          for i in (0, 100, 400):
+              d = dt.date.fromisoformat(days[i]["date"])
+              assert make_daily(d.toordinal()) == days[i], days[i]["date"]
+          print("deterministic ok")
+          PY
