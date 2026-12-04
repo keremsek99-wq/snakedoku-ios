@@ -55,6 +55,7 @@ struct SnakedokuApp: App {
         case "chapter": return [.scene(level, .chapter)]
         case "album": return [.album]
         case "threads": return [.threads]
+        case "noads": return [.noAds]
         case "memory": return [.scene(level, .memory)]
         case "dailydone": return [.dailyScene(PackStore.dayKey(Date()), .patch)]
         default: return []

@@ -15,6 +15,8 @@ struct GameView: View {
     let debugScene: DebugScene?
 
     @EnvironmentObject private var progress: ProgressStore
+    @ObservedObject private var ads = Ads.shared
+    @ObservedObject private var store = Store.shared
     @Environment(\.dismiss) private var dismiss
     @Environment(\.scenePhase) private var scenePhase
 
@@ -85,8 +87,8 @@ struct GameView: View {
     }
 
     private var ribbonTitle: String {
-        if isDaily {
-            return "\(Date().formatted(.dateTime.month(.wide).day())) · \(puzzle.tier.label)".uppercased()
+        if case .daily(let key) = session {
+            return "\(PackStore.displayDay(key)) · \(puzzle.tier.label)".uppercased()
         }
         return "\(chapter.title) · Patch \(Chapter.slot(of: levelNumber) + 1) of \(Chapter.size)".uppercased()
     }
@@ -261,16 +263,16 @@ struct GameView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
-                RewardedAd.show { granted in
-                    guard granted else { return }
+                watchAd {
                     spools = 1
                     withAnimation(.easeInOut(duration: 0.25)) { showOutOfSpools = false }
                     saveRun()
                 }
             } label: {
-                Label("Fresh spool · watch an ad", systemImage: "play.fill")
+                Label(adReady ? "Fresh spool · watch an ad" : "Looking for an ad…", systemImage: "play.fill")
             }
             .buttonStyle(PrimaryButtonStyle(height: 60))
+            .disabled(!adReady)
             Button("Try again") {
                 board.reset()
                 spools = GameView.spoolsPerLevel
@@ -300,19 +302,36 @@ struct GameView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
-                RewardedAd.show { granted in
-                    guard granted else { return }
+                watchAd {
                     progress.addNeedles(2)
                     withAnimation(.easeInOut(duration: 0.25)) { showNeedleBox = false }
                 }
             } label: {
-                Label("2 needles · watch an ad", systemImage: "play.fill")
+                Label(adReady ? "2 needles · watch an ad" : "Looking for an ad…", systemImage: "play.fill")
             }
             .buttonStyle(PrimaryButtonStyle(height: 60))
+            .disabled(!adReady)
             Button("Not now") {
                 withAnimation(.easeInOut(duration: 0.25)) { showNeedleBox = false }
             }
             .buttonStyle(SecondaryButtonStyle())
+        }
+    }
+
+    // MARK: - Ads
+
+    /// A rewarded ad is ready (or ads are not configured, so the reward is free).
+    private var adReady: Bool {
+        ads.rewardedReady || !ads.configured || Ads.screenshotMode
+    }
+
+    private func watchAd(_ reward: @escaping () -> Void) {
+        guard ads.configured, !Ads.screenshotMode else {
+            reward()
+            return
+        }
+        ads.showRewarded { earned in
+            if earned { reward() }
         }
     }
 
@@ -321,6 +340,7 @@ struct GameView: View {
     private func prepare() {
         guard !prepared else { return }
         prepared = true
+        if !isDaily && levelNumber > 3 { ads.prepareIfNeeded() }
         switch session {
         case .levels:
             if let run = progress.savedRun(for: levelNumber) {
@@ -527,7 +547,9 @@ struct GameView: View {
         Haptics.solved()
         switch session {
         case .daily(let key):
+            let firstToday = progress.result(for: key) == nil
             progress.recordDaily(key: key, seconds: seconds, hints: hintsUsed)
+            if firstToday { GameCenter.shared.submitDaily(seconds: seconds, needles: hintsUsed) }
         case .levels:
             progress.recordLevel(levelNumber, hints: hintsUsed)
         }
@@ -565,11 +587,15 @@ struct GameView: View {
             }
             return
         }
-        load(level: levelNumber + 1)
+        let finished = levelNumber
+        ads.interstitialThen(level: finished, noAds: store.noAds) {
+            load(level: finished + 1)
+        }
     }
 
     private func load(level: Int) {
         guard let nextPuzzle = PackStore.shared.level(level) else { return }
+        if level > 3 { ads.prepareIfNeeded() }
         levelNumber = level
         board = PathBoard(puzzle: nextPuzzle)
         spools = GameView.spoolsPerLevel

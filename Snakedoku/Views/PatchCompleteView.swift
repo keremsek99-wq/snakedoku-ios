@@ -12,7 +12,9 @@ struct PatchCompleteView: View {
     let onReplayTune: () -> Void
 
     @EnvironmentObject var progress: ProgressStore
+    @ObservedObject var store = Store.shared
     @State var shareImage: Image? = nil
+    @State var showNoAds = false
     @State var landed = false
 
     private var isDaily: Bool {
@@ -23,8 +25,8 @@ struct PatchCompleteView: View {
     private var chapter: Chapter { Chapter(level: level) }
 
     private var kicker: String {
-        if isDaily {
-            return "Today's patch · \(Date().formatted(.dateTime.month(.abbreviated).day()))".uppercased()
+        if case .daily(let key) = session {
+            return "Today's patch · \(PackStore.displayDay(key, wide: false))".uppercased()
         }
         return "Level \(level) · Patch \(Chapter.slot(of: level) + 1) of \(Chapter.size)".uppercased()
     }
@@ -85,8 +87,23 @@ struct PatchCompleteView: View {
                         .padding(.top, 4)
                     MonthQuiltView(month: month, results: progress.data.daily, todayKey: dayKey, cell: 22, gap: 3)
                         .padding(.top, 10)
+                    Button {
+                        GameCenter.shared.showDailyBoard()
+                    } label: {
+                        Label("Today's leaderboard", systemImage: "trophy")
+                            .font(Theme.ui(14, .bold))
+                            .foregroundStyle(Theme.sewn)
+                    }
+                    .buttonStyle(.plain)
+                    .padding(.top, 10)
                 } else {
                     strip.padding(.top, 16)
+                    if level >= AdPolicy.firstInterstitialLevel && !store.noAds {
+                        Button("Remove ads") { showNoAds = true }
+                            .font(Theme.ui(13, .bold))
+                            .foregroundStyle(Theme.quiet)
+                            .padding(.top, 10)
+                    }
                 }
 
                 Spacer(minLength: 12)
@@ -102,6 +119,7 @@ struct PatchCompleteView: View {
             .frame(width: geo.size.width)
         }
         .background(Theme.paper.ignoresSafeArea())
+        .sheet(isPresented: $showNoAds) { NoAdsView() }
         .onAppear {
             renderShareImage()
             withAnimation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.2)) { landed = true }

@@ -4,12 +4,18 @@ options:
   developmentLanguage: en
   deploymentTarget:
     iOS: "17.0"
+packages:
+  GoogleMobileAds:
+    url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git
+    from: 13.0.0
 targets:
   Snakedoku:
     type: application
     platform: iOS
     sources:
       - path: Snakedoku
+    dependencies:
+      - package: GoogleMobileAds
     scheme:
       testTargets:
         - SnakedokuTests
@@ -20,8 +26,15 @@ targets:
         DEVELOPMENT_TEAM: Y2QMC43SDB
         CODE_SIGN_STYLE: Automatic
         GENERATE_INFOPLIST_FILE: YES
-        MARKETING_VERSION: "0.2"
-        CURRENT_PROJECT_VERSION: "2"
+        INFOPLIST_FILE: Config/Info.plist
+        CODE_SIGN_ENTITLEMENTS: Config/Purl.entitlements
+        # AdMob: Google's public test IDs until the real AdMob app exists.
+        # Replace all three before the App Store release (see README).
+        ADMOB_APP_ID: ca-app-pub-3940256099942544~1458002511
+        ADMOB_REWARDED_UNIT: ca-app-pub-3940256099942544/1712485313
+        ADMOB_INTERSTITIAL_UNIT: ca-app-pub-3940256099942544/4411468910
+        MARKETING_VERSION: "0.3"
+        CURRENT_PROJECT_VERSION: "3"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_CFBundleDisplayName: Purl

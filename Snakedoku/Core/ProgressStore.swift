@@ -142,7 +142,7 @@ final class ProgressStore: ObservableObject {
     }
 
     /// Consecutive solved days ending today, or ending yesterday if today is still open.
-    func streak(today: Date = Date(), calendar: Calendar = .current) -> Int {
+    func streak(today: Date = Date(), calendar: Calendar = PackStore.dailyCalendar) -> Int {
         var day = calendar.startOfDay(for: today)
         if data.daily[PackStore.dayKey(day, calendar: calendar)] == nil {
             guard let yesterday = calendar.date(byAdding: .day, value: -1, to: day) else { return 0 }

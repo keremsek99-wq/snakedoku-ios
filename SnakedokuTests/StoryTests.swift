@@ -212,3 +212,31 @@ final class TutorialTests: XCTestCase {
         XCTAssertEqual(TutorialHand.point(along: points, at: 1), CGPoint(x: 10, y: 10))
     }
 }
+
+final class MonetizationTests: XCTestCase {
+    func testInterstitialPolicy() {
+        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 10, noAds: false, secondsSinceLast: 600))
+        XCTAssertTrue(AdPolicy.interstitialAllowed(level: 11, noAds: false, secondsSinceLast: 120))
+        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 11, noAds: false, secondsSinceLast: 119))
+        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 50, noAds: true, secondsSinceLast: 600))
+    }
+
+    func testLeaderboardScore() {
+        XCTAssertEqual(GameCenter.leaderboardScore(seconds: 95, needles: 0), 95)
+        XCTAssertEqual(GameCenter.leaderboardScore(seconds: 95, needles: 2), 155)
+        XCTAssertEqual(GameCenter.leaderboardScore(seconds: 0, needles: 0), 1)
+        XCTAssertEqual(GameCenter.dailyBoard, "com.keremsekerci.snakedoku.daily_time")
+        XCTAssertEqual(Store.noAdsID, "com.keremsekerci.snakedoku.noads")
+    }
+
+    func testDailyDayFollowsUTC() {
+        let iso = ISO8601DateFormatter()
+        // 01:30 in Istanbul on 05.12 is still 04.12 in UTC.
+        let lateIstanbul = iso.date(from: "2026-12-04T22:30:00Z")!
+        XCTAssertEqual(PackStore.dayKey(lateIstanbul), "2026-12-04")
+        let afterReset = iso.date(from: "2026-12-05T00:00:01Z")!
+        XCTAssertEqual(PackStore.dayKey(afterReset), "2026-12-05")
+        XCTAssertEqual(PackStore.dailyCalendar.timeZone.secondsFromGMT(), 0)
+        XCTAssertEqual(PackStore.dayKey(PackStore.date(fromKey: "2027-01-31")!), "2027-01-31")
+    }
+}

@@ -1,0 +1,101 @@
+import Foundation
+import StoreKit
+
+/// When interstitials may show. Kept free of the ad SDK so it can be tested.
+enum AdPolicy {
+    static let firstInterstitialLevel = 11
+    static let interstitialGap: TimeInterval = 120
+
+    static func interstitialAllowed(level: Int, noAds: Bool, secondsSinceLast: TimeInterval) -> Bool {
+        !noAds && level >= firstInterstitialLevel && secondsSinceLast >= interstitialGap
+    }
+}
+
+/// The one-time "No Ads" purchase (StoreKit 2). Removes interstitials; rewarded
+/// ads for spools and needles stay optional.
+@MainActor
+final class Store: ObservableObject {
+    static let shared = Store()
+    static let noAdsID = "com.keremsekerci.snakedoku.noads"
+    private static let ownedKey = "noAdsOwned"
+
+    @Published private(set) var noAds: Bool
+    @Published private(set) var product: Product? = nil
+    @Published private(set) var busy = false
+    @Published var message: String? = nil
+
+    private var updates: Task<Void, Never>? = nil
+
+    init() {
+        noAds = UserDefaults.standard.bool(forKey: Store.ownedKey)
+        updates = Task { [weak self] in
+            for await result in Transaction.updates {
+                await self?.handle(result)
+            }
+        }
+        Task { await refresh() }
+    }
+
+    /// Price as the App Store shows it; a fallback while the store is unreachable.
+    var priceText: String { product?.displayPrice ?? "$3.99" }
+
+    func refresh() async {
+        if product == nil {
+            product = try? await Product.products(for: [Store.noAdsID]).first
+        }
+        var owned = false
+        for await result in Transaction.currentEntitlements {
+            if case .verified(let transaction) = result, transaction.productID == Store.noAdsID,
+               transaction.revocationDate == nil {
+                owned = true
+            }
+        }
+        // Only clear the saved flag when the store answered, so offline launches keep it.
+        if owned || product != nil { setOwned(owned) }
+    }
+
+    func buy() async {
+        message = nil
+        if product == nil { await refresh() }
+        guard let product else {
+            message = "The App Store can't be reached right now. Try again in a moment."
+            return
+        }
+        busy = true
+        defer { busy = false }
+        do {
+            switch try await product.purchase() {
+            case .success(let verification):
+                await handle(verification)
+            case .userCancelled, .pending:
+                break
+            @unknown default:
+                break
+            }
+        } catch {
+            message = "The purchase didn't go through. Nothing was charged."
+        }
+    }
+
+    func restore() async {
+        message = nil
+        busy = true
+        defer { busy = false }
+        try? await AppStore.sync()
+        await refresh()
+        message = noAds ? "Ads are off on this device." : "No purchase to restore for this Apple ID."
+    }
+
+    private func handle(_ result: VerificationResult<Transaction>) async {
+        guard case .verified(let transaction) = result else { return }
+        if transaction.productID == Store.noAdsID {
+            setOwned(transaction.revocationDate == nil)
+        }
+        await transaction.finish()
+    }
+
+    private func setOwned(_ owned: Bool) {
+        noAds = owned
+        UserDefaults.standard.set(owned, forKey: Store.ownedKey)
+    }
+}

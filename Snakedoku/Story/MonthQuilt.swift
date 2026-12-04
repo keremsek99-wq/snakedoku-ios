@@ -12,7 +12,7 @@ struct MonthQuilt: Equatable, Hashable, Identifiable {
         self.month = min(12, max(1, month))
     }
 
-    init(date: Date, calendar: Calendar = .current) {
+    init(date: Date, calendar: Calendar = PackStore.dailyCalendar) {
         let parts = calendar.dateComponents([.year, .month], from: date)
         self.init(year: parts.year ?? 2026, month: parts.month ?? 1)
     }
@@ -24,18 +24,18 @@ struct MonthQuilt: Equatable, Hashable, Identifiable {
         self.init(year: parts[0], month: parts[1])
     }
 
-    func firstDay(calendar: Calendar = .current) -> Date? {
+    func firstDay(calendar: Calendar = PackStore.dailyCalendar) -> Date? {
         calendar.date(from: DateComponents(year: year, month: month, day: 1, hour: 12))
     }
 
-    func dayCount(calendar: Calendar = .current) -> Int {
+    func dayCount(calendar: Calendar = PackStore.dailyCalendar) -> Int {
         guard let first = firstDay(calendar: calendar),
               let range = calendar.range(of: .day, in: .month, for: first) else { return 30 }
         return range.count
     }
 
     /// Empty slots before day 1 when weeks start on Monday.
-    func leadingBlanks(calendar: Calendar = .current) -> Int {
+    func leadingBlanks(calendar: Calendar = PackStore.dailyCalendar) -> Int {
         guard let first = firstDay(calendar: calendar) else { return 0 }
         let weekday = calendar.component(.weekday, from: first) // 1 = Sunday
         return (weekday + 5) % 7
@@ -45,7 +45,7 @@ struct MonthQuilt: Equatable, Hashable, Identifiable {
         String(format: "%04d-%02d-%02d", year, month, day)
     }
 
-    func title(calendar: Calendar = .current) -> String {
+    func title(calendar: Calendar = PackStore.dailyCalendar) -> String {
         guard let first = firstDay(calendar: calendar) else { return id }
         return first.formatted(.dateTime.month(.wide).year())
     }
@@ -55,7 +55,7 @@ struct MonthQuilt: Equatable, Hashable, Identifiable {
     }
 
     /// Months that have at least one stitched daily patch, plus the current month; newest first.
-    static func months(with results: [String: DailyResult], today: Date = Date(), calendar: Calendar = .current) -> [MonthQuilt] {
+    static func months(with results: [String: DailyResult], today: Date = Date(), calendar: Calendar = PackStore.dailyCalendar) -> [MonthQuilt] {
         var set = Set(results.keys.compactMap { MonthQuilt(dayKey: $0) })
         set.insert(MonthQuilt(date: today, calendar: calendar))
         return set.sorted { ($0.year, $0.month) > ($1.year, $1.month) }

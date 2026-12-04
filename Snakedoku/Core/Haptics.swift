@@ -20,11 +20,3 @@ enum AppSettings {
     static let soundKey = "soundOn"
     static let hapticsKey = "hapticsOn"
 }
-
-/// Rewarded ads arrive with the ad SDK (Faz 3). Until then the reward is granted
-/// straight away so TestFlight testers can play through the out-of-spools flow.
-enum RewardedAd {
-    static func show(completion: @escaping (Bool) -> Void) {
-        completion(true)
-    }
-}

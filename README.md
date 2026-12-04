@@ -69,3 +69,18 @@ skins, localisation. The rules are a classic path puzzle; no third-party names o
 
 The source is public so the work can be followed; it is **not** open source.
 © 2026 Kerem Sekerci. All rights reserved.
+
+## Ads, purchase, Game Center
+
+- **Ads:** Google AdMob (`Snakedoku/Services/Ads.swift`, the only file that imports the Google SDKs).
+  Consent first through Google's UMP form where the law asks for it, then the iOS tracking prompt,
+  then the SDK. Rewarded ads give a fresh spool or two needles; interstitials show between levels
+  from level 11, at most one every 120 seconds, never for No Ads owners.
+  The IDs live in `project.yml` (`ADMOB_APP_ID`, `ADMOB_REWARDED_UNIT`, `ADMOB_INTERSTITIAL_UNIT`).
+  They are Google's public **test** IDs today: replace all three with the real AdMob IDs before
+  the App Store release.
+- **No Ads:** StoreKit 2, product `com.keremsekerci.snakedoku.noads` (one-time). Settings and the
+  patch screen (from level 11) open the purchase sheet; restore is in Settings.
+- **Game Center:** daily time leaderboard `com.keremsekerci.snakedoku.daily_time`
+  (seconds, +30 s per needle; first solve of the day only). The daily patch changes at 00:00 UTC,
+  the same moment the leaderboard resets.

@@ -7,6 +7,7 @@ enum Route: Hashable {
     case scene(Int, DebugScene)
     case album
     case threads
+    case noAds
 }
 
 /// Home is Nine's wall: this chapter's quilt and one big button to keep stitching.
@@ -79,6 +80,9 @@ struct HomeView: View {
                     AlbumView()
                 case .threads:
                     ThreadsView()
+                case .noAds:
+                    NoAdsView()
+                        .toolbar(.hidden, for: .navigationBar)
                 }
             }
         }
@@ -94,6 +98,8 @@ struct HomeView: View {
             PrologueView(onDone: finishPrologue)
         }
         .onAppear {
+            if progress.data.seenPrologue { GameCenter.shared.authenticate() }
+            if progress.data.level > 3 { Ads.shared.prepareIfNeeded() }
             guard !checkedPrologue else { return }
             checkedPrologue = true
             if !progress.data.seenPrologue && routes.isEmpty { showPrologue = true }
@@ -295,6 +301,9 @@ struct SettingsView: View {
     let onReplayStory: () -> Void
 
     @EnvironmentObject var progress: ProgressStore
+    @ObservedObject var store = Store.shared
+    @ObservedObject var ads = Ads.shared
+    @State var showNoAds = false
     @Environment(\.dismiss) var dismiss
     @AppStorage(AppSettings.soundKey) var soundOn = true
     @AppStorage(AppSettings.hapticsKey) var hapticsOn = true
@@ -321,12 +330,27 @@ struct SettingsView: View {
                     LabeledContent("Needles in the box", value: "\(progress.data.needles)")
                     LabeledContent("Patches stitched", value: "\(progress.data.levelsSolved)")
                 }
+                Section("Ads and purchases") {
+                    if store.noAds {
+                        Label("Ads are off", systemImage: "checkmark.seal.fill")
+                    } else {
+                        Button("Remove ads · \(store.priceText)") { showNoAds = true }
+                    }
+                    Button("Restore purchase") { Task { await store.restore() } }
+                    if ads.privacyOptionsRequired {
+                        Button("Privacy choices") { ads.presentPrivacyOptions() }
+                    }
+                }
+                Section("Game Center") {
+                    Button("Today's leaderboard") { GameCenter.shared.showDailyBoard() }
+                }
                 Section {
                     LabeledContent("Version", value: version)
                 }
             }
             .scrollContentBackground(.hidden)
             .background(Theme.paper)
+            .sheet(isPresented: $showNoAds) { NoAdsView() }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
