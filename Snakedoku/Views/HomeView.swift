@@ -345,6 +345,11 @@ struct SettingsView: View {
                     Button("Today's leaderboard") { GameCenter.shared.showDailyBoard() }
                 }
                 Section {
+                    Link("Privacy policy", destination: AppLinks.privacy)
+                    Link("Terms of use", destination: AppLinks.terms)
+                    Link("Support", destination: AppLinks.support)
+                }
+                Section {
                     LabeledContent("Version", value: version)
                 }
             }

@@ -25,8 +25,22 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     private var onRewardedDone: ((Bool) -> Void)?
     private var onInterstitialDone: (() -> Void)?
 
-    private var rewardedUnit: String { Ads.infoString("PurlRewardedUnit") }
-    private var interstitialUnit: String { Ads.infoString("PurlInterstitialUnit") }
+    private var rewardedUnit: String {
+        Ads.isTestFlight ? Ads.testRewardedUnit : Ads.infoString("PurlRewardedUnit")
+    }
+    private var interstitialUnit: String {
+        Ads.isTestFlight ? Ads.testInterstitialUnit : Ads.infoString("PurlInterstitialUnit")
+    }
+
+    /// Google's public demo units. TestFlight testers see these instead of real
+    /// ads, so taps during testing never count as invalid traffic on the account.
+    static let testRewardedUnit = "ca-app-pub-3940256099942544/1712485313"
+    static let testInterstitialUnit = "ca-app-pub-3940256099942544/4411468910"
+
+    /// TestFlight installs carry a sandbox receipt; App Store installs do not.
+    static var isTestFlight: Bool {
+        Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
+    }
 
     /// Ads are on when ad unit IDs are configured.
     var configured: Bool { !rewardedUnit.isEmpty }

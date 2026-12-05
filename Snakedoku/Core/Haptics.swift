@@ -16,6 +16,14 @@ enum Haptics {
     static func solved() { if enabled { notify.notificationOccurred(.success) } }
 }
 
+/// Public pages, served from the repo's gh-pages branch.
+enum AppLinks {
+    static let site = URL(string: "https://keremsek99-wq.github.io/snakedoku-ios/")!
+    static let privacy = URL(string: "https://keremsek99-wq.github.io/snakedoku-ios/privacy.html")!
+    static let terms = URL(string: "https://keremsek99-wq.github.io/snakedoku-ios/terms.html")!
+    static let support = URL(string: "https://keremsek99-wq.github.io/snakedoku-ios/support.html")!
+}
+
 enum AppSettings {
     static let soundKey = "soundOn"
     static let hapticsKey = "hapticsOn"

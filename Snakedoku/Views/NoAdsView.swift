@@ -82,7 +82,14 @@ struct NoAdsView: View {
                 .font(Theme.ui(12, .regular))
                 .foregroundStyle(Theme.quiet.opacity(0.8))
                 .padding(.top, 12)
-                .padding(.bottom, 20)
+            HStack(spacing: 16) {
+                Link("Privacy policy", destination: AppLinks.privacy)
+                Link("Terms of use", destination: AppLinks.terms)
+            }
+            .font(Theme.ui(12, .bold))
+            .foregroundStyle(Theme.quiet)
+            .padding(.top, 6)
+            .padding(.bottom, 20)
         }
         .frame(maxWidth: .infinity)
         .background(Theme.paper.ignoresSafeArea())

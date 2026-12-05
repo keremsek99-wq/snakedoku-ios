@@ -76,9 +76,13 @@ The source is public so the work can be followed; it is **not** open source.
   Consent first through Google's UMP form where the law asks for it, then the iOS tracking prompt,
   then the SDK. Rewarded ads give a fresh spool or two needles; interstitials show between levels
   from level 11, at most one every 120 seconds, never for No Ads owners.
-  The IDs live in `project.yml` (`ADMOB_APP_ID`, `ADMOB_REWARDED_UNIT`, `ADMOB_INTERSTITIAL_UNIT`).
-  They are Google's public **test** IDs today: replace all three with the real AdMob IDs before
-  the App Store release.
+  The IDs live in `project.yml` (`ADMOB_APP_ID`, `ADMOB_REWARDED_UNIT`, `ADMOB_INTERSTITIAL_UNIT`):
+  Debug uses Google's public test IDs, Release uses the real AdMob app (publisher
+  `pub-6137122529945841`). TestFlight installs (sandbox receipt) still request Google's demo ad
+  units, so only App Store installs show real ads. The GDPR (UMP) and IDFA messages are published
+  in the AdMob console; `app-ads.txt` is live at https://keremsek99-wq.github.io/app-ads.txt.
+- **Public pages:** privacy, terms and support are served from the `gh-pages` branch
+  (https://keremsek99-wq.github.io/snakedoku-ios/). `docs/` on `main` mirrors them.
 - **No Ads:** StoreKit 2, product `com.keremsekerci.snakedoku.noads` (one-time). Settings and the
   patch screen (from level 11) open the purchase sheet; restore is in Settings.
 - **Game Center:** daily time leaderboard `com.keremsekerci.snakedoku.daily_time`

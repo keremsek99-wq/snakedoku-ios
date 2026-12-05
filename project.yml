@@ -28,11 +28,6 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Config/Info.plist
         CODE_SIGN_ENTITLEMENTS: Config/Purl.entitlements
-        # AdMob: Google's public test IDs until the real AdMob app exists.
-        # Replace all three before the App Store release (see README).
-        ADMOB_APP_ID: ca-app-pub-3940256099942544~1458002511
-        ADMOB_REWARDED_UNIT: ca-app-pub-3940256099942544/1712485313
-        ADMOB_INTERSTITIAL_UNIT: ca-app-pub-3940256099942544/4411468910
         MARKETING_VERSION: "0.3"
         CURRENT_PROJECT_VERSION: "3"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
@@ -45,6 +40,18 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_TESTABILITY: YES
         ENABLE_DEBUG_DYLIB: NO
+      configs:
+        # Debug (simulator, CI): Google's public test app and test ad units.
+        Debug:
+          ADMOB_APP_ID: ca-app-pub-3940256099942544~1458002511
+          ADMOB_REWARDED_UNIT: ca-app-pub-3940256099942544/1712485313
+          ADMOB_INTERSTITIAL_UNIT: ca-app-pub-3940256099942544/4411468910
+        # Release (TestFlight, App Store): the real AdMob app (pub-6137122529945841).
+        # TestFlight builds still request Google's test ad units, see Ads.swift.
+        Release:
+          ADMOB_APP_ID: ca-app-pub-6137122529945841~7932746049
+          ADMOB_REWARDED_UNIT: ca-app-pub-6137122529945841/6444229548
+          ADMOB_INTERSTITIAL_UNIT: ca-app-pub-6137122529945841/4513034925
   SnakedokuTests:
     type: bundle.unit-test
     platform: iOS
