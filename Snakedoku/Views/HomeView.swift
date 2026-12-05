@@ -304,6 +304,7 @@ struct SettingsView: View {
     @ObservedObject var store = Store.shared
     @ObservedObject var ads = Ads.shared
     @State var showNoAds = false
+    @State var showTrackingInfo = false
     @Environment(\.dismiss) var dismiss
     @AppStorage(AppSettings.soundKey) var soundOn = true
     @AppStorage(AppSettings.hapticsKey) var hapticsOn = true
@@ -337,8 +338,8 @@ struct SettingsView: View {
                         Button("Remove ads · \(store.priceText)") { showNoAds = true }
                     }
                     Button("Restore purchase") { Task { await store.restore() } }
-                    if ads.privacyOptionsRequired {
-                        Button("Privacy choices") { ads.presentPrivacyOptions() }
+                    Button("Privacy choices") {
+                        ads.openPrivacyChoices { showTrackingInfo = true }
                     }
                 }
                 Section("Game Center") {
@@ -356,6 +357,16 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.paper)
             .sheet(isPresented: $showNoAds) { NoAdsView() }
+            .alert("Your privacy choices", isPresented: $showTrackingInfo) {
+                Button("Open iOS Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("No consent form is needed where you are. To stop ads from using your advertising identifier, turn off Allow Tracking for Purl in iOS Settings, or in Privacy & Security › Tracking. Ads still show, just less personal.")
+            }
             .navigationTitle("Settings")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {

@@ -14,6 +14,10 @@ targets:
     platform: iOS
     sources:
       - path: Snakedoku
+        excludes:
+          - PrivacyInfo.xcprivacy
+      - path: Snakedoku/PrivacyInfo.xcprivacy
+        buildPhase: resources
     dependencies:
       - package: GoogleMobileAds
     scheme:
@@ -28,7 +32,7 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Config/Info.plist
         CODE_SIGN_ENTITLEMENTS: Config/Purl.entitlements
-        MARKETING_VERSION: "0.3"
+        MARKETING_VERSION: "1.0"
         CURRENT_PROJECT_VERSION: "4"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait

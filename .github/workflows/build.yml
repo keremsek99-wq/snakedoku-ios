@@ -70,6 +70,17 @@ jobs:
             DEVELOPMENT_TEAM= \
             | tee build.log
 
+      - name: Privacy manifests (app and SDKs)
+        if: always()
+        run: |
+          APP=build/Build/Products/Debug-iphonesimulator/Snakedoku.app
+          echo "== app: $APP/PrivacyInfo.xcprivacy =="
+          plutil -p "$APP/PrivacyInfo.xcprivacy" || echo "MISSING app privacy manifest"
+          find build/SourcePackages "$APP" -name PrivacyInfo.xcprivacy 2>/dev/null | grep -v "^$APP/PrivacyInfo.xcprivacy$" | sort -u | while read -r f; do
+            echo "== $f =="
+            plutil -p "$f"
+          done
+
       - name: Summarize warnings and errors
         if: always()
         run: |

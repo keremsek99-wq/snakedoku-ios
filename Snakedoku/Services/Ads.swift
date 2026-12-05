@@ -142,8 +142,18 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         ad.present(from: top)
     }
 
-    func presentPrivacyOptions() {
-        Task { try? await ConsentForm.presentPrivacyOptionsForm(from: Ads.topViewController()) }
+    /// Re-opens Google's consent form where it applies (EEA, UK, Switzerland).
+    /// Elsewhere there is no form; `fallback` then explains the iOS tracking switch.
+    func openPrivacyChoices(fallback: @escaping () -> Void) {
+        Task {
+            if ConsentInformation.shared.privacyOptionsRequirementStatus == .required {
+                do {
+                    try await ConsentForm.presentPrivacyOptionsForm(from: Ads.topViewController())
+                    return
+                } catch {}
+            }
+            fallback()
+        }
     }
 
     // MARK: - FullScreenContentDelegate

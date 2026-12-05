@@ -1,4 +1,7 @@
-# Purl (working name; repo and target still called Snakedoku)
+# Purl: Yarn Path Puzzle
+
+The App Store app is **Purl: Yarn Path Puzzle** (home-screen name "Purl"). The repo, the Xcode
+target and the bundle id keep their original Snakedoku names.
 
 **One thread. Every hole. Buttons in order.** Purl is a yarn snake. Drag from button 1, sew the
 buttons in order, pass through every hole once and finish on the last button. Each solved level
@@ -56,14 +59,16 @@ once the App Store Connect secrets exist (`ASC_KEY_ID`, `ASC_ISSUER_ID`, `ASC_KE
 
 ## App Store
 
-App Store Connect: "Snakedoku: Number Path" (Apple ID 6843124768, SKU `snakedoku-ios`, English (U.S.)),
-bundle id `com.keremsekerci.snakedoku`, In-App Purchase enabled. Home-screen name stays "Snakedoku".
+App Store Connect: "Purl: Yarn Path Puzzle" (Apple ID 6843124768, SKU `snakedoku-ios`, English (U.S.)
+and Turkish), bundle id `com.keremsekerci.snakedoku`. Home-screen name "Purl". Version 1.0, build 4.
+`Snakedoku/PrivacyInfo.xcprivacy` is the app-level privacy manifest (AdMob data types, tracking,
+UserDefaults reason CA92.1); CI prints it and the SDK manifests after each build.
 TestFlight: run `testflight` from the Actions tab, or push a tag `testflight-<anything>`.
 
-## Not in v0.1 yet
+## Not in 1.0 yet
 
-Ads (AppLovin MAX) and the No Ads purchase, Game Center leaderboards and challenges, home-screen widget,
-skins, localisation. The rules are a classic path puzzle; no third-party names or artwork are used.
+Memories for chapters 4-10, a translated interface, a home-screen widget, Game Center challenges,
+level-funnel analytics. The rules are a classic path puzzle; no third-party names or artwork are used.
 
 ## License
 
