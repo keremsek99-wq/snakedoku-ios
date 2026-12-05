@@ -38,6 +38,8 @@ struct GameView: View {
     @State private var showChapter = false
     @State private var showMemory = false
     @State private var prepared = false
+    /// When no ad is available, Nine hands over one spare spool per level.
+    @State private var spareSpoolUsed = false
 
     static let spoolsPerLevel = 3
     private let revealDuration = 1.6
@@ -262,17 +264,29 @@ struct GameView: View {
                 .foregroundStyle(Theme.quiet)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Button {
-                watchAd {
-                    spools = 1
-                    withAnimation(.easeInOut(duration: 0.25)) { showOutOfSpools = false }
-                    saveRun()
+            if adReady {
+                Button {
+                    watchAd { freshSpool() }
+                } label: {
+                    Label("Fresh spool · watch an ad", systemImage: "play.fill")
                 }
-            } label: {
-                Label(adReady ? "Fresh spool · watch an ad" : "Looking for an ad…", systemImage: "play.fill")
+                .buttonStyle(PrimaryButtonStyle(height: 60))
+            } else if !spareSpoolUsed {
+                // No ad to show (offline, no fill, or no consent): one spare spool per level.
+                Button {
+                    spareSpoolUsed = true
+                    freshSpool()
+                } label: {
+                    Label("Nine has a spare spool", systemImage: "gift")
+                }
+                .buttonStyle(PrimaryButtonStyle(height: 60))
+            } else {
+                Button {} label: {
+                    Label("No ad right now", systemImage: "play.fill")
+                }
+                .buttonStyle(PrimaryButtonStyle(height: 60))
+                .disabled(true)
             }
-            .buttonStyle(PrimaryButtonStyle(height: 60))
-            .disabled(!adReady)
             Button("Try again") {
                 board.reset()
                 spools = GameView.spoolsPerLevel
@@ -323,6 +337,12 @@ struct GameView: View {
     /// A rewarded ad is ready (or ads are not configured, so the reward is free).
     private var adReady: Bool {
         ads.rewardedReady || !ads.configured || Ads.screenshotMode
+    }
+
+    private func freshSpool() {
+        spools = 1
+        withAnimation(.easeInOut(duration: 0.25)) { showOutOfSpools = false }
+        saveRun()
     }
 
     private func watchAd(_ reward: @escaping () -> Void) {
@@ -602,6 +622,7 @@ struct GameView: View {
         levelNumber = level
         board = PathBoard(puzzle: nextPuzzle)
         spools = GameView.spoolsPerLevel
+        spareSpoolUsed = false
         finalSeconds = nil
         hintsUsed = 0
         hintCells = []
