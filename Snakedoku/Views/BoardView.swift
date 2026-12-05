@@ -29,9 +29,12 @@ struct BoardView: View, Animatable {
             let width = unit * CGFloat(puzzle.cols)
             let height = unit * CGFloat(puzzle.rows)
             ZStack(alignment: .topLeading) {
-                Canvas { context, _ in
-                    BoardPainter(puzzle: puzzle, path: path, reveal: reveal, design: design, hintCells: hintCells,
-                                 flashCell: flashCell, mood: mood, yarn: yarn, unit: unit).paint(&context)
+                TimelineView(.periodic(from: .now, by: 0.2)) { timeline in
+                    let shownMood = BoardView.mood(mood, at: timeline.date, idle: reveal == 0 && path.count > 1)
+                    Canvas { context, _ in
+                        BoardPainter(puzzle: puzzle, path: path, reveal: reveal, design: design, hintCells: hintCells,
+                                     flashCell: flashCell, mood: shownMood, yarn: yarn, unit: unit).paint(&context)
+                    }
                 }
                 .frame(width: width, height: height)
                 if path.count == 1 && reveal == 0 {
@@ -69,6 +72,15 @@ struct BoardView: View, Animatable {
         .aspectRatio(CGFloat(puzzle.cols) / CGFloat(puzzle.rows), contentMode: .fit)
         .accessibilityElement()
         .accessibilityLabel("Board, \(puzzle.rows) by \(puzzle.cols), \(path.count) of \(puzzle.cellCount) holes stitched")
+    }
+}
+
+extension BoardView {
+    /// Purl blinks for a moment every four seconds while waiting.
+    static func mood(_ mood: PurlMood, at date: Date, idle: Bool) -> PurlMood {
+        guard idle, mood == .normal else { return mood }
+        let phase = date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: 4)
+        return phase < 0.2 ? .blink : .normal
     }
 }
 

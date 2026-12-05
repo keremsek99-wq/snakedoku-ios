@@ -240,3 +240,37 @@ final class MonetizationTests: XCTestCase {
         XCTAssertEqual(PackStore.dayKey(PackStore.date(fromKey: "2027-01-31")!), "2027-01-31")
     }
 }
+
+final class EngagementTests: XCTestCase {
+    private var calendar: Calendar {
+        var c = Calendar(identifier: .gregorian)
+        c.timeZone = TimeZone(identifier: "Europe/Istanbul")!
+        return c
+    }
+
+    func testReminderDates() {
+        let morning = calendar.date(from: DateComponents(year: 2026, month: 12, day: 8, hour: 8))!
+        let first = Reminders.fireDates(solvedToday: false, now: morning, calendar: calendar)
+        XCTAssertEqual(first.count, 7)
+        XCTAssertEqual(calendar.component(.day, from: first[0]), 8)
+        XCTAssertEqual(calendar.component(.hour, from: first[0]), 10)
+        let solved = Reminders.fireDates(solvedToday: true, now: morning, calendar: calendar)
+        XCTAssertEqual(solved.count, 6)
+        XCTAssertEqual(calendar.component(.day, from: solved[0]), 9)
+        let evening = calendar.date(from: DateComponents(year: 2026, month: 12, day: 8, hour: 21))!
+        XCTAssertEqual(calendar.component(.day, from: Reminders.fireDates(solvedToday: false, now: evening, calendar: calendar)[0]), 9)
+    }
+
+    func testBlinkOnlyWhileIdle() {
+        let blinkTime = Date(timeIntervalSinceReferenceDate: 8.1)
+        let openTime = Date(timeIntervalSinceReferenceDate: 9.0)
+        XCTAssertEqual(BoardView.mood(.normal, at: blinkTime, idle: true), .blink)
+        XCTAssertEqual(BoardView.mood(.normal, at: openTime, idle: true), .normal)
+        XCTAssertEqual(BoardView.mood(.normal, at: blinkTime, idle: false), .normal)
+        XCTAssertEqual(BoardView.mood(.tangled, at: blinkTime, idle: true), .tangled)
+    }
+
+    func testShareLinkPointsAtTheStore() {
+        XCTAssertEqual(AppLinks.appStore.absoluteString, "https://apps.apple.com/app/id6843124768")
+    }
+}

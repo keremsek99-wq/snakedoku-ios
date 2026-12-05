@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 
 /// After a level: the line has become a fabric patch with its own tune.
 struct PatchCompleteView: View {
@@ -15,6 +16,8 @@ struct PatchCompleteView: View {
     @ObservedObject var store = Store.shared
     @State var shareImage: Image? = nil
     @State var showNoAds = false
+    @State var offerReminder = false
+    @Environment(\.requestReview) var requestReview
     @State var landed = false
 
     private var isDaily: Bool {
@@ -87,15 +90,19 @@ struct PatchCompleteView: View {
                         .padding(.top, 4)
                     MonthQuiltView(month: month, results: progress.data.daily, todayKey: dayKey, cell: 22, gap: 3)
                         .padding(.top, 10)
-                    Button {
-                        GameCenter.shared.showDailyBoard()
-                    } label: {
-                        Label("Today's leaderboard", systemImage: "trophy")
-                            .font(Theme.ui(14, .bold))
-                            .foregroundStyle(Theme.sewn)
+                    if offerReminder {
+                        reminderCard.padding(.top, 10)
+                    } else {
+                        Button {
+                            GameCenter.shared.showDailyBoard()
+                        } label: {
+                            Label("Today's leaderboard", systemImage: "trophy")
+                                .font(Theme.ui(14, .bold))
+                                .foregroundStyle(Theme.sewn)
+                        }
+                        .buttonStyle(.plain)
+                        .padding(.top, 10)
                     }
-                    .buttonStyle(.plain)
-                    .padding(.top, 10)
                 } else {
                     strip.padding(.top, 16)
                     if level >= AdPolicy.firstInterstitialLevel && !store.noAds {
@@ -121,9 +128,46 @@ struct PatchCompleteView: View {
         .background(Theme.paper.ignoresSafeArea())
         .sheet(isPresented: $showNoAds) { NoAdsView() }
         .onAppear {
+            if isDaily {
+                offerReminder = !Reminders.wasAsked && !Reminders.isOn
+                Reminders.reschedule(solvedToday: true)
+                if ReviewMoments.shouldAskAfterStreak(progress.streak()) {
+                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { requestReview() }
+                }
+            }
             renderShareImage()
             withAnimation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.2)) { landed = true }
         }
+    }
+
+    /// Asked once, after the first daily patch: a soft question before iOS asks.
+    private var reminderCard: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "bell")
+                .foregroundStyle(Theme.yarnDark)
+            Text("Remind me when tomorrow's patch is ready?")
+                .font(Theme.ui(13, .bold))
+                .foregroundStyle(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            Button("Yes") {
+                Reminders.enable(solvedToday: true) { _ in
+                    withAnimation { offerReminder = false }
+                }
+            }
+            .font(Theme.ui(13, .heavy))
+            .foregroundStyle(Theme.sewn)
+            Button("No") {
+                Reminders.markAsked()
+                withAnimation { offerReminder = false }
+            }
+            .font(Theme.ui(13, .bold))
+            .foregroundStyle(Theme.quiet)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.horizontal, 28)
     }
 
     private func patchCard(side: CGFloat) -> some View {
@@ -172,9 +216,9 @@ struct PatchCompleteView: View {
 
     private var shareText: String {
         if isDaily {
-            return "Purl · today's patch\n\(time) · \(hintText)\nOne thread. Every hole. Buttons in order."
+            return "Purl · today's patch\n\(time) · \(hintText)\nOne thread. Every hole. Buttons in order.\n\(AppLinks.appStore.absoluteString)"
         }
-        return "Purl · Level \(level) · \(chapter.title)\nOne thread. Every hole. Buttons in order."
+        return "Purl · Level \(level) · \(chapter.title)\nOne thread. Every hole. Buttons in order.\n\(AppLinks.appStore.absoluteString)"
     }
 
     @ViewBuilder
@@ -245,6 +289,8 @@ struct ChapterCompleteView: View {
     let chapter: Chapter
     let onContinue: () -> Void
 
+    @Environment(\.requestReview) var requestReview
+
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
@@ -299,5 +345,13 @@ struct ChapterCompleteView: View {
             .frame(maxWidth: .infinity)
         }
         .background(Theme.paper.ignoresSafeArea())
+        .onAppear {
+            #if DEBUG
+            if UserDefaults.standard.string(forKey: "seedState") != nil { return }
+            #endif
+            if ReviewMoments.shouldAskAfterChapter(chapter.number) {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { requestReview() }
+            }
+        }
     }
 }

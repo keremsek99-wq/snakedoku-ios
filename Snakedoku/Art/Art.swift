@@ -1,7 +1,7 @@
 import SwiftUI
 
 enum PurlMood: Equatable {
-    case normal, happy, tangled
+    case normal, happy, tangled, blink
 }
 
 /// Purl, Nine and Düğüm, drawn from code. Each figure is authored in its own
@@ -65,6 +65,11 @@ enum Art {
             let ex = p.x + d.dx * hr * 0.3 - d.dy * hr * 0.45 * s
             let ey = p.y + d.dy * hr * 0.3 + d.dx * hr * 0.45 * s
             switch mood {
+            case .blink:
+                var lid = Path()
+                lid.move(to: CGPoint(x: ex - er * 0.9, y: ey))
+                lid.addLine(to: CGPoint(x: ex + er * 0.9, y: ey))
+                c.stroke(lid, with: .color(Theme.ink), style: StrokeStyle(lineWidth: lw * 0.9, lineCap: .round))
             case .happy:
                 var arc = Path()
                 arc.move(to: CGPoint(x: ex - er, y: ey))

@@ -98,6 +98,7 @@ struct HomeView: View {
             PrologueView(onDone: finishPrologue)
         }
         .onAppear {
+            Reminders.reschedule(solvedToday: progress.result(for: todayKey) != nil)
             if progress.data.seenPrologue { GameCenter.shared.authenticate() }
             if progress.data.level > 3 { Ads.shared.prepareIfNeeded() }
             guard !checkedPrologue else { return }
@@ -305,6 +306,8 @@ struct SettingsView: View {
     @ObservedObject var ads = Ads.shared
     @State var showNoAds = false
     @State var showTrackingInfo = false
+    @State var reminderOn = Reminders.isOn
+    @State var showReminderDenied = false
     @Environment(\.dismiss) var dismiss
     @AppStorage(AppSettings.soundKey) var soundOn = true
     @AppStorage(AppSettings.hapticsKey) var hapticsOn = true
@@ -322,6 +325,20 @@ struct SettingsView: View {
                 Section {
                     Toggle("Sound", isOn: $soundOn)
                     Toggle("Haptics", isOn: $hapticsOn)
+                    Toggle("Daily patch reminder", isOn: $reminderOn)
+                        .onChange(of: reminderOn) { _, on in
+                            if on && !Reminders.isOn {
+                                let solved = progress.result(for: PackStore.dayKey(Date())) != nil
+                                Reminders.enable(solvedToday: solved) { granted in
+                                    if !granted {
+                                        reminderOn = false
+                                        showReminderDenied = true
+                                    }
+                                }
+                            } else if !on && Reminders.isOn {
+                                Reminders.disable()
+                            }
+                        }
                 }
                 Section {
                     NavigationLink("How to play") {
@@ -357,6 +374,16 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.paper)
             .sheet(isPresented: $showNoAds) { NoAdsView() }
+            .alert("Notifications are off for Purl", isPresented: $showReminderDenied) {
+                Button("Open iOS Settings") {
+                    if let url = URL(string: UIApplication.openSettingsURLString) {
+                        UIApplication.shared.open(url)
+                    }
+                }
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text("Turn on notifications for Purl in iOS Settings to get the daily reminder.")
+            }
             .alert("Your privacy choices", isPresented: $showTrackingInfo) {
                 Button("Open iOS Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) {
