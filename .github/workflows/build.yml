@@ -115,6 +115,7 @@ jobs:
           shot 15-threads 6 -seedState sample -screen threads
           shot 16-tutorial 7 -seedState empty -screen level -level 1
           shot 17-noads 7 -seedState sample -screen noads
+          shot 18-midway 7 -seedState sample -screen midway -level 64
 
       - name: Publish screenshots to ci-screenshots branch
         if: success()

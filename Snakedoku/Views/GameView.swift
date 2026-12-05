@@ -7,7 +7,7 @@ enum Session: Hashable {
 
 /// States CI opens straight into for screenshots.
 enum DebugScene: String, Hashable {
-    case tangle, spools, patch, chapter, memory
+    case tangle, spools, patch, chapter, memory, midway
 }
 
 struct GameView: View {
@@ -378,7 +378,10 @@ struct GameView: View {
             showOutOfSpools = true
         case .patch:
             board.applyHint(steps: puzzle.cellCount)
+            startedAt = Date().addingTimeInterval(-94)
             finish()
+        case .midway:
+            board.applyHint(steps: puzzle.solution.count * 11 / 20)
         case .chapter:
             board.applyHint(steps: puzzle.cellCount)
             finalSeconds = 60
