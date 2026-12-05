@@ -129,9 +129,9 @@ struct PatchCompleteView: View {
         .sheet(isPresented: $showNoAds) { NoAdsView() }
         .onAppear {
             if isDaily {
-                offerReminder = !Reminders.wasAsked && !Reminders.isOn
+                offerReminder = !Reminders.wasAsked && !Reminders.isOn && !Ads.screenshotMode
                 Reminders.reschedule(solvedToday: true)
-                if ReviewMoments.shouldAskAfterStreak(progress.streak()) {
+                if !Ads.screenshotMode, ReviewMoments.shouldAskAfterStreak(progress.streak()) {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { requestReview() }
                 }
             }
