@@ -4,6 +4,12 @@
     "NSUserTrackingUsageDescription": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purl uses this to show ads that suit you better. If you say no, you still get ads, just less personal ones, and every puzzle stays free."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -31,13 +37,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purlは、あなたにより合った広告を表示するためにこれを使用します。許可しなくても広告は表示されますが、パーソナライズが少なくなり、すべてのパズルは引き続き無料です。"
+            "value": "Purl⁠は、あなたにより合った広告を表示するためにこれを使用します。許可しなくても広告は表示されますが、パーソナライズが少なくなり、すべてのパズルは引き続き無料です。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purl은 더 잘 맞는 광고를 보여 주기 위해 이 정보를 사용해요. 허용하지 않아도 광고는 표시되지만 덜 개인화되며, 모든 퍼즐은 계속 무료예요."
+            "value": "Purl⁠은 더 잘 맞는 광고를 보여 주기 위해 이 정보를 사용해요. 허용하지 않아도 광고는 표시되지만 덜 개인화되며, 모든 퍼즐은 계속 무료예요."
           }
         }
       }

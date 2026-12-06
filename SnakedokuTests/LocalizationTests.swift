@@ -13,6 +13,10 @@ final class LocalizationTests: XCTestCase {
     }
 
     func testEveryLanguageShips() {
+        // English must be a declared localization too, or an English-first user with
+        // German as a second language would get German.
+        XCTAssertTrue(Bundle.main.localizations.contains("en"), "\(Bundle.main.localizations)")
+        XCTAssertGreaterThan(table("en").count, 150)
         for lang in languages {
             XCTAssertGreaterThan(table(lang).count, 150, lang)
             XCTAssertNotNil(table(lang, "InfoPlist")["NSUserTrackingUsageDescription"], "\(lang) ATT prompt")

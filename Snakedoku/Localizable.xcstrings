@@ -4,6 +4,12 @@
     "%@ quilt": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ quilt"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -45,6 +51,12 @@
     "%@ quilt, %lld days stitched": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ quilt, %lld days stitched"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -72,13 +84,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@のキルト、%lld日分"
+            "value": "%@のキルト、%lld⁠日分"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 퀼트, %lld일 완성"
+            "value": "%@ 퀼트, %lld⁠일 완성"
           }
         }
       }
@@ -86,6 +98,12 @@
     "%@ quilt, %lld of %lld patches stitched": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ quilt, %lld of %lld patches stitched"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -119,7 +137,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ 퀼트, 조각 %lld/%lld개 완성"
+            "value": "%@ 퀼트, 조각 %lld/%lld⁠개 완성"
           }
         }
       }
@@ -127,6 +145,12 @@
     "%@ · %lld daily patches": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · %lld daily patches"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -154,13 +178,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@・デイリーパッチ%lld枚"
+            "value": "%@・デイリーパッチ%lld⁠枚"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@ · 데일리 조각 %lld개"
+            "value": "%@ · 데일리 조각 %lld⁠개"
           }
         }
       }
@@ -168,6 +192,12 @@
     "%@ · Patch %lld of %lld": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@ · Patch %lld of %lld"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -209,6 +239,12 @@
     "%@, earned by finishing chapter %lld": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, earned by finishing chapter %lld"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -236,13 +272,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@、第%lld章クリアで入手"
+            "value": "%@、第%lld⁠章クリアで入手"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%@, %lld장을 끝내면 받아요"
+            "value": "%@, %lld⁠장을 끝내면 받아요"
           }
         }
       }
@@ -250,6 +286,12 @@
     "%@, on Purl": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%@, on Purl"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -291,6 +333,12 @@
     "%lld needles": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld needles"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -318,13 +366,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "針%lld本"
+            "value": "針%lld⁠本"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "바늘 %lld개"
+            "value": "바늘 %lld⁠개"
           }
         }
       }
@@ -332,6 +380,12 @@
     "%lld of %lld days": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld days"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -359,13 +413,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld/%lld日"
+            "value": "%lld/%lld⁠日"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld/%lld일"
+            "value": "%lld/%lld⁠일"
           }
         }
       }
@@ -373,6 +427,12 @@
     "%lld of %lld days this month": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld days this month"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -400,13 +460,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "今月 %lld/%lld日"
+            "value": "今月 %lld/%lld⁠日"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "이번 달 %lld/%lld일"
+            "value": "이번 달 %lld/%lld⁠일"
           }
         }
       }
@@ -414,6 +474,12 @@
     "%lld of %lld holes stitched": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld holes stitched"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -441,13 +507,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld/%lldの穴を縫いました"
+            "value": "%lld/%lld⁠の穴を縫いました"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "구멍 %lld/%lld개 꿰맴"
+            "value": "구멍 %lld/%lld⁠개 꿰맴"
           }
         }
       }
@@ -455,6 +521,12 @@
     "%lld of %lld patches": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld patches"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -496,6 +568,12 @@
     "%lld of %lld spools left": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld of %lld spools left"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -529,7 +607,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "실타래 %lld/%lld개 남음"
+            "value": "실타래 %lld/%lld⁠개 남음"
           }
         }
       }
@@ -537,6 +615,12 @@
     "%lld-day streak": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld-day streak"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -564,13 +648,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld日連続"
+            "value": "%lld⁠日連続"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld일 연속"
+            "value": "%lld⁠일 연속"
           }
         }
       }
@@ -578,6 +662,12 @@
     "+%lld needles": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "+%lld needles"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -605,13 +695,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "針+%lld本"
+            "value": "針+%lld⁠本"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "바늘 +%lld개"
+            "value": "바늘 +%lld⁠개"
           }
         }
       }
@@ -619,6 +709,12 @@
     "1 needle": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "1 needle"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -660,6 +756,12 @@
     "2 needles · watch an ad": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 needles · watch an ad"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -701,6 +803,12 @@
     "A memory": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A memory"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -742,6 +850,12 @@
     "A memory waits at %lld": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A memory waits at %lld"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -769,13 +883,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld枚目に思い出が"
+            "value": "%lld⁠枚目に思い出が"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld번째에 추억이 있어요"
+            "value": "%lld⁠번째에 추억이 있어요"
           }
         }
       }
@@ -783,6 +897,12 @@
     "A needle stitches the next three holes for you. Purl can open a fresh box.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A needle stitches the next three holes for you. Purl can open a fresh box."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -810,13 +930,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "針は次の3つの穴を縫ってくれます。Purlが新しい箱を開けられます。"
+            "value": "針は次の3つの穴を縫ってくれます。Purl⁠が新しい箱を開けられます。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "바늘 하나가 다음 구멍 세 개를 대신 꿰매 줘요. Purl이 새 바늘함을 열 수 있어요."
+            "value": "바늘 하나가 다음 구멍 세 개를 대신 꿰매 줘요. Purl⁠이 새 바늘함을 열 수 있어요."
           }
         }
       }
@@ -824,6 +944,12 @@
     "A new baby": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A new baby"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -865,6 +991,12 @@
     "A stormy night in Nine's sitting room. Her quilt rests on the armchair.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A stormy night in Nine's sitting room. Her quilt rests on the armchair."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -892,13 +1024,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "嵐の夜、Nineの居間。ひじかけ椅子にキルトが置いてある。"
+            "value": "嵐の夜、Nine⁠の居間。ひじかけ椅子にキルトが置いてある。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "폭풍우 치는 밤, Nine의 거실. 안락의자 위에 퀼트가 놓여 있어요."
+            "value": "폭풍우 치는 밤, Nine⁠의 거실. 안락의자 위에 퀼트가 놓여 있어요."
           }
         }
       }
@@ -906,6 +1038,12 @@
     "A striped umbrella on a summer beach.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A striped umbrella on a summer beach."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -947,6 +1085,12 @@
     "Ada builds a sandcastle while Grandpa rests in the shade.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada builds a sandcastle while Grandpa rests in the shade."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -974,13 +1118,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adaが砂のお城を作り、おじいちゃんは日陰でひと休み。"
+            "value": "Ada⁠が砂のお城を作り、おじいちゃんは日陰でひと休み。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "할아버지가 그늘에서 쉬는 동안 Ada가 모래성을 쌓아요."
+            "value": "할아버지가 그늘에서 쉬는 동안 Ada⁠가 모래성을 쌓아요."
           }
         }
       }
@@ -988,6 +1132,12 @@
     "Ada has tea and simit at the kitchen table.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada has tea and simit at the kitchen table."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1015,13 +1165,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Adaが台所のテーブルでお茶とシミットを楽しんでいる。"
+            "value": "Ada⁠が台所のテーブルでお茶とシミットを楽しんでいる。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ada가 부엌 식탁에서 차와 시미트를 먹어요."
+            "value": "Ada⁠가 부엌 식탁에서 차와 시미트를 먹어요."
           }
         }
       }
@@ -1029,6 +1179,12 @@
     "Ads and purchases": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ads and purchases"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1070,6 +1226,12 @@
     "Ads are off": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ads are off"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1111,6 +1273,12 @@
     "Ads are off on this device.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ads are off on this device."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1152,6 +1320,12 @@
     "Ads are off. Thank you for supporting Purl.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ads are off. Thank you for supporting Purl."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1179,13 +1353,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "広告はオフです。Purlを応援してくれてありがとう。"
+            "value": "広告はオフです。Purl⁠を応援してくれてありがとう。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "광고가 꺼졌어요. Purl을 응원해 주셔서 고마워요."
+            "value": "광고가 꺼졌어요. Purl⁠을 응원해 주셔서 고마워요."
           }
         }
       }
@@ -1193,6 +1367,12 @@
     "Album": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Album"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1234,6 +1414,12 @@
     "Auntie's bakery": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auntie's bakery"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1275,6 +1461,12 @@
     "Autumn quilt %lld": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autumn quilt %lld"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1316,6 +1508,12 @@
     "Back": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Back"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1357,6 +1555,12 @@
     "Board, %lld by %lld, %lld of %lld holes stitched": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Board, %lld by %lld, %lld of %lld holes stitched"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1384,13 +1588,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ボード %lld×%lld、%lld/%lldの穴を縫いました"
+            "value": "ボード %lld×%lld、%lld/%lld⁠の穴を縫いました"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "보드 %lld×%lld, 구멍 %lld/%lld개 꿰맴"
+            "value": "보드 %lld×%lld, 구멍 %lld/%lld⁠개 꿰맴"
           }
         }
       }
@@ -1398,6 +1602,12 @@
     "Buy once. It stays with your Apple ID on all your devices.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buy once. It stays with your Apple ID on all your devices."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1425,7 +1635,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "一度の購入で、同じApple Accountのすべてのデバイスで有効です。"
+            "value": "一度の購入で、同じApple Account⁠のすべてのデバイスで有効です。"
           }
         },
         "ko": {
@@ -1439,6 +1649,12 @@
     "Chapter %lld": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chapter %lld"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1466,13 +1682,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "第%lld章"
+            "value": "第%lld⁠章"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld장"
+            "value": "%lld⁠장"
           }
         }
       }
@@ -1480,6 +1696,12 @@
     "Chapter %lld complete": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chapter %lld complete"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1507,13 +1729,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "第%lld章 完成"
+            "value": "第%lld⁠章 完成"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld장 완성"
+            "value": "%lld⁠장 완성"
           }
         }
       }
@@ -1521,6 +1743,12 @@
     "Chapter %lld · %lld of %lld": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chapter %lld · %lld of %lld"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1548,13 +1776,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "第%lld章・%lld/%lld"
+            "value": "第%lld⁠章・%lld/%lld"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "%lld장 · %lld/%lld"
+            "value": "%lld⁠장 · %lld/%lld"
           }
         }
       }
@@ -1562,6 +1790,12 @@
     "Cinnamon": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cinnamon"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1603,6 +1837,12 @@
     "Close": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Close"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1644,6 +1884,12 @@
     "Coming home": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coming home"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1685,6 +1931,12 @@
     "Daily patch reminder": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily patch reminder"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1726,6 +1978,12 @@
     "Daily quilts": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Daily quilts"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1767,6 +2025,12 @@
     "Dashed seams can't be crossed. Drag back over the yarn to undo.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dashed seams can't be crossed. Drag back over the yarn to undo."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1808,6 +2072,12 @@
     "Done": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Done"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1849,6 +2119,12 @@
     "Düğüm got to the yarn and you're out of spools. Nine has a fresh one, and your stitches stay where they are.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düğüm got to the yarn and you're out of spools. Nine has a fresh one, and your stitches stay where they are."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1876,13 +2152,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Düğümが毛糸にじゃれて、糸巻きがなくなりました。Nineが新しいのを持っています。縫い目はそのまま残ります。"
+            "value": "Düğüm⁠が毛糸にじゃれて、糸巻きがなくなりました。Nine⁠が新しいのを持っています。縫い目はそのまま残ります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Düğüm이 털실을 건드려서 실타래가 다 떨어졌어요. Nine에게 새것이 있고, 꿰맨 자리는 그대로예요."
+            "value": "Düğüm⁠이 털실을 건드려서 실타래가 다 떨어졌어요. Nine⁠에게 새것이 있고, 꿰맨 자리는 그대로예요."
           }
         }
       }
@@ -1890,6 +2166,12 @@
     "Each finished level becomes a patch in Nine's quilt.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Each finished level becomes a patch in Nine's quilt."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1917,13 +2199,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "クリアしたレベルは、Nineのキルトのパッチになります。"
+            "value": "クリアしたレベルは、Nine⁠のキルトのパッチになります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "끝낸 레벨은 Nine의 퀼트 조각이 돼요."
+            "value": "끝낸 레벨은 Nine⁠의 퀼트 조각이 돼요."
           }
         }
       }
@@ -1931,6 +2213,12 @@
     "Easy": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Easy"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -1972,6 +2260,12 @@
     "Fabric patch": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fabric patch"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2013,6 +2307,12 @@
     "Finish a chapter quilt to earn a new yarn.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish a chapter quilt to earn a new yarn."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2054,6 +2354,12 @@
     "First snow": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "First snow"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2095,6 +2401,12 @@
     "Fresh spool · watch an ad": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fresh spool · watch an ad"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2136,6 +2448,12 @@
     "Fresh spools and needles stay optional. You choose when to watch.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fresh spools and needles stay optional. You choose when to watch."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2177,6 +2495,12 @@
     "Frost": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Frost"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2218,6 +2542,12 @@
     "Grandpa and Ada fish together; a fish leaps.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grandpa and Ada fish together; a fish leaps."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2245,13 +2575,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "おじいちゃんとAdaがいっしょに釣り。魚がはねる。"
+            "value": "おじいちゃんとAda⁠がいっしょに釣り。魚がはねる。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "할아버지와 Ada가 함께 낚시해요. 물고기가 튀어 올라요."
+            "value": "할아버지와 Ada⁠가 함께 낚시해요. 물고기가 튀어 올라요."
           }
         }
       }
@@ -2259,6 +2589,12 @@
     "Grandpa's boat": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grandpa's boat"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2300,6 +2636,12 @@
     "Grandpa's little boat waits by the hills.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grandpa's little boat waits by the hills."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2341,6 +2683,12 @@
     "Haptics": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Haptics"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2382,6 +2730,12 @@
     "Harbour teal": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Harbour teal"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2423,6 +2777,12 @@
     "Hard": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hard"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2464,6 +2824,12 @@
     "Home": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Home"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2505,6 +2871,12 @@
     "How to play": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "How to play"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2546,6 +2918,12 @@
     "Ice cream at sunset, gulls over the water.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ice cream at sunset, gulls over the water."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2587,6 +2965,12 @@
     "If Purl runs out of holes, the yarn tangles and a spool is used.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If Purl runs out of holes, the yarn tangles and a spool is used."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2614,13 +2998,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purlの行き場がなくなると毛糸がからまり、糸巻きを1つ使います。"
+            "value": "Purl⁠の行き場がなくなると毛糸がからまり、糸巻きを1つ使います。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purl이 갈 구멍이 없으면 털실이 엉키고 실타래 하나를 써요."
+            "value": "Purl⁠이 갈 구멍이 없으면 털실이 엉키고 실타래 하나를 써요."
           }
         }
       }
@@ -2628,6 +3012,12 @@
     "In the yarn basket, a ball of yarn wakes up as Purl, with Nine's needle on its head.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "In the yarn basket, a ball of yarn wakes up as Purl, with Nine's needle on its head."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2655,13 +3045,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "毛糸かごの中で、毛糸玉がPurlとして目を覚ます。頭にはNineの針。"
+            "value": "毛糸かごの中で、毛糸玉がPurl⁠として目を覚ます。頭にはNine⁠の針。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "털실 바구니 속 털실 뭉치가 머리에 Nine의 바늘을 꽂은 Purl로 깨어나요."
+            "value": "털실 바구니 속 털실 뭉치가 머리에 Nine⁠의 바늘을 꽂은 Purl⁠로 깨어나요."
           }
         }
       }
@@ -2669,6 +3059,12 @@
     "Kitchen sage": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kitchen sage"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2710,6 +3106,12 @@
     "Level %lld": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level %lld"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2751,6 +3153,12 @@
     "Level %lld · Patch %lld of %lld": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Level %lld · Patch %lld of %lld"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2778,7 +3186,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "レベル%lld・パッチ %lld/%lld"
+            "value": "レベル%lld⁠・パッチ %lld/%lld"
           }
         },
         "ko": {
@@ -2792,6 +3200,12 @@
     "Looking for an ad…": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Looking for an ad…"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2833,6 +3247,12 @@
     "Lullaby": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lullaby"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2874,6 +3294,12 @@
     "Medium": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Medium"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2915,6 +3341,12 @@
     "Memory": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2956,6 +3388,12 @@
     "Memory · Chapter %lld": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memory · Chapter %lld"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -2983,13 +3421,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "思い出・第%lld章"
+            "value": "思い出・第%lld⁠章"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "추억 · %lld장"
+            "value": "추억 · %lld⁠장"
           }
         }
       }
@@ -2997,6 +3435,12 @@
     "Midnight": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Midnight"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3038,6 +3482,12 @@
     "Moving away": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Moving away"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3079,6 +3529,12 @@
     "My %@ quilt in Purl": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "My %@ quilt in Purl"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3106,13 +3562,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purlで作った%@のキルト"
+            "value": "Purl⁠で作った%@のキルト"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purl에서 만든 %@ 퀼트"
+            "value": "Purl⁠에서 만든 %@ 퀼트"
           }
         }
       }
@@ -3120,6 +3576,12 @@
     "Needle hint, %lld left": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needle hint, %lld left"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3153,7 +3615,7 @@
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "바늘 힌트, %lld개 남음"
+            "value": "바늘 힌트, %lld⁠개 남음"
           }
         }
       }
@@ -3161,6 +3623,12 @@
     "Needles in the box": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needles in the box"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3202,6 +3670,12 @@
     "New yarn: %@": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "New yarn: %@"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3243,6 +3717,12 @@
     "Next level": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next level"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3284,6 +3764,12 @@
     "Next: %@": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Next: %@"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3325,6 +3811,12 @@
     "Nine and Ada laugh while Düğüm naps under the table.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine and Ada laugh while Düğüm naps under the table."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3352,13 +3844,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "NineとAdaが笑い合い、Düğümはテーブルの下でお昼寝。"
+            "value": "Nine⁠とAda⁠が笑い合い、Düğüm⁠はテーブルの下でお昼寝。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nine과 Ada가 웃는 동안 Düğüm은 식탁 아래에서 낮잠을 자요."
+            "value": "Nine⁠과 Ada⁠가 웃는 동안 Düğüm⁠은 식탁 아래에서 낮잠을 자요."
           }
         }
       }
@@ -3366,6 +3858,12 @@
     "Nine has a spare spool": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine has a spare spool"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3393,13 +3891,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nineの予備の糸巻き"
+            "value": "Nine⁠の予備の糸巻き"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nine의 여분 실타래"
+            "value": "Nine⁠의 여분 실타래"
           }
         }
       }
@@ -3407,6 +3905,12 @@
     "Nine left a fresh patch on the table. One thread, every hole.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine left a fresh patch on the table. One thread, every hole."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3434,13 +3938,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nineがテーブルに新しいパッチを置いていきました。一本の糸で、すべての穴を。"
+            "value": "Nine⁠がテーブルに新しいパッチを置いていきました。一本の糸で、すべての穴を。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nine이 식탁에 새 조각을 두고 갔어요. 실 한 가닥으로 모든 구멍을."
+            "value": "Nine⁠이 식탁에 새 조각을 두고 갔어요. 실 한 가닥으로 모든 구멍을."
           }
         }
       }
@@ -3448,6 +3952,12 @@
     "Nine smiles at the empty quilt frame. Purl is ready to stitch it back together.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine smiles at the empty quilt frame. Purl is ready to stitch it back together."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3475,13 +3985,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nineは空っぽのキルト枠にほほえむ。Purlは縫い直す準備ができている。"
+            "value": "Nine⁠は空っぽのキルト枠にほほえむ。Purl⁠は縫い直す準備ができている。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nine이 빈 퀼트 틀을 보며 미소 지어요. Purl은 다시 꿰맬 준비가 됐어요."
+            "value": "Nine⁠이 빈 퀼트 틀을 보며 미소 지어요. Purl⁠은 다시 꿰맬 준비가 됐어요."
           }
         }
       }
@@ -3489,6 +3999,12 @@
     "Nine's kitchen": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine's kitchen"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3516,13 +4032,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nineの台所"
+            "value": "Nine⁠の台所"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nine의 부엌"
+            "value": "Nine⁠의 부엌"
           }
         }
       }
@@ -3530,6 +4046,12 @@
     "Nine's quilts": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine's quilts"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3557,13 +4079,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nineのキルト"
+            "value": "Nine⁠のキルト"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nine의 퀼트"
+            "value": "Nine⁠의 퀼트"
           }
         }
       }
@@ -3571,6 +4093,12 @@
     "No": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3612,6 +4140,12 @@
     "No ad right now": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ad right now"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3653,6 +4187,12 @@
     "No ads between levels, ever.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ads between levels, ever."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3694,6 +4234,12 @@
     "No consent form is needed where you are. To stop ads from using your advertising identifier, turn off Allow Tracking for Purl in iOS Settings, or in Privacy & Security › Tracking. Ads still show, just less personal.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No consent form is needed where you are. To stop ads from using your advertising identifier, turn off Allow Tracking for Purl in iOS Settings, or in Privacy & Security › Tracking. Ads still show, just less personal."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3721,13 +4267,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "お住まいの地域では同意フォームは不要です。広告に広告識別子を使わせないようにするには、iOSの設定でPurlの「トラッキングを許可」をオフにするか、「プライバシーとセキュリティ › トラッキング」でオフにしてください。広告は引き続き表示されますが、パーソナライズが少なくなります。"
+            "value": "お住まいの地域では同意フォームは不要です。広告に広告識別子を使わせないようにするには、iOS⁠の設定でPurl⁠の「トラッキングを許可」をオフにするか、「プライバシーとセキュリティ › トラッキング」でオフにしてください。広告は引き続き表示されますが、パーソナライズが少なくなります。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "현재 지역에서는 동의 양식이 필요하지 않아요. 광고가 광고 식별자를 사용하지 않게 하려면 iOS 설정에서 Purl의 '추적 허용'을 끄거나 개인정보 보호 및 보안 › 추적에서 꺼 주세요. 광고는 계속 표시되지만 덜 개인화돼요."
+            "value": "현재 지역에서는 동의 양식이 필요하지 않아요. 광고가 광고 식별자를 사용하지 않게 하려면 iOS 설정에서 Purl⁠의 '추적 허용'을 끄거나 개인정보 보호 및 보안 › 추적에서 꺼 주세요. 광고는 계속 표시되지만 덜 개인화돼요."
           }
         }
       }
@@ -3735,6 +4281,12 @@
     "no needles": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "no needles"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3776,6 +4328,12 @@
     "No purchase to restore for this Apple ID.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No purchase to restore for this Apple ID."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3803,7 +4361,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "このApple Accountで復元できる購入はありません。"
+            "value": "このApple Account⁠で復元できる購入はありません。"
           }
         },
         "ko": {
@@ -3817,6 +4375,12 @@
     "Not now": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Not now"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3858,6 +4422,12 @@
     "Notifications are off for Purl": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications are off for Purl"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3885,7 +4455,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purlの通知がオフになっています"
+            "value": "Purl⁠の通知がオフになっています"
           }
         },
         "ko": {
@@ -3899,6 +4469,12 @@
     "OK": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "OK"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3940,6 +4516,12 @@
     "Olive": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Olive"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -3981,6 +4563,12 @@
     "On Purl": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On Purl"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4022,6 +4610,12 @@
     "One thread. Every hole. Buttons in order.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One thread. Every hole. Buttons in order."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4063,6 +4657,12 @@
     "One-time purchase. Payment is charged to your Apple ID.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "One-time purchase. Payment is charged to your Apple ID."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4090,7 +4690,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "1回限りの購入です。お支払いはApple Accountに請求されます。"
+            "value": "1回限りの購入です。お支払いはApple Account⁠に請求されます。"
           }
         },
         "ko": {
@@ -4104,6 +4704,12 @@
     "Open iOS Settings": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open iOS Settings"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4131,7 +4737,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "iOSの設定を開く"
+            "value": "iOS⁠の設定を開く"
           }
         },
         "ko": {
@@ -4145,6 +4751,12 @@
     "Owned": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Owned"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4186,6 +4798,12 @@
     "Pass through every hole once and finish on the last button.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pass through every hole once and finish on the last button."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4227,6 +4845,12 @@
     "Patch stitched": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patch stitched"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4268,6 +4892,12 @@
     "Patches stitched": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patches stitched"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4309,6 +4939,12 @@
     "Play this patch's tune": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Play this patch's tune"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4350,6 +4986,12 @@
     "Plum": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Plum"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4391,6 +5033,12 @@
     "Postcards from afar": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postcards from afar"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4432,6 +5080,12 @@
     "Privacy choices": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy choices"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4473,6 +5127,12 @@
     "Privacy policy": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Privacy policy"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4514,6 +5174,12 @@
     "Purl got tangled": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purl got tangled"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4541,13 +5207,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purlがからまった"
+            "value": "Purl⁠がからまった"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purl이 엉켰어요"
+            "value": "Purl⁠이 엉켰어요"
           }
         }
       }
@@ -4555,6 +5221,12 @@
     "Purl patch": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purl patch"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4582,7 +5254,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purlのパッチ"
+            "value": "Purl⁠のパッチ"
           }
         },
         "ko": {
@@ -4596,6 +5268,12 @@
     "Purl · Level %lld": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purl · Level %lld"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4623,7 +5301,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purl・レベル%lld"
+            "value": "Purl⁠・レベル%lld"
           }
         },
         "ko": {
@@ -4637,6 +5315,12 @@
     "Purl · today's patch": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purl · today's patch"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4664,7 +5348,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Purl・今日のパッチ"
+            "value": "Purl⁠・今日のパッチ"
           }
         },
         "ko": {
@@ -4678,6 +5362,12 @@
     "Quilt row with the new patch": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Quilt row with the new patch"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4719,6 +5409,12 @@
     "Remind me when tomorrow's patch is ready?": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remind me when tomorrow's patch is ready?"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4760,6 +5456,12 @@
     "Remove ads": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove ads"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4801,6 +5503,12 @@
     "Remove ads · %@": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Remove ads · %@"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4842,6 +5550,12 @@
     "Restart": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restart"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4883,6 +5597,12 @@
     "Restore purchase": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Restore purchase"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4924,6 +5644,12 @@
     "Sea glass": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sea glass"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -4965,6 +5691,12 @@
     "Settings": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Settings"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5006,6 +5738,12 @@
     "Sew the buttons in order: 1, 2, 3…": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sew the buttons in order: 1, 2, 3…"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5047,6 +5785,12 @@
     "Share": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5088,6 +5832,12 @@
     "Share patch": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Share patch"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5129,6 +5879,12 @@
     "Skip": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Skip"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5170,6 +5926,12 @@
     "Sound": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sound"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5211,6 +5973,12 @@
     "Spring quilt %lld": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Spring quilt %lld"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5252,6 +6020,12 @@
     "Start on button 1 and drag. Purl is the yarn.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start on button 1 and drag. Purl is the yarn."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5279,13 +6053,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "ボタン1から始めてドラッグ。Purlが毛糸です。"
+            "value": "ボタン1から始めてドラッグ。Purl⁠が毛糸です。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "1번 단추에서 시작해 드래그하세요. Purl이 바로 털실이에요."
+            "value": "1번 단추에서 시작해 드래그하세요. Purl⁠이 바로 털실이에요."
           }
         }
       }
@@ -5293,6 +6067,12 @@
     "Start stitching": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start stitching"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5334,6 +6114,12 @@
     "Start the next quilt": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Start the next quilt"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5349,7 +6135,7 @@
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Commencer la courtepointe suivante"
+            "value": "Courtepointe suivante"
           }
         },
         "es": {
@@ -5375,6 +6161,12 @@
     "Stitch it into the quilt": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stitch it into the quilt"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5416,6 +6208,12 @@
     "Stitch without interruptions": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stitch without interruptions"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5457,6 +6255,12 @@
     "Stitch · Level %lld": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stitch · Level %lld"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5498,6 +6302,12 @@
     "Summer by the sea": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summer by the sea"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5539,6 +6349,12 @@
     "Summer quilt %lld": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Summer quilt %lld"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5580,6 +6396,12 @@
     "Support": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Support"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5621,6 +6443,12 @@
     "Tap to continue": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap to continue"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5662,6 +6490,12 @@
     "Terms of use": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terms of use"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5703,6 +6537,12 @@
     "Terracotta": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terracotta"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5744,6 +6584,12 @@
     "The App Store can't be reached right now. Try again in a moment.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The App Store can't be reached right now. Try again in a moment."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5771,13 +6617,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "現在App Storeに接続できません。しばらくしてからもう一度お試しください。"
+            "value": "現在App Store⁠に接続できません。しばらくしてからもう一度お試しください。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "지금은 App Store에 연결할 수 없어요. 잠시 후 다시 시도해 주세요."
+            "value": "지금은 App Store⁠에 연결할 수 없어요. 잠시 후 다시 시도해 주세요."
           }
         }
       }
@@ -5785,6 +6631,12 @@
     "The boat comes home under the moon with a lantern and a basket of fish.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The boat comes home under the moon with a lantern and a basket of fish."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5826,6 +6678,12 @@
     "The double teapot steams on Nine's stove.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The double teapot steams on Nine's stove."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5853,13 +6711,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nineのコンロで二段のティーポットが湯気を立てている。"
+            "value": "Nine⁠のコンロで二段のティーポットが湯気を立てている。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nine의 화덕 위에서 이중 찻주전자가 김을 내요."
+            "value": "Nine⁠의 화덕 위에서 이중 찻주전자가 김을 내요."
           }
         }
       }
@@ -5867,6 +6725,12 @@
     "The needle box is empty": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The needle box is empty"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5908,6 +6772,12 @@
     "The purchase didn't go through. Nothing was charged.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The purchase didn't go through. Nothing was charged."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5949,6 +6819,12 @@
     "The wedding": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The wedding"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -5990,6 +6866,12 @@
     "The window bursts open, Düğüm the kitten leaps in and the quilt's patches scatter.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The window bursts open, Düğüm the kitten leaps in and the quilt's patches scatter."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6017,13 +6899,13 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "窓がばたんと開き、子ネコのDüğümが飛びこんで、キルトのパッチが散らばる。"
+            "value": "窓がばたんと開き、子ネコのDüğüm⁠が飛びこんで、キルトのパッチが散らばる。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "창문이 활짝 열리고 아기 고양이 Düğüm이 뛰어들자 퀼트 조각들이 흩어져요."
+            "value": "창문이 활짝 열리고 아기 고양이 Düğüm⁠이 뛰어들자 퀼트 조각들이 흩어져요."
           }
         }
       }
@@ -6031,6 +6913,12 @@
     "Threads": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Threads"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6072,6 +6960,12 @@
     "Today's leaderboard": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's leaderboard"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6113,6 +7007,12 @@
     "Today's patch": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's patch"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6154,6 +7054,12 @@
     "Today's patch is ready": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's patch is ready"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6195,6 +7101,12 @@
     "Today's patch · %@": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's patch · %@"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6236,6 +7148,12 @@
     "Today's patch, not stitched yet": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's patch, not stitched yet"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6277,6 +7195,12 @@
     "Today's patch, stitched": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Today's patch, stitched"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6318,6 +7242,12 @@
     "Try again": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Try again"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6359,6 +7289,12 @@
     "Turn on notifications for Purl in iOS Settings to get the daily reminder.": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Turn on notifications for Purl in iOS Settings to get the daily reminder."
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6386,7 +7322,7 @@
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "毎日のリマインダーを受け取るには、iOSの設定でPurlの通知をオンにしてください。"
+            "value": "毎日のリマインダーを受け取るには、iOS⁠の設定でPurl⁠の通知をオンにしてください。"
           }
         },
         "ko": {
@@ -6400,6 +7336,12 @@
     "Undo": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Undo"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6441,6 +7383,12 @@
     "Version": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Version"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6482,6 +7430,12 @@
     "Warm-up": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Warm-up"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6523,6 +7477,12 @@
     "Watch the story again": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Watch the story again"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6564,6 +7524,12 @@
     "Wedding rose": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wedding rose"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6605,6 +7571,12 @@
     "Winter quilt %lld": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Winter quilt %lld"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6646,6 +7618,12 @@
     "Yes": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yes"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
@@ -6687,6 +7665,12 @@
     "Your privacy choices": {
       "extractionState": "manual",
       "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your privacy choices"
+          }
+        },
         "tr": {
           "stringUnit": {
             "state": "translated",
