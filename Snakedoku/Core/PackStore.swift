@@ -65,7 +65,7 @@ final class PackStore {
     /// "December 5" style label for a day key, read in UTC so it matches the key.
     static func displayDay(_ key: String, wide: Bool = true) -> String {
         guard let date = PackStore.date(fromKey: key) else { return key }
-        var style = Date.FormatStyle.dateTime.day()
+        var style = Date.FormatStyle.dateTime.day().locale(AppLocale.current)
         style = wide ? style.month(.wide) : style.month(.abbreviated)
         style.timeZone = PackStore.dailyCalendar.timeZone
         return date.formatted(style)

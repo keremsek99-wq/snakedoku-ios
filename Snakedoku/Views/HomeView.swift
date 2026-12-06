@@ -18,9 +18,10 @@ struct HomeView: View {
     @State private var showPrologue: Bool
     @State private var checkedPrologue = false
 
-    init(initialRoutes: [Route] = [], prologue: Bool = false) {
+    init(initialRoutes: [Route] = [], prologue: Bool = false, settings: Bool = false) {
         _routes = State(initialValue: initialRoutes)
         _showPrologue = State(initialValue: prologue)
+        _showSettings = State(initialValue: settings)
     }
 
     private var todayKey: String { PackStore.dayKey(Date()) }
@@ -127,7 +128,7 @@ struct HomeView: View {
 
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Chapter \(chapter.number)".uppercased())
+            Text(String(localized: "Chapter \(chapter.number)").kicker)
                 .font(Theme.ui(13, .heavy))
                 .tracking(1.4)
                 .foregroundStyle(Theme.quiet)
@@ -154,9 +155,11 @@ struct HomeView: View {
         VStack(spacing: 8) {
             HStack {
                 Text("\(stitched) of \(Chapter.size) patches")
-                Spacer()
+                Spacer(minLength: 8)
                 Text("A memory waits at \(Chapter.size)")
             }
+            .lineLimit(1)
+            .minimumScaleFactor(0.75)
             .font(Theme.ui(14, .bold))
             .foregroundStyle(Theme.quiet)
             ThreadBar(fraction: Double(stitched) / Double(Chapter.size), color: Theme.sage)
@@ -222,7 +225,7 @@ struct AlbumView: View {
         .onAppear(perform: renderMonthImages)
     }
 
-    private func sectionTitle(_ text: String) -> some View {
+    private func sectionTitle(_ text: LocalizedStringKey) -> some View {
         Text(text)
             .font(Theme.title(22))
             .foregroundStyle(Theme.yarnDark)
@@ -232,7 +235,7 @@ struct AlbumView: View {
     private func chapterRow(_ chapter: Chapter) -> some View {
         let done = max(0, min(Chapter.size, progress.data.level - chapter.firstLevel))
         return VStack(alignment: .leading, spacing: 10) {
-            Text("Chapter \(chapter.number) · \(done) of \(Chapter.size)".uppercased())
+            Text(String(localized: "Chapter \(chapter.number) · \(done) of \(Chapter.size)").kicker)
                 .font(Theme.ui(12, .heavy))
                 .tracking(1.3)
                 .foregroundStyle(Theme.quiet)
@@ -262,7 +265,7 @@ struct AlbumView: View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("\(month.stitched(in: progress.data.daily)) of \(month.dayCount()) days".uppercased())
+                    Text(String(localized: "\(month.stitched(in: progress.data.daily)) of \(month.dayCount()) days").kicker)
                         .font(Theme.ui(12, .heavy))
                         .tracking(1.3)
                         .foregroundStyle(Theme.quiet)
@@ -352,7 +355,7 @@ struct SettingsView: View {
                     if store.noAds {
                         Label("Ads are off", systemImage: "checkmark.seal.fill")
                     } else {
-                        Button("Remove ads · \(store.priceText)") { showNoAds = true }
+                        Button(store.removeAdsTitle) { showNoAds = true }
                     }
                     Button("Restore purchase") { Task { await store.restore() } }
                     Button("Privacy choices") {
@@ -434,7 +437,7 @@ struct HowToPlayView: View {
         .presentationDetents([.medium, .large])
     }
 
-    private func rule(_ mark: String, _ text: String) -> some View {
+    private func rule(_ mark: String, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Text(mark)
                 .font(Theme.ui(13, .heavy))

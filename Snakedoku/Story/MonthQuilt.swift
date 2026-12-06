@@ -47,7 +47,9 @@ struct MonthQuilt: Equatable, Hashable, Identifiable {
 
     func title(calendar: Calendar = PackStore.dailyCalendar) -> String {
         guard let first = firstDay(calendar: calendar) else { return id }
-        return first.formatted(.dateTime.month(.wide).year())
+        var style = Date.FormatStyle.dateTime.month(.wide).year().locale(AppLocale.current)
+        style.timeZone = calendar.timeZone
+        return first.formatted(style)
     }
 
     func stitched(in results: [String: DailyResult]) -> Int {

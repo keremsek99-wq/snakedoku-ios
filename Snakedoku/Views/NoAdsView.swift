@@ -53,7 +53,7 @@ struct NoAdsView: View {
                     if store.busy {
                         ProgressView().tint(.white)
                     } else {
-                        Text("Remove ads · \(store.priceText)")
+                        Text(store.removeAdsTitle)
                     }
                 }
                 .buttonStyle(PrimaryButtonStyle())
@@ -96,7 +96,7 @@ struct NoAdsView: View {
         .task { await store.refresh() }
     }
 
-    private func point(_ symbol: String, _ text: String) -> some View {
+    private func point(_ symbol: String, _ text: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 12) {
             Image(systemName: symbol)
                 .font(.system(size: 18, weight: .semibold))

@@ -85,14 +85,14 @@ struct GameView: View {
     }
 
     private var title: String {
-        isDaily ? "Today's patch" : "Level \(levelNumber)"
+        isDaily ? String(localized: "Today's patch") : String(localized: "Level \(levelNumber)")
     }
 
     private var ribbonTitle: String {
         if case .daily(let key) = session {
-            return "\(PackStore.displayDay(key)) · \(puzzle.tier.label)".uppercased()
+            return "\(PackStore.displayDay(key)) · \(puzzle.tier.label)".kicker
         }
-        return "\(chapter.title) · Patch \(Chapter.slot(of: levelNumber) + 1) of \(Chapter.size)".uppercased()
+        return String(localized: "\(chapter.title) · Patch \(Chapter.slot(of: levelNumber) + 1) of \(Chapter.size)").kicker
     }
 
     var body: some View {
@@ -321,7 +321,11 @@ struct GameView: View {
                     withAnimation(.easeInOut(duration: 0.25)) { showNeedleBox = false }
                 }
             } label: {
-                Label(adReady ? "2 needles · watch an ad" : "Looking for an ad…", systemImage: "play.fill")
+                if adReady {
+                    Label("2 needles · watch an ad", systemImage: "play.fill")
+                } else {
+                    Label("Looking for an ad…", systemImage: "play.fill")
+                }
             }
             .buttonStyle(PrimaryButtonStyle(height: 60))
             .disabled(!adReady)

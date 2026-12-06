@@ -24,7 +24,7 @@ struct ThreadsView: View {
                 ArtView.purl(yarn: progress.yarn)
                     .frame(height: 150)
                     .padding(.top, 18)
-                Text(progress.yarn.name)
+                Text(progress.yarn.displayName)
                     .font(Theme.ui(17, .heavy))
                     .foregroundStyle(Theme.ink)
                     .padding(.top, 6)
@@ -65,12 +65,12 @@ struct ThreadsView: View {
                             .foregroundStyle(Theme.quiet)
                     }
                 }
-                Text(yarn.name)
+                Text(yarn.displayName)
                     .font(Theme.ui(13, .bold))
                     .foregroundStyle(owned ? Theme.ink : Theme.quiet)
                     .lineLimit(1)
                     .minimumScaleFactor(0.7)
-                Text(owned ? (chosen ? "On Purl" : "Owned") : "Chapter \(yarn.chapter)")
+                Text(status(owned: owned, chosen: chosen, yarn: yarn))
                     .font(Theme.ui(11, .heavy))
                     .foregroundStyle(chosen ? Theme.sewn : Theme.quiet)
             }
@@ -83,7 +83,17 @@ struct ThreadsView: View {
             )
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(owned ? "\(yarn.name)\(chosen ? ", on Purl" : "")" : "\(yarn.name), earned by finishing chapter \(yarn.chapter)")
+        .accessibilityLabel(accessibility(owned: owned, chosen: chosen, yarn: yarn))
+    }
+
+    private func status(owned: Bool, chosen: Bool, yarn: Yarn) -> String {
+        if !owned { return String(localized: "Chapter \(yarn.chapter)") }
+        return chosen ? String(localized: "On Purl") : String(localized: "Owned")
+    }
+
+    private func accessibility(owned: Bool, chosen: Bool, yarn: Yarn) -> String {
+        if !owned { return String(localized: "\(yarn.displayName), earned by finishing chapter \(yarn.chapter)") }
+        return chosen ? String(localized: "\(yarn.displayName), on Purl") : yarn.displayName
     }
 }
 
@@ -95,7 +105,7 @@ struct MonthQuiltView: View {
     var cell: CGFloat = 34
     var gap: CGFloat = 4
 
-    private let letters = ["M", "T", "W", "T", "F", "S", "S"]
+    private let letters = AppLocale.weekdayLetters()
 
     var body: some View {
         let blanks = month.leadingBlanks()
@@ -164,7 +174,7 @@ struct MonthShareCard: View {
             Text("Purl")
                 .font(Theme.title(34))
                 .foregroundStyle(Theme.yarnDark)
-            Text("\(month.title()) · \(month.stitched(in: results)) daily patches".uppercased())
+            Text(String(localized: "\(month.title()) · \(month.stitched(in: results)) daily patches").kicker)
                 .font(Theme.ui(13, .heavy))
                 .tracking(1.3)
                 .foregroundStyle(Theme.quiet)

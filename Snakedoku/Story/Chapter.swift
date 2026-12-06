@@ -43,11 +43,17 @@ struct Chapter: Equatable, Hashable, Identifiable {
         "Coming home",
     ]
 
+    /// In the interface language; `story` holds the English keys.
     var title: String {
-        if number <= Chapter.story.count { return Chapter.story[number - 1] }
-        let seasons = ["Winter quilt", "Spring quilt", "Summer quilt", "Autumn quilt"]
+        if number <= Chapter.story.count { return Chapter.story[number - 1].localized }
         let extra = number - Chapter.story.count - 1
-        return "\(seasons[extra % seasons.count]) \(extra / seasons.count + 1)"
+        let round = extra / 4 + 1
+        switch extra % 4 {
+        case 0: return String(localized: "Winter quilt \(round)")
+        case 1: return String(localized: "Spring quilt \(round)")
+        case 2: return String(localized: "Summer quilt \(round)")
+        default: return String(localized: "Autumn quilt \(round)")
+        }
     }
 
     var next: Chapter { Chapter(number: number + 1) }

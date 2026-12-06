@@ -1,0 +1,47 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSUserTrackingUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purl bunu sana daha uygun reklamlar göstermek için kullanır. İzin vermezsen reklamlar yine gösterilir, yalnızca daha az kişiseldir; bütün bulmacalar ücretsiz kalır."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purl nutzt dies, um dir passendere Werbung zu zeigen. Wenn du ablehnst, siehst du trotzdem Werbung, nur weniger persönliche, und alle Rätsel bleiben kostenlos."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purl s'en sert pour vous montrer des pubs plus adaptées. Si vous refusez, vous verrez toujours des pubs, simplement moins personnalisées, et tous les puzzles restent gratuits."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purl lo usa para mostrarte anuncios más adecuados. Si dices que no, seguirás viendo anuncios, solo que menos personalizados, y todos los puzles seguirán siendo gratis."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purlは、あなたにより合った広告を表示するためにこれを使用します。許可しなくても広告は表示されますが、パーソナライズが少なくなり、すべてのパズルは引き続き無料です。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purl은 더 잘 맞는 광고를 보여 주기 위해 이 정보를 사용해요. 허용하지 않아도 광고는 표시되지만 덜 개인화되며, 모든 퍼즐은 계속 무료예요."
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}

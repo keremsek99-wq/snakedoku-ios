@@ -2,7 +2,7 @@ name: build
 
 on:
   push:
-    branches: [main]
+    branches: [main, "feature/**"]
     paths-ignore:
       - "docs/**"
       - "*.md"
@@ -24,7 +24,7 @@ permissions:
 jobs:
   simulator-build:
     runs-on: macos-15
-    timeout-minutes: 40
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -81,6 +81,18 @@ jobs:
             plutil -p "$f"
           done
 
+      - name: Localizations in the app bundle
+        if: always()
+        run: |
+          APP=build/Build/Products/Debug-iphonesimulator/Snakedoku.app
+          ls -d "$APP"/*.lproj 2>/dev/null || echo "no .lproj folders"
+          for l in en tr de fr es ja ko; do
+            f="$APP/$l.lproj/Localizable.strings"
+            if [ -f "$f" ]; then echo "$l: $(plutil -convert json -o - "$f" | python3 -c 'import json,sys; print(len(json.load(sys.stdin)), "strings")')"; else echo "$l: MISSING Localizable.strings"; fi
+            [ -f "$APP/$l.lproj/InfoPlist.strings" ] && echo "$l: InfoPlist.strings ok"
+          done
+          grep -A12 knownRegions Snakedoku.xcodeproj/project.pbxproj | head -14
+
       - name: Summarize warnings and errors
         if: always()
         run: |
@@ -127,6 +139,21 @@ jobs:
           shot 16-tutorial 7 -seedState empty -screen level -level 1
           shot 17-noads 7 -seedState sample -screen noads
           shot 18-midway 7 -seedState sample -screen midway -level 64
+          # 1.1 localization: the busiest screens in every language.
+          for lang in tr de fr es ja ko; do
+            case $lang in
+              tr) loc=tr_TR ;; de) loc=de_DE ;; fr) loc=fr_FR ;; es) loc=es_ES ;; ja) loc=ja_JP ;; ko) loc=ko_KR ;;
+            esac
+            L="-AppleLanguages ($lang) -AppleLocale $loc"
+            shot "l10n-$lang-1-home" 6 -seedState sample -screen home $L
+            shot "l10n-$lang-2-level" 7 -seedState sample -screen level -level 64 $L
+            shot "l10n-$lang-3-spools" 7 -seedState sample -screen spools -level 64 $L
+            shot "l10n-$lang-4-patch" 9 -seedState sample -screen patch -level 64 $L
+            shot "l10n-$lang-5-chapter" 7 -seedState sample -screen chapter -level 24 $L
+            shot "l10n-$lang-6-settings" 6 -seedState sample -screen settings $L
+            shot "l10n-$lang-7-noads" 7 -seedState sample -screen noads $L
+            shot "l10n-$lang-8-threads" 6 -seedState sample -screen threads $L
+          done
 
       - name: Publish screenshots to ci-screenshots branch
         if: success()
@@ -152,7 +179,10 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add .
           git commit -qm "ci: screenshots for $GITHUB_SHA"
-          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" ci-screenshots
+          # main keeps ci-screenshots; other branches get their own so they never overwrite it.
+          TARGET=ci-screenshots
+          if [ "$GITHUB_REF_NAME" != "main" ]; then TARGET="ci-screenshots-$(echo "$GITHUB_REF_NAME" | tr '/' '-')"; fi
+          git push -f "https://x-access-token:${GITHUB_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" "HEAD:$TARGET"
 
       - name: Upload build log
         if: always()

@@ -29,9 +29,9 @@ struct PatchCompleteView: View {
 
     private var kicker: String {
         if case .daily(let key) = session {
-            return "Today's patch · \(PackStore.displayDay(key, wide: false))".uppercased()
+            return String(localized: "Today's patch · \(PackStore.displayDay(key, wide: false))").kicker
         }
-        return "Level \(level) · Patch \(Chapter.slot(of: level) + 1) of \(Chapter.size)".uppercased()
+        return String(localized: "Level \(level) · Patch \(Chapter.slot(of: level) + 1) of \(Chapter.size)").kicker
     }
 
     private var dayKey: String {
@@ -43,14 +43,18 @@ struct PatchCompleteView: View {
 
     private var monthLine: String {
         let streak = progress.streak()
-        let days = "\(month.stitched(in: progress.data.daily)) of \(month.dayCount()) days this month"
-        return streak > 1 ? "\(days) · \(streak)-day streak" : days
+        let days = String(localized: "\(month.stitched(in: progress.data.daily)) of \(month.dayCount()) days this month")
+        return streak > 1 ? "\(days) · \(String(localized: "\(streak)-day streak"))" : days
     }
 
     private var time: String { String(format: "%d:%02d", seconds / 60, seconds % 60) }
 
     private var hintText: String {
-        hints == 0 ? "no needles" : (hints == 1 ? "1 needle" : "\(hints) needles")
+        switch hints {
+        case 0: return String(localized: "no needles")
+        case 1: return String(localized: "1 needle")
+        default: return String(localized: "\(hints) needles")
+        }
     }
 
     var body: some View {
@@ -117,7 +121,7 @@ struct PatchCompleteView: View {
 
                 HStack(spacing: 12) {
                     shareButton
-                    Button(isDaily ? "Done" : "Next level", action: isDaily ? onDone : onNext)
+                    Button(isDaily ? "Done" as LocalizedStringKey : "Next level", action: isDaily ? onDone : onNext)
                         .buttonStyle(PrimaryButtonStyle())
                 }
                 .padding(.horizontal, 24)
@@ -215,10 +219,12 @@ struct PatchCompleteView: View {
     }
 
     private var shareText: String {
+        let tagline = String(localized: "One thread. Every hole. Buttons in order.")
+        let link = AppLinks.appStore.absoluteString
         if isDaily {
-            return "Purl · today's patch\n\(time) · \(hintText)\nOne thread. Every hole. Buttons in order.\n\(AppLinks.appStore.absoluteString)"
+            return "\(String(localized: "Purl · today's patch"))\n\(time) · \(hintText)\n\(tagline)\n\(link)"
         }
-        return "Purl · Level \(level) · \(chapter.title)\nOne thread. Every hole. Buttons in order.\n\(AppLinks.appStore.absoluteString)"
+        return "\(String(localized: "Purl · Level \(level)")) · \(chapter.title)\n\(tagline)\n\(link)"
     }
 
     @ViewBuilder
@@ -294,7 +300,7 @@ struct ChapterCompleteView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 0) {
-                Text("Chapter \(chapter.number) complete".uppercased())
+                Text(String(localized: "Chapter \(chapter.number) complete").kicker)
                     .font(Theme.ui(13, .heavy))
                     .tracking(1.4)
                     .foregroundStyle(Theme.quiet)
@@ -322,7 +328,7 @@ struct ChapterCompleteView: View {
                         if let yarn = Yarn.earned(by: chapter.number) {
                             HStack(spacing: 6) {
                                 SpoolIcon(full: true, size: 20, yarn: yarn)
-                                Text("New yarn: \(yarn.name)")
+                                Text("New yarn: \(yarn.displayName)")
                                     .font(Theme.ui(15, .heavy))
                                     .foregroundStyle(yarn.dark)
                             }

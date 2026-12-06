@@ -358,7 +358,7 @@ struct MemoryView: View {
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 12)
-                Text("Memory · Chapter \(chapter.number)".uppercased())
+                Text(String(localized: "Memory · Chapter \(chapter.number)").kicker)
                     .font(Theme.ui(13, .heavy))
                     .tracking(1.4)
                     .foregroundStyle(Theme.quiet)
@@ -441,6 +441,6 @@ struct MemoryArt: View, Animatable {
             Memories.draw(c, chapter: chapter, frame: frame, t: t)
         }
         .accessibilityElement()
-        .accessibilityLabel(Memories.captions[chapter]?[min(frame, 2)] ?? "A memory")
+        .accessibilityLabel(Memories.captions[chapter]?[min(frame, 2)].localized ?? String(localized: "A memory"))
     }
 }

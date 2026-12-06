@@ -71,6 +71,9 @@ struct PrimaryButtonStyle: ButtonStyle {
         configuration.label
             .font(Theme.ui(20, .heavy))
             .foregroundStyle(.white)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 14)
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .background(
@@ -89,6 +92,9 @@ struct SecondaryButtonStyle: ButtonStyle {
         configuration.label
             .font(Theme.ui(16, .bold))
             .foregroundStyle(Theme.ink)
+            .lineLimit(1)
+            .minimumScaleFactor(0.7)
+            .padding(.horizontal, 10)
             .frame(maxWidth: .infinity)
             .frame(height: height)
             .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -100,7 +106,7 @@ struct SecondaryButtonStyle: ButtonStyle {
 /// 44 pt round button for top bars.
 struct TopBarButton: View {
     let symbol: String
-    let label: String
+    let label: LocalizedStringKey
     var dot = false
     let action: () -> Void
 
@@ -124,7 +130,7 @@ struct TopBarButton: View {
 
 /// 64 pt round control under the board.
 struct RoundControl<Icon: View>: View {
-    let label: String
+    let label: LocalizedStringKey
     var badge: String? = nil
     let action: () -> Void
     @ViewBuilder let icon: Icon
