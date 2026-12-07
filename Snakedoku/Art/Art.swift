@@ -280,9 +280,11 @@ enum Art {
         case "needle.snowflake":
             for k in 0..<3 {
                 let angle = Double(k) * .pi / 3
+                let dx = CGFloat(cos(angle)) * lw * 1.4
+                let dy = CGFloat(sin(angle)) * lw * 1.4
                 var spoke = Path()
-                spoke.move(to: CGPoint(x: tip.x - cos(angle) * lw * 1.4, y: tip.y - sin(angle) * lw * 1.4))
-                spoke.addLine(to: CGPoint(x: tip.x + cos(angle) * lw * 1.4, y: tip.y + sin(angle) * lw * 1.4))
+                spoke.move(to: CGPoint(x: tip.x - dx, y: tip.y - dy))
+                spoke.addLine(to: CGPoint(x: tip.x + dx, y: tip.y + dy))
                 c.stroke(spoke, with: .color(accent), style: StrokeStyle(lineWidth: lw * 0.45, lineCap: .round))
             }
         case "needle.brass", "needle.silver":

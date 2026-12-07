@@ -151,6 +151,12 @@ jobs:
           shot 27-home-sewing 6 -seedState sample -screen home
           shot 28-sewing-needles-de 6 -seedState sample -screen threads -sewingTab needles -AppleLanguages "(de)" -AppleLocale de_DE
           shot 29-sewing-kitten-ja 6 -seedState sample -screen threads -sewingTab kitten -wear "$WEAR" -AppleLanguages "(ja)" -AppleLocale ja_JP
+          # 1.2 chapter 4 memory: First snow
+          shot 30-snow1 7 -seedState sample -screen memory -level 96 -memoryFrame 0
+          shot 31-snow2 7 -seedState sample -screen memory -level 96 -memoryFrame 1
+          shot 32-snow3 7 -seedState sample -screen memory -level 96 -memoryFrame 2
+          shot 33-snow3-tr 7 -seedState sample -screen memory -level 96 -memoryFrame 2 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 34-snow1-ko 7 -seedState sample -screen memory -level 96 -memoryFrame 0 -AppleLanguages "(ko)" -AppleLocale ko_KR
           # 1.1 localization: the busiest screens in every language.
           for lang in tr de fr es ja ko; do
             case $lang in

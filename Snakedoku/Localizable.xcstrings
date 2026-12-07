@@ -1364,6 +1364,53 @@
         }
       }
     },
+    "Ada and Grandpa build a snowman in the garden.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada and Grandpa build a snowman in the garden."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada ile Dede bahçede kardan adam yapıyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada und Opa bauen im Garten einen Schneemann."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada et Papi font un bonhomme de neige dans le jardin."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada y el abuelo hacen un muñeco de nieve en el jardín."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada⁠とおじいちゃんが庭で雪だるまを作っています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada⁠와 할아버지가 마당에서 눈사람을 만들어요."
+          }
+        }
+      }
+    },
     "Ada builds a sandcastle while Grandpa rests in the shade.": {
       "extractionState": "manual",
       "localizations": {
@@ -5359,6 +5406,53 @@
         }
       }
     },
+    "Nine has knitted Ada a scarf; Düğüm gets one too.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine has knitted Ada a scarf; Düğüm gets one too."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine, Ada'ya atkı ördü; Düğüm'e de bir tane var."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine hat Ada einen Schal gestrickt; Düğüm bekommt auch einen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine a tricoté une écharpe pour Ada ; Düğüm a aussi la sienne."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine le ha tejido una bufanda a Ada; Düğüm también tiene una."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine⁠がAda⁠にマフラーを編みました。Düğüm⁠にもおそろいがあります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine⁠이 Ada⁠에게 목도리를 떠 줬어요. Düğüm⁠도 하나 받았어요."
+          }
+        }
+      }
+    },
     "Nine left a fresh patch on the table. One thread, every hole.": {
       "extractionState": "manual",
       "localizations": {
@@ -8833,6 +8927,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nine⁠의 가스레인지 위에서 이중 찻주전자가 김을 내요."
+          }
+        }
+      }
+    },
+    "The first snow falls past Nine's window; Düğüm watches.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The first snow falls past Nine's window; Düğüm watches."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine'nin penceresinin önüne ilk kar yağıyor; Düğüm seyrediyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vor Nines Fenster fällt der erste Schnee; Düğüm schaut zu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La première neige tombe devant la fenêtre de Nine ; Düğüm regarde."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La primera nevada cae frente a la ventana de Nine; Düğüm la mira."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine⁠の窓の外に初雪が降っています。Düğüm⁠がじっと見ています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine⁠의 창밖으로 첫눈이 내려요. Düğüm⁠이 바라보고 있어요."
           }
         }
       }

@@ -6,7 +6,7 @@ enum Memories {
     static let framesPerChapter = 3
 
     static func has(_ chapter: Chapter) -> Bool {
-        (1...3).contains(chapter.number)
+        (1...4).contains(chapter.number)
     }
 
     static let captions: [Int: [String]] = [
@@ -19,6 +19,9 @@ enum Memories {
         3: ["Grandpa's little boat waits by the hills.",
             "Grandpa and Ada fish together; a fish leaps.",
             "The boat comes home under the moon with a lantern and a basket of fish."],
+        4: ["The first snow falls past Nine's window; Düğüm watches.",
+            "Ada and Grandpa build a snowman in the garden.",
+            "Nine has knitted Ada a scarf; Düğüm gets one too."],
     ]
 
     static func draw(_ c: GraphicsContext, chapter: Int, frame: Int, t: Double) {
@@ -31,7 +34,10 @@ enum Memories {
         case (2, 2): sunset(c, t)
         case (3, 0): harbour(c, t)
         case (3, 1): fishing(c, t)
-        default: homecoming(c, t)
+        case (3, 2): homecoming(c, t)
+        case (4, 0): snowWindow(c, t)
+        case (4, 1): snowman(c, t)
+        default: scarf(c, t)
         }
     }
 
@@ -51,8 +57,13 @@ enum Memories {
         c.fill(Path(CGRect(x: 0, y: 206, width: 340, height: 12)), with: .color(Theme.wood))
     }
 
-    private static func window(_ c: GraphicsContext, _ rect: CGRect) {
+    private static func window(_ c: GraphicsContext, _ rect: CGRect, view: ((GraphicsContext) -> Void)? = nil) {
         c.fill(Path(rect), with: .color(Color(hex: 0xBFDCEB)))
+        if let view {
+            var outside = c
+            outside.clip(to: Path(rect))
+            view(outside)
+        }
         c.stroke(Path(rect), with: .color(.white), lineWidth: 6)
         c.stroke(Path { p in
             p.move(to: CGPoint(x: rect.midX, y: rect.minY))
@@ -324,6 +335,122 @@ enum Memories {
         Art.fill(c, "M\(Int(70 + drift)) 250h46l-6 -22h-34z", Theme.wood)
         fish(c, 86 + drift, 226, -0.3, Color(hex: 0xB8C0C8))
         fish(c, 100 + drift, 222, 0.4, Color(hex: 0x9AA3AD))
+    }
+
+    // MARK: Chapter 4 · First snow
+
+    private static let snowBlue = Color(hex: 0x5B7DB1)
+    private static let snowWhite = Color(hex: 0xF7FAFC)
+    private static let snowShade = Color(hex: 0xDCE5EE)
+
+    /// Flakes drifting down through `rect`; `t` runs 0 → 1 over a frame.
+    private static func snowfall(_ c: GraphicsContext, _ t: Double, in rect: CGRect, count: Int = 28) {
+        var s = c
+        s.clip(to: Path(rect))
+        for i in 0..<count {
+            let seed = Double(i) * 0.618_034
+            let x = rect.minX + CGFloat(seed.truncatingRemainder(dividingBy: 1)) * rect.width
+            let fall = (seed * 3.7 + t * 0.35).truncatingRemainder(dividingBy: 1)
+            let y = rect.minY - 6 + CGFloat(fall) * (rect.height + 12)
+            let sway = CGFloat(sin((t + seed) * .pi * 2)) * 5
+            Art.circle(s, x + sway, y, i % 3 == 0 ? 3.2 : 2.2, .white.opacity(0.92))
+        }
+    }
+
+    /// Snowy rooftops behind a pale winter sky.
+    private static func snowyTown(_ c: GraphicsContext, ground: CGFloat) {
+        c.fill(Path(CGRect(x: 0, y: 0, width: 340, height: ground)),
+               with: .linearGradient(Gradient(colors: [Color(hex: 0x8FA9C9), Color(hex: 0xD6E0EA)]),
+                                     startPoint: CGPoint(x: 0, y: 0), endPoint: CGPoint(x: 0, y: ground)))
+        let houses: [(CGFloat, CGFloat, UInt32)] = [(24, 34, 0xC8553D), (72, 26, 0x2F4B7C), (128, 40, 0xB07BAC),
+                                                     (190, 30, 0x9DB4A0), (238, 44, 0xC8553D), (296, 28, 0x2F4B7C)]
+        for (x, h, color) in houses {
+            c.fill(Path(CGRect(x: x, y: ground - h, width: 34, height: h)), with: .color(Color(hex: color)))
+            c.fill(Path(CGRect(x: x + 12, y: ground - h + 10, width: 10, height: 10)), with: .color(Color(hex: 0xF9E08B)))
+            Art.fill(c, "M\(Int(x) - 4) \(Int(ground - h))l21-14 21 14z", snowWhite)
+        }
+        c.fill(Path(CGRect(x: 0, y: ground, width: 340, height: 340 - ground)), with: .color(snowWhite))
+    }
+
+    static func snowWindow(_ c: GraphicsContext, _ t: Double) {
+        c.fill(Path(CGRect(x: 0, y: 0, width: 340, height: 340)), with: .color(Color(hex: 0xF3E6D3)))
+        let pane = CGRect(x: 44, y: 40, width: 252, height: 182)
+        window(c, pane) { outside in
+            snowyTown(outside, ground: 190)
+            snowfall(outside, t, in: pane, count: 34)
+            // Snow piling up on the outer ledge.
+            let pile = 6 + CGFloat(t) * 8
+            Art.fill(outside, "M44 222v-\(Int(pile))c40-6 80 4 126-2s90-4 126 2v\(Int(pile))z", snowWhite)
+        }
+        // Sill, radiator and a glass of tea.
+        c.fill(Path(roundedRect: CGRect(x: 30, y: 222, width: 280, height: 14), cornerRadius: 3), with: .color(Theme.wood))
+        c.fill(Path(roundedRect: CGRect(x: 70, y: 262, width: 200, height: 58), cornerRadius: 8), with: .color(Color(hex: 0xE8E2D6)))
+        for i in 0..<9 {
+            Art.stroke(c, "M\(84 + i * 21) 270v42", Color(hex: 0xC9C1B2), 4)
+        }
+        teaGlass(c, 86, 186, 0.9)
+        steam(c, 86, 180, t)
+        // Düğüm on the sill, watching the flakes.
+        Art.kitten(Art.place(c, 168, 112, 0.7), withYarn: false)
+    }
+
+    static func snowman(_ c: GraphicsContext, _ t: Double) {
+        snowyTown(c, ground: 214)
+        Art.ellipse(c, 70, 290, 80, 10, snowShade)
+        Art.ellipse(c, 260, 300, 90, 10, snowShade)
+        Art.dede(Art.place(c, 204, 118, 0.78))
+        Art.ada(Art.place(c, -6, 146, 0.72))
+        // The snowman; its head settles into place as the frame plays.
+        Art.circle(c, 172, 262, 38, snowWhite)
+        Art.circle(c, 172, 206, 28, snowWhite)
+        let headY = 166 - CGFloat(1 - t) * 34
+        Art.circle(c, 172, headY, 20, snowWhite)
+        Art.stroke(c, "M152 270c10 14 30 18 46 8", snowShade, 4)
+        for y in [196.0, 210.0, 224.0] {
+            Art.circle(c, 172, CGFloat(y), 3, Theme.ink)
+        }
+        Art.circle(c, 165, headY - 4, 2.6, Theme.ink)
+        Art.circle(c, 179, headY - 4, 2.6, Theme.ink)
+        Art.fill(c, "M172 \(Int(headY))l16 4-16 4z", Color(hex: 0xE07A3F))
+        // Knitted hat in the chapter's red.
+        Art.fill(c, "M154 \(Int(headY) - 10)c0-16 36-16 36 0z", Color(hex: 0xC8553D))
+        Art.circle(c, 172, headY - 26, 5, Color(hex: 0xF2CC8F))
+        // Stick arms.
+        Art.stroke(c, "M146 204l-30-16M134 197l-6-10", Theme.wood, 3.5)
+        Art.stroke(c, "M198 204l28-18M214 196l8-8", Theme.wood, 3.5)
+        snowfall(c, t, in: CGRect(x: 0, y: 0, width: 340, height: 340))
+        Art.fill(c, "M0 312c50-14 110-16 170-6s120 8 170-4v38H0z", snowWhite)
+    }
+
+    static func scarf(_ c: GraphicsContext, _ t: Double) {
+        c.fill(Path(CGRect(x: 0, y: 0, width: 340, height: 340)), with: .color(Color(hex: 0xF6E3D6)))
+        let pane = CGRect(x: 226, y: 30, width: 88, height: 70)
+        window(c, pane) { outside in
+            outside.fill(Path(pane), with: .color(Color(hex: 0xB9C9DA)))
+            snowfall(outside, t, in: pane, count: 12)
+        }
+        Art.nine(Art.place(c, 132, 70, 1.02))
+        // Ada in the new scarf, the same blue as Düğüm's.
+        let ada = Art.place(c, 8, 106, 0.96)
+        Art.ada(ada)
+        var band = Path()
+        band.move(to: CGPoint(x: 58, y: 116))
+        band.addQuadCurve(to: CGPoint(x: 112, y: 116), control: CGPoint(x: 85, y: 134))
+        ada.stroke(band, with: .color(snowBlue), style: StrokeStyle(lineWidth: 14, lineCap: .round))
+        ada.stroke(band, with: .color(Color(hex: 0xE9F0F7)), style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [5, 6]))
+        Art.fill(ada, "M96 122l6 36h14l-6-38z", snowBlue)
+        Art.stroke(ada, "M101 132h11M103 142h11", Color(hex: 0xE9F0F7), 2.5)
+        Art.stroke(ada, "M103 158v6M109 158v6M115 158v6", snowBlue, 2.5)
+        // Table, the ball the scarf came from, tea.
+        c.fill(Path(CGRect(x: 0, y: 270, width: 340, height: 70)), with: .color(Color(hex: 0xA97452)))
+        c.fill(Path(CGRect(x: 0, y: 266, width: 340, height: 10)), with: .color(Theme.wood))
+        Art.circle(c, 142, 252, 16, snowBlue)
+        Art.stroke(c, "M130 244c8 4 16 4 24-4M128 256c10 4 20 2 28-8", Color(hex: 0x8FA9C9), 2.5)
+        Art.stroke(c, "M124 230l30 34M160 230l-30 34", Theme.needle, 3)
+        Art.stroke(c, "M126 254c-12 4-18-6-14-16", snowBlue, 3)
+        teaGlass(c, 196, 228, 0.95)
+        steam(c, 196, 222, t)
+        Art.kitten(Art.place(c, 228, 186, 0.52), withYarn: false, accessory: SewingBox.find("kitten.scarf"))
     }
 }
 
