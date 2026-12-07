@@ -71,12 +71,14 @@ struct ThreadsView: View {
     // MARK: Tabs
 
     private var tabs: some View {
+        ScrollViewReader { reader in
         ScrollView(.horizontal, showsIndicators: false) {
             HStack(spacing: 8) {
                 ForEach(SewingTab.allCases) { t in
                     Button {
                         Haptics.step()
                         tab = t
+                        withAnimation(.easeInOut(duration: 0.25)) { reader.scrollTo(t, anchor: .center) }
                     } label: {
                         Text(t.title)
                             .font(Theme.ui(14, .heavy))
@@ -89,9 +91,13 @@ struct ThreadsView: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityAddTraits(tab == t ? .isSelected : [])
+                    .id(t)
                 }
             }
             .padding(.horizontal, 2)
+        }
+        // A tab opened from a deep link may sit past the right edge.
+        .onAppear { reader.scrollTo(tab, anchor: .center) }
         }
     }
 

@@ -396,16 +396,20 @@ enum Memories {
 
     static func snowman(_ c: GraphicsContext, _ t: Double) {
         snowyTown(c, ground: 214)
-        Art.ellipse(c, 70, 290, 80, 10, snowShade)
-        Art.ellipse(c, 260, 300, 90, 10, snowShade)
-        Art.dede(Art.place(c, 204, 118, 0.78))
+        Art.dede(Art.place(c, 204, 110, 0.78))
         Art.ada(Art.place(c, -6, 146, 0.72))
+        // Snowdrift in front hides where the figures stand.
+        Art.fill(c, "M0 254c50-12 110-14 170-6s120 8 170-4v96H0z", snowWhite)
+        Art.stroke(c, "M0 254c50-12 110-14 170-6s120 8 170-4", snowShade, 3)
         // The snowman; its head settles into place as the frame plays.
-        Art.circle(c, 172, 262, 38, snowWhite)
-        Art.circle(c, 172, 206, 28, snowWhite)
         let headY = 166 - CGFloat(1 - t) * 34
-        Art.circle(c, 172, headY, 20, snowWhite)
-        Art.stroke(c, "M152 270c10 14 30 18 46 8", snowShade, 4)
+        let balls: [(CGFloat, CGFloat)] = [(262, 38), (206, 28), (headY, 20)]
+        for (y, r) in balls {
+            let ball = Path(ellipseIn: CGRect(x: 172 - r, y: y - r, width: 2 * r, height: 2 * r))
+            c.fill(ball, with: .color(snowWhite))
+            c.stroke(ball, with: .color(Color(hex: 0xB9C9DA)), lineWidth: 2.5)
+        }
+        Art.stroke(c, "M146 276c12 16 36 18 52 6", snowShade, 5)
         for y in [196.0, 210.0, 224.0] {
             Art.circle(c, 172, CGFloat(y), 3, Theme.ink)
         }
@@ -419,7 +423,6 @@ enum Memories {
         Art.stroke(c, "M146 204l-30-16M134 197l-6-10", Theme.wood, 3.5)
         Art.stroke(c, "M198 204l28-18M214 196l8-8", Theme.wood, 3.5)
         snowfall(c, t, in: CGRect(x: 0, y: 0, width: 340, height: 340))
-        Art.fill(c, "M0 312c50-14 110-16 170-6s120 8 170-4v38H0z", snowWhite)
     }
 
     static func scarf(_ c: GraphicsContext, _ t: Double) {
