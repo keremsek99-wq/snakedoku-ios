@@ -394,6 +394,8 @@ struct MonthQuiltView: View {
     let todayKey: String
     var cell: CGFloat = 34
     var gap: CGFloat = 4
+    /// Owned thimbles, lined up on the quilt's corner (1.2).
+    var thimbles: [SewingItem] = []
 
     private let letters = AppLocale.weekdayLetters()
 
@@ -420,6 +422,16 @@ struct MonthQuiltView: View {
         }
         .padding(cell * 0.25)
         .background(Theme.linenDeep, in: RoundedRectangle(cornerRadius: cell * 0.3, style: .continuous))
+        .overlay(alignment: .bottomTrailing) {
+            if !thimbles.isEmpty {
+                HStack(spacing: -cell * 0.12) {
+                    ForEach(thimbles) { item in
+                        SewingIcon(item: item).frame(width: cell * 0.62, height: cell * 0.62)
+                    }
+                }
+                .offset(x: cell * 0.18, y: cell * 0.34)
+            }
+        }
         .accessibilityElement(children: .ignore)
         .accessibilityLabel("\(month.title()) quilt, \(month.stitched(in: results)) days stitched")
     }

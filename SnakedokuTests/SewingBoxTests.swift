@@ -50,8 +50,25 @@ final class SewingBoxTests: XCTestCase {
         XCTAssertFalse(owned.contains("kitten.ribbon"))   // tangles were not counted before 1.2
         XCTAssertEqual(store.unseenSewing.count, 7)
         XCTAssertTrue(store.newSewing.isEmpty)            // one note in the box, no card per item
+        XCTAssertEqual(store.waitingInBox.items.count, 7) // the home screen note
         store.markSewingSeen()
         XCTAssertTrue(store.unseenSewing.isEmpty)
+        XCTAssertTrue(store.waitingInBox.isEmpty)
+    }
+
+    func testFreshPlayerGetsNoWaitingNote() {
+        let store = ProgressStore(fileURL: nil, seed: ProgressData())
+        XCTAssertTrue(store.waitingInBox.isEmpty)
+        XCTAssertFalse(store.sewingComplete)
+    }
+
+    func testSignatureNeedsEveryPiece() {
+        var seed = ProgressData()
+        seed.sewing = Set(SewingBox.all.map(\.id))
+        let store = ProgressStore(fileURL: nil, seed: seed)
+        XCTAssertTrue(store.sewingComplete)
+        seed.sewing.remove("kitten.crown")
+        XCTAssertFalse(ProgressStore(fileURL: nil, seed: seed).sewingComplete)
     }
 
     func testNoNeedleSolvesCountFirstTimeOnly() {

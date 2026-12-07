@@ -75,6 +75,8 @@ final class ProgressStore: ObservableObject {
     @Published private(set) var data: ProgressData
     /// Items earned since the UI last showed them (reward card); cleared by the UI.
     @Published var newSewing = SewingUpdate()
+    /// Pieces an earlier version's progress earned, found at launch; one note on the home screen.
+    @Published var waitingInBox = SewingUpdate()
     private let fileURL: URL?
 
     init(fileURL: URL? = ProgressStore.defaultURL(), seed: ProgressData? = nil) {
@@ -90,7 +92,7 @@ final class ProgressStore: ObservableObject {
         }
         // Players coming from 1.0/1.1 get what their progress already earned.
         // Shown as one "waiting in the box" note, not as a card per item.
-        refreshSewing(announce: false)
+        waitingInBox = refreshSewing(announce: false)
     }
 
     static func defaultURL() -> URL? {
@@ -163,6 +165,9 @@ final class ProgressStore: ObservableObject {
         return update
     }
 
+    /// All 28 pieces: Nine signs the home quilt.
+    var sewingComplete: Bool { SewingBox.all.allSatisfy(owns) }
+
     func owns(_ item: SewingItem) -> Bool {
         item.rule == .start || data.sewing.contains(item.id)
     }
@@ -206,6 +211,7 @@ final class ProgressStore: ObservableObject {
     #endif
 
     func markSewingSeen() {
+        if !waitingInBox.isEmpty { waitingInBox = SewingUpdate() }
         guard !data.sewing.isSubset(of: data.sewingSeen) else { return }
         data.sewingSeen.formUnion(data.sewing)
         save()
