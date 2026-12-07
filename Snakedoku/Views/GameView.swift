@@ -40,6 +40,7 @@ struct GameView: View {
     @State private var prepared = false
     /// When no ad is available, Nine hands over one spare spool per level.
     @State private var spareSpoolUsed = false
+    @State private var tangles = 0
 
     static let spoolsPerLevel = 3
     private let revealDuration = 1.6
@@ -266,7 +267,8 @@ struct GameView: View {
                 .fixedSize(horizontal: false, vertical: true)
             if adReady {
                 Button {
-                    watchAd { freshSpool() }
+                    Track.outOfSpools(level: levelNumber, choice: "ad")
+                    watchAd(reward: "spool") { freshSpool() }
                 } label: {
                     Label("Fresh spool · watch an ad", systemImage: "play.fill")
                 }
@@ -274,6 +276,7 @@ struct GameView: View {
             } else if !spareSpoolUsed {
                 // No ad to show (offline, no fill, or no consent): one spare spool per level.
                 Button {
+                    Track.outOfSpools(level: levelNumber, choice: "spare")
                     spareSpoolUsed = true
                     freshSpool()
                 } label: {
@@ -288,6 +291,7 @@ struct GameView: View {
                 .disabled(true)
             }
             Button("Try again") {
+                Track.outOfSpools(level: levelNumber, choice: "retry")
                 board.reset()
                 spools = GameView.spoolsPerLevel
                 hintCells = []
@@ -316,7 +320,7 @@ struct GameView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Button {
-                watchAd {
+                watchAd(reward: "needles") {
                     progress.addNeedles(2)
                     withAnimation(.easeInOut(duration: 0.25)) { showNeedleBox = false }
                 }
@@ -349,12 +353,14 @@ struct GameView: View {
         saveRun()
     }
 
-    private func watchAd(_ reward: @escaping () -> Void) {
+    private func watchAd(reward kind: String, _ reward: @escaping () -> Void) {
         guard ads.configured, !Ads.screenshotMode else {
+            Track.rewardedAd(reward: kind, result: "free")
             reward()
             return
         }
         ads.showRewarded { earned in
+            Track.rewardedAd(reward: kind, result: earned ? "earned" : "closed")
             if earned { reward() }
         }
     }
@@ -367,6 +373,7 @@ struct GameView: View {
         if !isDaily && levelNumber > 3 { ads.prepareIfNeeded() }
         switch session {
         case .levels:
+            Track.levelStarted(levelNumber, tier: puzzle.tier.rawValue)
             if let run = progress.savedRun(for: levelNumber) {
                 board.restore(run.path)
                 spools = min(GameView.spoolsPerLevel, max(0, run.spools))
@@ -519,6 +526,8 @@ struct GameView: View {
         Sound.shared.tangle()
         withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { kittenVisible = true }
         if !isDaily { spools = max(0, spools - 1) }
+        tangles += 1
+        Track.tangled(level: isDaily ? nil : levelNumber, spoolsLeft: spools)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
             board.rewindToLastButton()
             hintCells = []
@@ -546,9 +555,11 @@ struct GameView: View {
     private func hint() {
         guard !locked else { return }
         guard progress.useNeedle() else {
+            Track.needleBoxEmpty(level: isDaily ? nil : levelNumber)
             withAnimation(.easeInOut(duration: 0.3)) { showNeedleBox = true }
             return
         }
+        Track.needleUsed(level: isDaily ? nil : levelNumber)
         hintsUsed += 1
         let added = board.applyHint(steps: 3)
         hintCells = Set(added)
@@ -576,9 +587,15 @@ struct GameView: View {
         case .daily(let key):
             let firstToday = progress.result(for: key) == nil
             progress.recordDaily(key: key, seconds: seconds, hints: hintsUsed)
-            if firstToday { GameCenter.shared.submitDaily(seconds: seconds, needles: hintsUsed) }
+            if firstToday {
+                GameCenter.shared.submitDaily(seconds: seconds, needles: hintsUsed)
+                Track.dailyCompleted(seconds: seconds, needles: hintsUsed, streak: progress.streak())
+            }
         case .levels:
-            progress.recordLevel(levelNumber, hints: hintsUsed)
+            Track.levelCompleted(levelNumber, seconds: seconds, needles: hintsUsed, tangles: tangles)
+            if progress.recordLevel(levelNumber, hints: hintsUsed) {
+                Track.chapterCompleted(chapter.number)
+            }
         }
         // The line turns into fabric from tail to head while the patch's tune plays.
         reveal = 0
@@ -627,6 +644,8 @@ struct GameView: View {
         board = PathBoard(puzzle: nextPuzzle)
         spools = GameView.spoolsPerLevel
         spareSpoolUsed = false
+        tangles = 0
+        Track.levelStarted(level, tier: nextPuzzle.tier.rawValue)
         finalSeconds = nil
         hintsUsed = 0
         hintCells = []

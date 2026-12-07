@@ -80,6 +80,7 @@ final class Store: ObservableObject {
                 break
             }
         } catch {
+            Track.noAds("failed")
             message = String(localized: "The purchase didn't go through. Nothing was charged.")
         }
     }
@@ -90,6 +91,7 @@ final class Store: ObservableObject {
         defer { busy = false }
         try? await AppStore.sync()
         await refresh()
+        Track.noAds(noAds ? "restored" : "notFound")
         message = noAds ? String(localized: "Ads are off on this device.") : String(localized: "No purchase to restore for this Apple ID.")
     }
 
@@ -97,6 +99,9 @@ final class Store: ObservableObject {
         guard case .verified(let transaction) = result else { return }
         if transaction.productID == Store.noAdsID {
             setOwned(transaction.revocationDate == nil)
+            if transaction.revocationDate == nil && transaction.purchaseDate.timeIntervalSinceNow > -60 {
+                Track.noAds("bought")
+            }
         }
         await transaction.finish()
     }

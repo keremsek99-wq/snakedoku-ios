@@ -155,6 +155,7 @@ struct PatchCompleteView: View {
                 .fixedSize(horizontal: false, vertical: true)
             Spacer(minLength: 4)
             Button("Yes") {
+                Track.reminderAnswered(accepted: true)
                 Reminders.enable(solvedToday: true) { _ in
                     withAnimation { offerReminder = false }
                 }
@@ -162,6 +163,7 @@ struct PatchCompleteView: View {
             .font(Theme.ui(13, .heavy))
             .foregroundStyle(Theme.sewn)
             Button("No") {
+                Track.reminderAnswered(accepted: false)
                 Reminders.markAsked()
                 withAnimation { offerReminder = false }
             }

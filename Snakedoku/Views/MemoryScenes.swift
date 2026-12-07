@@ -352,7 +352,10 @@ struct MemoryView: View {
             VStack(spacing: 0) {
                 HStack {
                     Spacer()
-                    Button("Skip", action: onDone)
+                    Button("Skip") {
+                        Track.memoryViewed(chapter: chapter.number, skipped: true)
+                        onDone()
+                    }
                         .font(Theme.ui(16, .bold))
                         .foregroundStyle(Theme.quiet)
                 }
@@ -392,7 +395,10 @@ struct MemoryView: View {
                 .padding(.bottom, 20)
                 Group {
                     if frame == Memories.framesPerChapter - 1 {
-                        Button("Stitch it into the quilt", action: onDone)
+                        Button("Stitch it into the quilt") {
+                            Track.memoryViewed(chapter: chapter.number, skipped: false)
+                            onDone()
+                        }
                             .buttonStyle(PrimaryButtonStyle())
                     } else {
                         Image(systemName: "hand.tap")

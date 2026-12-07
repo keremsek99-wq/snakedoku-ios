@@ -8,6 +8,9 @@ packages:
   GoogleMobileAds:
     url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git
     from: 13.0.0
+  TelemetryDeck:
+    url: https://github.com/TelemetryDeck/SwiftSDK
+    from: 2.14.2
 targets:
   Snakedoku:
     type: application
@@ -20,6 +23,7 @@ targets:
         buildPhase: resources
     dependencies:
       - package: GoogleMobileAds
+      - package: TelemetryDeck
     scheme:
       testTargets:
         - SnakedokuTests
@@ -44,6 +48,8 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_TESTABILITY: YES
         ENABLE_DEBUG_DYLIB: NO
+        # TelemetryDeck app id (anonymous analytics). Empty = analytics off.
+        TELEMETRYDECK_APP_ID: ""
       configs:
         # Debug (simulator, CI): Google's public test app and test ad units.
         Debug:

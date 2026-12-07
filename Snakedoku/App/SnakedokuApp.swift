@@ -4,6 +4,10 @@ import SwiftUI
 struct SnakedokuApp: App {
     @StateObject private var progress = SnakedokuApp.makeProgress()
 
+    init() {
+        Analytics.start()
+    }
+
     var body: some Scene {
         WindowGroup {
             HomeView(initialRoutes: SnakedokuApp.debugRoutes(), prologue: SnakedokuApp.debugPrologue(),

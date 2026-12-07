@@ -94,6 +94,7 @@ struct NoAdsView: View {
         .frame(maxWidth: .infinity)
         .background(Theme.paper.ignoresSafeArea())
         .task { await store.refresh() }
+        .onAppear { Track.noAds("opened") }
     }
 
     private func point(_ symbol: String, _ text: LocalizedStringKey) -> some View {
