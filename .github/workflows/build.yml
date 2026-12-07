@@ -158,7 +158,7 @@ jobs:
           shot 33-snow3-tr 7 -seedState sample -screen memory -level 96 -memoryFrame 2 -AppleLanguages "(tr)" -AppleLocale tr_TR
           shot 34-snow1-ko 7 -seedState sample -screen memory -level 96 -memoryFrame 0 -AppleLanguages "(ko)" -AppleLocale ko_KR
           shot 35-home-complete 6 -seedState sample -screen home -wear all
-          shot 36-album-thimbles 6 -seedState sample -screen album -wear "thimble.copper,thimble.porcelain,thimble.flower"
+          shot 36-album-thimbles 6 -seedState sample -screen album -albumScroll daily -wear "thimble.copper,thimble.porcelain,thimble.flower"
           shot 37-chapter-newpiece 7 -seedState sample -screen chapter -level 96 -demoNewPiece buttons.snow
           shot 38-home-waiting-tr 6 -seedState sample -screen home -AppleLanguages "(tr)" -AppleLocale tr_TR
           # 1.1 localization: the busiest screens in every language.

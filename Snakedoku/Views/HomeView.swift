@@ -80,6 +80,13 @@ struct HomeView: View {
                     topBar
                     header
                     quilt
+                    if progress.sewingComplete {
+                        // Signed under the quilt's right corner, like a finished piece.
+                        NineSignature()
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .padding(.horizontal, 44)
+                            .padding(.top, 6)
+                    }
                     progressLine
                     if !progress.waitingInBox.isEmpty {
                         waitingCard
@@ -201,9 +208,6 @@ struct HomeView: View {
                     .frame(width: 74, height: 60)
                     .offset(x: 26, y: -40)
             }
-            .overlay(alignment: .bottomLeading) {
-                if progress.sewingComplete { NineSignature().offset(x: -6, y: 18) }
-            }
             .padding(.top, 16)
     }
 
@@ -247,6 +251,7 @@ struct AlbumView: View {
 
     var body: some View {
         let current = Chapter(level: progress.data.level)
+        ScrollViewReader { reader in
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
@@ -266,12 +271,22 @@ struct AlbumView: View {
                 }
 
                 sectionTitle("Daily quilts")
+                    .id("daily")
                 ForEach(MonthQuilt.months(with: progress.data.daily)) { month in
                     monthRow(month)
                 }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 30)
+        }
+        .onAppear {
+            #if DEBUG
+            // CI shots: -albumScroll daily
+            if UserDefaults.standard.string(forKey: "albumScroll") == "daily" {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("daily", anchor: .top) }
+            }
+            #endif
+        }
         }
         .background(Theme.paper.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
