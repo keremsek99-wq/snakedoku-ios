@@ -527,6 +527,7 @@ struct GameView: View {
         withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { kittenVisible = true }
         if !isDaily { spools = max(0, spools - 1) }
         tangles += 1
+        progress.recordTangle()
         Track.tangled(level: isDaily ? nil : levelNumber, spoolsLeft: spools)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
             board.rewindToLastButton()

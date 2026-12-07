@@ -25,6 +25,18 @@ struct ProgressData: Codable, Equatable {
     var run: SavedRun? = nil
     /// Id of Purl's chosen yarn colour.
     var yarn: String = Yarn.terracotta.id
+    /// Sewing box (1.2): ids of earned items; kept even if a rule changes later.
+    var sewing: Set<String> = []
+    /// Ids the player has already seen in the box (for the "new" dot).
+    var sewingSeen: Set<String> = []
+    /// Worn item per wearable slot (SewingSlot raw value → item id).
+    var equipped: [String: String] = [:]
+    /// Slots whose set bonus was paid, so it is paid once.
+    var sewingBonus: Set<String> = []
+    /// First-time solves without a needle (counted from 1.2 on).
+    var noNeedleSolves: Int = 0
+    /// Times Purl got tangled (counted from 1.2 on).
+    var tangles: Int = 0
 
     static let startingNeedles = 3
     static let needlesPerChapter = 3
@@ -42,12 +54,27 @@ struct ProgressData: Codable, Equatable {
         seenPrologue = try c.decodeIfPresent(Bool.self, forKey: .seenPrologue) ?? false
         run = try c.decodeIfPresent(SavedRun.self, forKey: .run)
         yarn = try c.decodeIfPresent(String.self, forKey: .yarn) ?? Yarn.terracotta.id
+        sewing = try c.decodeIfPresent(Set<String>.self, forKey: .sewing) ?? []
+        sewingSeen = try c.decodeIfPresent(Set<String>.self, forKey: .sewingSeen) ?? []
+        equipped = try c.decodeIfPresent([String: String].self, forKey: .equipped) ?? [:]
+        sewingBonus = try c.decodeIfPresent(Set<String>.self, forKey: .sewingBonus) ?? []
+        noNeedleSolves = try c.decodeIfPresent(Int.self, forKey: .noNeedleSolves) ?? 0
+        tangles = try c.decodeIfPresent(Int.self, forKey: .tangles) ?? 0
     }
+}
+
+/// What one check of the sewing box turned up.
+struct SewingUpdate: Equatable {
+    var items: [SewingItem] = []
+    var bonusNeedles = 0
+    var isEmpty: Bool { items.isEmpty && bonusNeedles == 0 }
 }
 
 /// Progress lives in one JSON file in Application Support. No accounts, no server.
 final class ProgressStore: ObservableObject {
     @Published private(set) var data: ProgressData
+    /// Items earned since the UI last showed them (reward card); cleared by the UI.
+    @Published var newSewing = SewingUpdate()
     private let fileURL: URL?
 
     init(fileURL: URL? = ProgressStore.defaultURL(), seed: ProgressData? = nil) {
@@ -61,6 +88,9 @@ final class ProgressStore: ObservableObject {
         } else {
             data = ProgressData()
         }
+        // Players coming from 1.0/1.1 get what their progress already earned.
+        // Shown as one "waiting in the box" note, not as a card per item.
+        refreshSewing(announce: false)
     }
 
     static func defaultURL() -> URL? {
@@ -79,10 +109,12 @@ final class ProgressStore: ObservableObject {
         if firstTime { data.level = number + 1 }
         data.levelsSolved += 1
         data.hintsUsed += hints
+        if firstTime && hints == 0 { data.noNeedleSolves += 1 }
         if data.run?.level == number { data.run = nil }
         let completedChapter = firstTime && Chapter.isLastPatch(number)
         if completedChapter { data.needles += ProgressData.needlesPerChapter }
         save()
+        refreshSewing()
         return completedChapter
     }
 
@@ -91,6 +123,79 @@ final class ProgressStore: ObservableObject {
             data.daily[key] = DailyResult(seconds: seconds, hints: hints)
         }
         data.hintsUsed += hints
+        save()
+        refreshSewing()
+    }
+
+    func recordTangle() {
+        data.tangles += 1
+        save()
+        refreshSewing()
+    }
+
+    // MARK: Sewing box
+
+    /// Adds every item the progress now earns and pays each completed set's bonus once.
+    /// With `announce`, new items also go to `newSewing` for the reward card.
+    @discardableResult
+    func refreshSewing(announce: Bool = true) -> SewingUpdate {
+        let earned = SewingBox.earned(by: SewingBox.stats(from: data))
+        let fresh = earned.subtracting(data.sewing)
+        var update = SewingUpdate()
+        if !fresh.isEmpty {
+            data.sewing.formUnion(fresh)
+            // Starting items are never news.
+            let starters = Set(SewingBox.all.filter { $0.rule == .start }.map(\.id))
+            data.sewingSeen.formUnion(fresh.intersection(starters))
+            update.items = SewingBox.all.filter { fresh.contains($0.id) && !starters.contains($0.id) }
+        }
+        for slot in SewingBox.completeSlots(owned: data.sewing) where !data.sewingBonus.contains(slot.rawValue) {
+            data.sewingBonus.insert(slot.rawValue)
+            data.needles += SewingBox.needlesPerSet
+            update.bonusNeedles += SewingBox.needlesPerSet
+        }
+        guard !fresh.isEmpty || update.bonusNeedles > 0 else { return update }
+        save()
+        if announce && !update.isEmpty {
+            newSewing.items += update.items
+            newSewing.bonusNeedles += update.bonusNeedles
+        }
+        return update
+    }
+
+    func owns(_ item: SewingItem) -> Bool {
+        item.rule == .start || data.sewing.contains(item.id)
+    }
+
+    /// The item worn in a slot: the chosen one if owned, else the starting one (none for the kitten).
+    func equipped(_ slot: SewingSlot) -> SewingItem? {
+        if let id = data.equipped[slot.rawValue], let item = SewingBox.find(id), item.slot == slot, owns(item) {
+            return item
+        }
+        return SewingBox.defaultItem(for: slot)
+    }
+
+    /// Wears an owned item; nil takes the kitten's accessory off.
+    func equip(_ item: SewingItem?, in slot: SewingSlot) {
+        guard slot.isWearable else { return }
+        if let item {
+            guard item.slot == slot, owns(item), data.equipped[slot.rawValue] != item.id else { return }
+            data.equipped[slot.rawValue] = item.id
+        } else {
+            guard data.equipped[slot.rawValue] != nil else { return }
+            data.equipped[slot.rawValue] = nil
+        }
+        save()
+    }
+
+    /// Earned items not yet seen in the box.
+    var unseenSewing: [SewingItem] {
+        SewingBox.all.filter { data.sewing.contains($0.id) && !data.sewingSeen.contains($0.id) }
+    }
+
+    func markSewingSeen() {
+        guard !data.sewing.isSubset(of: data.sewingSeen) else { return }
+        data.sewingSeen.formUnion(data.sewing)
         save()
     }
 
