@@ -48,8 +48,8 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_TESTABILITY: YES
         ENABLE_DEBUG_DYLIB: NO
-        # TelemetryDeck app id (anonymous analytics). Empty = analytics off.
-        TELEMETRYDECK_APP_ID: ""
+        # TelemetryDeck app id (anonymous analytics, org "Kerem Şekerci"). Empty = analytics off.
+        TELEMETRYDECK_APP_ID: 75FC73AA-9866-42C2-A6E9-FB659357C4AA
       configs:
         # Debug (simulator, CI): Google's public test app and test ad units.
         Debug:
