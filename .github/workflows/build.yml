@@ -145,14 +145,18 @@ jobs:
               tr) loc=tr_TR ;; de) loc=de_DE ;; fr) loc=fr_FR ;; es) loc=es_ES ;; ja) loc=ja_JP ;; ko) loc=ko_KR ;;
             esac
             L="-AppleLanguages ($lang) -AppleLocale $loc"
-            shot "l10n-$lang-1-home" 6 -seedState sample -screen home $L
-            shot "l10n-$lang-2-level" 7 -seedState sample -screen level -level 64 $L
-            shot "l10n-$lang-3-spools" 7 -seedState sample -screen spools -level 64 $L
-            shot "l10n-$lang-4-patch" 9 -seedState sample -screen patch -level 64 $L
-            shot "l10n-$lang-5-chapter" 7 -seedState sample -screen chapter -level 24 $L
-            shot "l10n-$lang-6-settings" 6 -seedState sample -screen settings $L
-            shot "l10n-$lang-7-noads" 7 -seedState sample -screen noads $L
-            shot "l10n-$lang-8-threads" 6 -seedState sample -screen threads $L
+            # 01-18 names match the English set so the App Store slides can pick the same frames.
+            shot "l10n-$lang-01-home" 6 -seedState sample -screen home $L
+            shot "l10n-$lang-03-tangle" 7 -seedState sample -screen tangle -level 64 $L
+            shot "l10n-$lang-04-spools" 7 -seedState sample -screen spools -level 64 $L
+            shot "l10n-$lang-05-patch" 9 -seedState sample -screen patch -level 64 $L
+            shot "l10n-$lang-06-chapter" 7 -seedState sample -screen chapter -level 24 $L
+            shot "l10n-$lang-11-dailydone" 9 -seedState sample -screen dailydone $L
+            shot "l10n-$lang-13-memory2" 7 -seedState sample -screen memory -level 48 -memoryFrame 1 $L
+            shot "l10n-$lang-15-threads" 6 -seedState sample -screen threads $L
+            shot "l10n-$lang-17-noads" 7 -seedState sample -screen noads $L
+            shot "l10n-$lang-18-midway" 7 -seedState sample -screen midway -level 64 $L
+            shot "l10n-$lang-19-settings" 6 -seedState sample -screen settings $L
           done
 
       - name: Publish screenshots to ci-screenshots branch
