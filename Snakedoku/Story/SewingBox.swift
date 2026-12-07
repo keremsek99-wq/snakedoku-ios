@@ -66,6 +66,12 @@ struct SewingItem: Identifiable, Hashable {
     var displayName: String { name.localized }
     var main: Color { Color(hex: mainHex) }
     var accent: Color { Color(hex: accentHex) }
+
+    /// Light fills take the dark button ink; dark ones take white.
+    var isLight: Bool {
+        let r = Double((mainHex >> 16) & 0xFF), g = Double((mainHex >> 8) & 0xFF), b = Double(mainHex & 0xFF)
+        return (0.299 * r + 0.587 * g + 0.114 * b) / 255 > 0.55
+    }
 }
 
 enum SewingBox {

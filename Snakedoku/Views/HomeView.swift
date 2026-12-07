@@ -55,7 +55,11 @@ struct HomeView: View {
                         } label: {
                             HStack(spacing: 8) {
                                 SpoolIcon(full: true, size: 22, yarn: progress.yarn)
-                                Text("Threads")
+                                Text("Sewing box")
+                                if !progress.unseenSewing.isEmpty {
+                                    Circle().fill(Theme.rose).frame(width: 9, height: 9)
+                                        .accessibilityLabel(Text("\(progress.unseenSewing.count) new pieces"))
+                                }
                             }
                         }
                         .buttonStyle(SecondaryButtonStyle())
@@ -144,7 +148,7 @@ struct HomeView: View {
     private var quilt: some View {
         QuiltView(chapter: chapter, nextLevel: nextLevel)
             .overlay(alignment: .topTrailing) {
-                ArtView.purlPeek(yarn: progress.yarn)
+                ArtView.purlPeek(yarn: progress.yarn, needle: progress.equipped(.needle))
                     .frame(width: 74, height: 60)
                     .offset(x: 26, y: -40)
             }

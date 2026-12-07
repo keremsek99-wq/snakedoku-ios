@@ -21,6 +21,7 @@ struct SnakedokuApp: App {
     ///   -seedState empty|sample
     ///   -screen home|prologue|settings|level|tangle|spools|patch|chapter|memory|daily|dailydone|album|threads
     ///   -memoryFrame N, -prologueScene N
+    ///   -sewingTab threads|needles|buttons|thimbles|kitten, -wear id,id, -demoNewPiece id
     ///   -level N
     private static func makeProgress() -> ProgressStore {
         #if DEBUG
@@ -39,7 +40,15 @@ struct SnakedokuApp: App {
                     data.daily[PackStore.dayKey(day)] = DailyResult(seconds: 70 + offset * 9, hints: 0)
                 }
             }
-            return ProgressStore(fileURL: nil, seed: data)
+            let store = ProgressStore(fileURL: nil, seed: data)
+            // CI shots of the sewing box: -wear needle.moon,buttons.buoy,kitten.crown -demoNewPiece needle.brass
+            if let wear = defaults.string(forKey: "wear") {
+                store.debugWear(wear.split(separator: ",").map(String.init))
+            }
+            if let id = defaults.string(forKey: "demoNewPiece"), let item = SewingBox.find(id) {
+                store.newSewing = SewingUpdate(items: [item], bonusNeedles: 0)
+            }
+            return store
         default:
             break
         }

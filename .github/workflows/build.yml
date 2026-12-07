@@ -139,6 +139,18 @@ jobs:
           shot 16-tutorial 7 -seedState empty -screen level -level 1
           shot 17-noads 7 -seedState sample -screen noads
           shot 18-midway 7 -seedState sample -screen midway -level 64
+          # 1.2 sewing box
+          WEAR="needle.moon,buttons.buoy,kitten.crown"
+          shot 20-sewing-needles 6 -seedState sample -screen threads -sewingTab needles -wear "$WEAR"
+          shot 21-sewing-buttons 6 -seedState sample -screen threads -sewingTab buttons -wear "$WEAR"
+          shot 22-sewing-thimbles 6 -seedState sample -screen threads -sewingTab thimbles
+          shot 23-sewing-kitten 6 -seedState sample -screen threads -sewingTab kitten -wear "$WEAR"
+          shot 24-board-worn 7 -seedState sample -screen midway -level 64 -wear "$WEAR"
+          shot 25-tangle-worn 7 -seedState sample -screen tangle -level 64 -wear "$WEAR"
+          shot 26-patch-newpiece 9 -seedState sample -screen patch -level 64 -demoNewPiece needle.brass
+          shot 27-home-sewing 6 -seedState sample -screen home
+          shot 28-sewing-needles-de 6 -seedState sample -screen threads -sewingTab needles -AppleLanguages "(de)" -AppleLocale de_DE
+          shot 29-sewing-kitten-ja 6 -seedState sample -screen threads -sewingTab kitten -wear "$WEAR" -AppleLanguages "(ja)" -AppleLocale ja_JP
           # 1.1 localization: the busiest screens in every language.
           for lang in tr de fr es ja ko; do
             case $lang in

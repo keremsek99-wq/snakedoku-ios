@@ -117,6 +117,12 @@ struct PatchCompleteView: View {
                     }
                 }
 
+                if !progress.newSewing.isEmpty {
+                    sewingCard
+                        .padding(.top, 12)
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
+
                 Spacer(minLength: 12)
 
                 HStack(spacing: 12) {
@@ -131,6 +137,10 @@ struct PatchCompleteView: View {
         }
         .background(Theme.paper.ignoresSafeArea())
         .sheet(isPresented: $showNoAds) { NoAdsView() }
+        .onDisappear {
+            // Pieces are announced on one patch screen only.
+            if !progress.newSewing.isEmpty { progress.newSewing = SewingUpdate() }
+        }
         .onAppear {
             if isDaily {
                 offerReminder = !Reminders.wasAsked && !Reminders.isOn && !Ads.screenshotMode
@@ -142,6 +152,56 @@ struct PatchCompleteView: View {
             renderShareImage()
             withAnimation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.2)) { landed = true }
         }
+    }
+
+    /// New sewing box pieces from this level (1.2). Backfilled pieces never show here.
+    private var sewingCard: some View {
+        let update = progress.newSewing
+        let first = update.items.first
+        return HStack(spacing: 10) {
+            if let first {
+                SewingIcon(item: first).frame(width: 40, height: 40)
+            } else {
+                Image(systemName: "gift").foregroundStyle(Theme.yarnDark).frame(width: 40, height: 40)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text("New in the sewing box")
+                    .font(Theme.ui(11, .heavy))
+                    .foregroundStyle(Theme.quiet)
+                if let first {
+                    Text(update.items.count == 1 ? first.displayName : String(localized: "\(update.items.count) new pieces"))
+                        .font(Theme.ui(14, .heavy))
+                        .foregroundStyle(Theme.ink)
+                }
+                if update.bonusNeedles > 0 {
+                    Text("+\(update.bonusNeedles) needles · set complete")
+                        .font(Theme.ui(12, .bold))
+                        .foregroundStyle(Theme.sewn)
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            Spacer(minLength: 4)
+            if let first, update.items.count == 1, first.slot.isWearable {
+                Button("Wear") {
+                    progress.equip(first, in: first.slot)
+                    Track.collectionEquipped(first.id)
+                    withAnimation { progress.newSewing = SewingUpdate() }
+                }
+                .font(Theme.ui(13, .heavy))
+                .foregroundStyle(Theme.sewn)
+            }
+            Button("Later") {
+                withAnimation { progress.newSewing = SewingUpdate() }
+            }
+            .font(Theme.ui(13, .bold))
+            .foregroundStyle(Theme.quiet)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.horizontal, 28)
+        .onAppear { Track.collectionUnlocked(update.items.map(\.id)) }
     }
 
     /// Asked once, after the first daily patch: a soft question before iOS asks.
@@ -187,7 +247,7 @@ struct PatchCompleteView: View {
             )
             .rotationEffect(.degrees(-2))
             .overlay(alignment: .bottomTrailing) {
-                ArtView.purlHappy(yarn: progress.yarn)
+                ArtView.purlHappy(yarn: progress.yarn, needle: progress.equipped(.needle))
                     .frame(width: 96, height: 72)
                     .offset(x: 22, y: 40)
             }
@@ -297,6 +357,7 @@ struct ChapterCompleteView: View {
     let chapter: Chapter
     let onContinue: () -> Void
 
+    @EnvironmentObject private var progress: ProgressStore
     @Environment(\.requestReview) var requestReview
 
     var body: some View {
@@ -314,7 +375,7 @@ struct ChapterCompleteView: View {
 
                 QuiltView(chapter: chapter, nextLevel: chapter.lastLevel + 1, cell: 46, gap: 5)
                     .overlay(alignment: .top) {
-                        ArtView.kitten(asleep: true, withYarn: false)
+                        ArtView.kitten(asleep: true, withYarn: false, accessory: progress.equipped(.kitten))
                             .frame(width: 96, height: 96)
                             .offset(y: -58)
                     }

@@ -1,9 +1,15 @@
 import SwiftUI
 
-/// The thread box: Purl's yarn colours. One more for every finished chapter.
+/// Nine's sewing box (1.2): Purl's yarns, needles, button sets, thimbles and Düğüm's things.
+/// Kept under the old route name (.threads) so links and CI shots stay valid.
 struct ThreadsView: View {
     @EnvironmentObject private var progress: ProgressStore
     @Environment(\.dismiss) private var dismiss
+    @State private var tab: SewingTab
+
+    init(tab: SewingTab = SewingTab.debugInitial ?? .threads) {
+        _tab = State(initialValue: tab)
+    }
 
     private let columns = [GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12), GridItem(.flexible(), spacing: 12)]
 
@@ -13,29 +19,38 @@ struct ThreadsView: View {
                 HStack {
                     TopBarButton(symbol: "chevron.left", label: "Back") { dismiss() }
                     Spacer()
-                    Text("Threads")
+                    Text("Sewing box")
                         .font(Theme.title(26))
                         .foregroundStyle(Theme.ink)
                     Spacer()
-                    Color.clear.frame(width: 44, height: 44)
+                    Text("\(ownedCount)/\(SewingBox.all.count)")
+                        .font(Theme.ui(14, .heavy))
+                        .foregroundStyle(Theme.quiet)
+                        .frame(width: 44, height: 44)
+                        .accessibilityLabel(Text("\(ownedCount) of \(SewingBox.all.count) pieces"))
                 }
                 .padding(.top, 8)
 
-                ArtView.purl(yarn: progress.yarn)
+                tabs.padding(.top, 10)
+                preview
                     .frame(height: 150)
-                    .padding(.top, 18)
-                Text(progress.yarn.displayName)
+                    .padding(.top, 16)
+                Text(previewTitle)
                     .font(Theme.ui(17, .heavy))
                     .foregroundStyle(Theme.ink)
                     .padding(.top, 6)
-                Text("Finish a chapter quilt to earn a new yarn.")
+                Text(tab == .threads ? "Finish a chapter quilt to earn a new yarn." as LocalizedStringKey
+                     : "Earn pieces by playing. Tap one to wear it.")
                     .font(Theme.ui(14, .regular))
                     .foregroundStyle(Theme.quiet)
+                    .multilineTextAlignment(.center)
                     .padding(.top, 2)
 
                 LazyVGrid(columns: columns, spacing: 12) {
-                    ForEach(Yarn.all) { yarn in
-                        cell(yarn)
+                    if let slot = tab.slot {
+                        ForEach(SewingBox.items(in: slot)) { item in cell(item) }
+                    } else {
+                        ForEach(Yarn.all) { yarn in cell(yarn) }
                     }
                 }
                 .padding(.top, 22)
@@ -45,6 +60,125 @@ struct ThreadsView: View {
         }
         .background(Theme.paper.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
+        .onAppear {
+            Track.collectionOpened(tab: tab.rawValue, owned: ownedCount)
+            progress.markSewingSeen()
+        }
+    }
+
+    private var ownedCount: Int { SewingBox.all.filter { progress.owns($0) }.count }
+
+    // MARK: Tabs
+
+    private var tabs: some View {
+        ScrollView(.horizontal, showsIndicators: false) {
+            HStack(spacing: 8) {
+                ForEach(SewingTab.allCases) { t in
+                    Button {
+                        Haptics.step()
+                        tab = t
+                    } label: {
+                        Text(t.title)
+                            .font(Theme.ui(14, .heavy))
+                            .lineLimit(1)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .foregroundStyle(tab == t ? Color.white : Theme.ink)
+                            .background(tab == t ? Theme.sewn : Theme.card, in: Capsule())
+                            .overlay(Capsule().stroke(tab == t ? Color.clear : Theme.grid, lineWidth: 1.5))
+                    }
+                    .buttonStyle(.plain)
+                    .accessibilityAddTraits(tab == t ? .isSelected : [])
+                }
+            }
+            .padding(.horizontal, 2)
+        }
+    }
+
+    @ViewBuilder
+    private var preview: some View {
+        switch tab {
+        case .threads, .needles:
+            ArtView.purl(yarn: progress.yarn, needle: progress.equipped(.needle))
+        case .buttons:
+            ButtonRowPreview(item: progress.equipped(.buttons))
+        case .thimbles:
+            ThimbleShelf(owned: { progress.owns($0) })
+        case .kitten:
+            ArtView.kitten(asleep: false, withYarn: true, accessory: progress.equipped(.kitten))
+        }
+    }
+
+    private var previewTitle: String {
+        switch tab {
+        case .threads: return progress.yarn.displayName
+        case .thimbles:
+            let n = SewingBox.items(in: .thimble).filter { progress.owns($0) }.count
+            return String(localized: "\(n) of \(SewingBox.items(in: .thimble).count) pieces")
+        case .needles, .buttons, .kitten:
+            return progress.equipped(tab.slot!)?.displayName ?? "Düğüm"
+        }
+    }
+
+    // MARK: Cells
+
+    private func cell(_ item: SewingItem) -> some View {
+        let owned = progress.owns(item)
+        let worn = item.slot.isWearable && progress.equipped(item.slot) == item
+        return Button {
+            guard owned, item.slot.isWearable else { return }
+            Haptics.step()
+            if worn && item.slot == .kitten {
+                progress.equip(nil, in: .kitten)
+            } else if !worn {
+                progress.equip(item, in: item.slot)
+                Track.collectionEquipped(item.id)
+            }
+        } label: {
+            VStack(spacing: 6) {
+                ZStack {
+                    SewingIcon(item: item)
+                        .frame(width: 54, height: 54)
+                        .opacity(owned ? 1 : 0.3)
+                    if !owned {
+                        Image(systemName: "lock.fill")
+                            .font(.system(size: 16, weight: .bold))
+                            .foregroundStyle(Theme.quiet)
+                    }
+                }
+                Text(item.displayName)
+                    .font(Theme.ui(13, .bold))
+                    .foregroundStyle(owned ? Theme.ink : Theme.quiet)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.7)
+                    .frame(height: 34)
+                Text(status(item, owned: owned, worn: worn))
+                    .font(Theme.ui(11, .heavy))
+                    .foregroundStyle(worn ? Theme.sewn : Theme.quiet)
+                    .lineLimit(2)
+                    .multilineTextAlignment(.center)
+                    .minimumScaleFactor(0.75)
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 12)
+            .padding(.horizontal, 6)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 16, style: .continuous)
+                    .stroke(worn ? item.accent : Theme.grid, lineWidth: worn ? 3 : 2)
+            )
+        }
+        .buttonStyle(.plain)
+        .accessibilityLabel("\(item.displayName), \(status(item, owned: owned, worn: worn))")
+    }
+
+    private func status(_ item: SewingItem, owned: Bool, worn: Bool) -> String {
+        if worn { return String(localized: "Worn") }
+        if owned { return String(localized: "Owned") }
+        let condition = item.rule.condition
+        guard let (have, need) = item.rule.progress(SewingBox.stats(from: progress.data)), need > 1 else { return condition }
+        return "\(condition) · \(have)/\(need)"
     }
 
     private func cell(_ yarn: Yarn) -> some View {
@@ -94,6 +228,156 @@ struct ThreadsView: View {
     private func accessibility(owned: Bool, chosen: Bool, yarn: Yarn) -> String {
         if !owned { return String(localized: "\(yarn.displayName), earned by finishing chapter \(yarn.chapter)") }
         return chosen ? String(localized: "\(yarn.displayName), on Purl") : yarn.displayName
+    }
+}
+
+enum SewingTab: String, CaseIterable, Identifiable {
+    case threads, needles, buttons, thimbles, kitten
+    var id: String { rawValue }
+
+    var title: LocalizedStringKey {
+        switch self {
+        case .threads: return "Threads"
+        case .needles: return "Needles"
+        case .buttons: return "Buttons"
+        case .thimbles: return "Thimbles"
+        case .kitten: return "Düğüm"
+        }
+    }
+
+    var slot: SewingSlot? {
+        switch self {
+        case .threads: return nil
+        case .needles: return .needle
+        case .buttons: return .buttons
+        case .thimbles: return .thimble
+        case .kitten: return .kitten
+        }
+    }
+
+    /// CI screenshots: -sewingTab needles
+    static var debugInitial: SewingTab? {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "sewingTab").flatMap(SewingTab.init(rawValue:))
+        #else
+        return nil
+        #endif
+    }
+}
+
+extension SewingRule {
+    /// What the player has to do, in the interface language.
+    var condition: String {
+        switch self {
+        case .start: return String(localized: "From the start")
+        case .chapter(let n): return String(localized: "Finish chapter \(n)")
+        case .levels(let n): return String(localized: "Stitch \(n) levels")
+        case .noNeedle(let n): return String(localized: "\(n) levels without a needle")
+        case .streak(let n): return String(localized: "\(n)-day streak")
+        case .dailies(let n): return n == 1 ? String(localized: "First daily patch") : String(localized: "\(n) daily patches")
+        case .dailiesInMonth(let n): return String(localized: "\(n) daily patches in one month")
+        case .fullMonth: return String(localized: "Every daily patch of a month")
+        case .firstTangle: return String(localized: "Get tangled once")
+        }
+    }
+}
+
+/// One sewing box item as a small picture.
+struct SewingIcon: View {
+    let item: SewingItem
+
+    var body: some View {
+        Canvas { c, size in
+            let ctx = Art.fit(c, box: CGSize(width: 60, height: 60), in: size)
+            switch item.slot {
+            case .needle:
+                Art.needle(ctx, from: CGPoint(x: 14, y: 50), to: CGPoint(x: 44, y: 14), width: 4, item: item)
+            case .buttons:
+                SewingIcon.button(ctx, center: CGPoint(x: 30, y: 30), radius: 20, item: item, number: nil)
+            case .thimble:
+                SewingIcon.thimble(ctx, center: CGPoint(x: 30, y: 34), item: item)
+            case .kitten:
+                Art.circle(ctx, 30, 30, 26, Theme.kitten.opacity(0.35))
+                Art.kittenAccessory(ctx, item, neck: CGPoint(x: 30, y: 32), crown: CGPoint(x: 30, y: 40), scale: 1.1)
+            }
+        }
+        .accessibilityHidden(true)
+    }
+
+    static func button(_ c: GraphicsContext, center p: CGPoint, radius r: CGFloat, item: SewingItem?, number: Int?) {
+        let disc = Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2))
+        c.fill(disc, with: .color(item?.main ?? Theme.button))
+        c.stroke(disc, with: .color(item?.accent ?? Theme.buttonDark), lineWidth: r * 0.14)
+        if let number {
+            let label = Text("\(number)")
+                .font(.system(size: r, weight: .heavy, design: .rounded))
+                .foregroundColor(Art.buttonInk(for: item))
+            c.draw(label, at: p)
+        } else {
+            for (dx, dy) in [(-1.0, -1.0), (1.0, -1.0), (-1.0, 1.0), (1.0, 1.0)] {
+                Art.circle(c, p.x + CGFloat(dx) * r * 0.28, p.y + CGFloat(dy) * r * 0.28, r * 0.12, item?.accent ?? Theme.buttonDark)
+            }
+        }
+    }
+
+    static func thimble(_ c: GraphicsContext, center p: CGPoint, item: SewingItem) {
+        var body = Path()
+        body.move(to: CGPoint(x: p.x - 15, y: p.y + 16))
+        body.addLine(to: CGPoint(x: p.x - 13, y: p.y - 8))
+        body.addQuadCurve(to: CGPoint(x: p.x + 13, y: p.y - 8), control: CGPoint(x: p.x, y: p.y - 24))
+        body.addLine(to: CGPoint(x: p.x + 15, y: p.y + 16))
+        body.closeSubpath()
+        c.fill(body, with: .color(item.main))
+        c.stroke(body, with: .color(item.accent), lineWidth: 2)
+        for row in 0..<3 {
+            for col in -2...2 {
+                Art.circle(c, p.x + CGFloat(col) * 5, p.y - 6 + CGFloat(row) * 6, 1.1, item.accent.opacity(0.7))
+            }
+        }
+        c.fill(Path(roundedRect: CGRect(x: p.x - 16, y: p.y + 12, width: 32, height: 6), cornerRadius: 3), with: .color(item.accent))
+        if item.id == "thimble.flower" {
+            Art.circle(c, p.x, p.y + 2, 4, Theme.rose)
+            Art.circle(c, p.x, p.y + 2, 1.6, .white)
+        }
+    }
+}
+
+/// Five board buttons in the worn set, for the Buttons tab.
+private struct ButtonRowPreview: View {
+    let item: SewingItem?
+
+    var body: some View {
+        Canvas { c, size in
+            let ctx = Art.fit(c, box: CGSize(width: 260, height: 90), in: size)
+            var line = Path()
+            line.move(to: CGPoint(x: 26, y: 45))
+            line.addLine(to: CGPoint(x: 234, y: 45))
+            ctx.stroke(line, with: .color(Theme.dash), style: StrokeStyle(lineWidth: 3, dash: [6, 6]))
+            for i in 0..<5 {
+                SewingIcon.button(ctx, center: CGPoint(x: 26 + CGFloat(i) * 52, y: 45), radius: 20, item: item, number: i + 1)
+            }
+        }
+        .aspectRatio(260.0 / 90.0, contentMode: .fit)
+        .accessibilityHidden(true)
+    }
+}
+
+/// Every thimble on a shelf; the ones not yet earned are faded.
+private struct ThimbleShelf: View {
+    let owned: (SewingItem) -> Bool
+
+    var body: some View {
+        Canvas { c, size in
+            let ctx = Art.fit(c, box: CGSize(width: 300, height: 100), in: size)
+            ctx.fill(Path(roundedRect: CGRect(x: 8, y: 74, width: 284, height: 10), cornerRadius: 4), with: .color(Color(hex: 0xC79A6B)))
+            for (i, item) in SewingBox.items(in: .thimble).enumerated() {
+                var layer = ctx
+                layer.opacity = owned(item) ? 1 : 0.25
+                SewingIcon.thimble(layer, center: CGPoint(x: 38 + CGFloat(i) * 56, y: 56), item: item)
+            }
+        }
+        .aspectRatio(3, contentMode: .fit)
+        .accessibilityHidden(true)
     }
 }
 

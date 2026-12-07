@@ -210,7 +210,8 @@ struct GameView: View {
 
     private var boardArea: some View {
         BoardView(puzzle: puzzle, path: board.path, reveal: reveal, design: design, hintCells: hintCells,
-                  flashCell: flashCell, mood: mood, yarn: progress.yarn, guide: guide,
+                  flashCell: flashCell, mood: mood, yarn: progress.yarn,
+                  needle: progress.equipped(.needle), buttons: progress.equipped(.buttons), guide: guide,
                   onTouch: { cell, first in touch(cell, first: first) },
                   onRelease: {
                       tracking = false
@@ -219,7 +220,7 @@ struct GameView: View {
             .padding(.horizontal, 20)
             .overlay(alignment: .topTrailing) {
                 if kittenVisible {
-                    ArtView.kittenPeek()
+                    ArtView.kittenPeek(accessory: progress.equipped(.kitten))
                         .frame(width: 96, height: 74)
                         .offset(x: -24, y: -60)
                         .transition(.move(edge: .top).combined(with: .opacity))
@@ -301,7 +302,7 @@ struct GameView: View {
             .buttonStyle(SecondaryButtonStyle())
         }
         .overlay(alignment: .topTrailing) {
-            ArtView.kittenPeek()
+            ArtView.kittenPeek(accessory: progress.equipped(.kitten))
                 .frame(width: 96, height: 74)
                 .offset(x: 6, y: -92)
         }

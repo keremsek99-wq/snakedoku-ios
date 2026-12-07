@@ -193,6 +193,18 @@ final class ProgressStore: ObservableObject {
         SewingBox.all.filter { data.sewing.contains($0.id) && !data.sewingSeen.contains($0.id) }
     }
 
+    #if DEBUG
+    /// Screenshots only: owns and wears the given items.
+    func debugWear(_ ids: [String]) {
+        for id in ids {
+            guard let item = SewingBox.find(id) else { continue }
+            data.sewing.insert(id)
+            data.sewingSeen.insert(id)
+            if item.slot.isWearable { data.equipped[item.slot.rawValue] = id }
+        }
+    }
+    #endif
+
     func markSewingSeen() {
         guard !data.sewing.isSubset(of: data.sewingSeen) else { return }
         data.sewingSeen.formUnion(data.sewing)
