@@ -10,6 +10,9 @@ struct Yarn: Identifiable, Equatable, Hashable {
     /// 0 = owned from the start; N = earned by finishing chapter N.
     let chapter: Int
 
+    /// In the interface language; `name` is the English key.
+    var displayName: String { name.localized }
+
     var main: Color { Color(hex: mainHex) }
     var dark: Color { Color(hex: darkHex) }
     var light: Color { Color(hex: lightHex) }

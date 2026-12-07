@@ -39,8 +39,8 @@ enum Reminders {
         let center = UNUserNotificationCenter.current()
         for date in fireDates(solvedToday: solvedToday, now: now, calendar: calendar) {
             let content = UNMutableNotificationContent()
-            content.title = "Today's patch is ready"
-            content.body = "Nine left a fresh patch on the table. One thread, every hole."
+            content.title = String(localized: "Today's patch is ready")
+            content.body = String(localized: "Nine left a fresh patch on the table. One thread, every hole.")
             content.sound = .default
             let parts = calendar.dateComponents([.year, .month, .day, .hour, .minute], from: date)
             let trigger = UNCalendarNotificationTrigger(dateMatching: parts, repeats: false)

@@ -5,10 +5,10 @@ enum Tier: String, Codable, CaseIterable {
 
     var label: String {
         switch self {
-        case .intro: return "Warm-up"
-        case .easy: return "Easy"
-        case .medium: return "Medium"
-        case .hard: return "Hard"
+        case .intro: return String(localized: "Warm-up")
+        case .easy: return String(localized: "Easy")
+        case .medium: return String(localized: "Medium")
+        case .hard: return String(localized: "Hard")
         }
     }
 }

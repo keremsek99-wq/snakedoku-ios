@@ -352,13 +352,16 @@ struct MemoryView: View {
             VStack(spacing: 0) {
                 HStack {
                     Spacer()
-                    Button("Skip", action: onDone)
+                    Button("Skip") {
+                        Track.memoryViewed(chapter: chapter.number, skipped: true)
+                        onDone()
+                    }
                         .font(Theme.ui(16, .bold))
                         .foregroundStyle(Theme.quiet)
                 }
                 .padding(.horizontal, 24)
                 .padding(.top, 12)
-                Text("Memory · Chapter \(chapter.number)".uppercased())
+                Text(String(localized: "Memory · Chapter \(chapter.number)").kicker)
                     .font(Theme.ui(13, .heavy))
                     .tracking(1.4)
                     .foregroundStyle(Theme.quiet)
@@ -392,7 +395,10 @@ struct MemoryView: View {
                 .padding(.bottom, 20)
                 Group {
                     if frame == Memories.framesPerChapter - 1 {
-                        Button("Stitch it into the quilt", action: onDone)
+                        Button("Stitch it into the quilt") {
+                            Track.memoryViewed(chapter: chapter.number, skipped: false)
+                            onDone()
+                        }
                             .buttonStyle(PrimaryButtonStyle())
                     } else {
                         Image(systemName: "hand.tap")
@@ -441,6 +447,6 @@ struct MemoryArt: View, Animatable {
             Memories.draw(c, chapter: chapter, frame: frame, t: t)
         }
         .accessibilityElement()
-        .accessibilityLabel(Memories.captions[chapter]?[min(frame, 2)] ?? "A memory")
+        .accessibilityLabel(Memories.captions[chapter]?[min(frame, 2)].localized ?? String(localized: "A memory"))
     }
 }

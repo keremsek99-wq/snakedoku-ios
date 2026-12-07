@@ -103,7 +103,7 @@ struct PrologueArt: View, Animatable {
             }
         }
         .accessibilityElement()
-        .accessibilityLabel(PrologueScenes.captions[min(scene, PrologueScenes.captions.count - 1)])
+        .accessibilityLabel(PrologueScenes.captions[min(scene, PrologueScenes.captions.count - 1)].localized)
     }
 }
 

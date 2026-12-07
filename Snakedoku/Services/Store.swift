@@ -37,7 +37,14 @@ final class Store: ObservableObject {
     }
 
     /// Price as the App Store shows it; a fallback while the store is unreachable.
-    var priceText: String { product?.displayPrice ?? "$3.99" }
+    /// Local storefront price; nil until the App Store answers (no guessed currency).
+    var priceText: String? { product?.displayPrice }
+
+    /// "Remove ads · ₺149,99", or just "Remove ads" while the price is unknown.
+    var removeAdsTitle: String {
+        guard let price = priceText else { return String(localized: "Remove ads") }
+        return String(localized: "Remove ads · \(price)")
+    }
 
     func refresh() async {
         if product == nil {
@@ -58,7 +65,7 @@ final class Store: ObservableObject {
         message = nil
         if product == nil { await refresh() }
         guard let product else {
-            message = "The App Store can't be reached right now. Try again in a moment."
+            message = String(localized: "The App Store can't be reached right now. Try again in a moment.")
             return
         }
         busy = true
@@ -73,7 +80,8 @@ final class Store: ObservableObject {
                 break
             }
         } catch {
-            message = "The purchase didn't go through. Nothing was charged."
+            Track.noAds("failed")
+            message = String(localized: "The purchase didn't go through. Nothing was charged.")
         }
     }
 
@@ -83,13 +91,17 @@ final class Store: ObservableObject {
         defer { busy = false }
         try? await AppStore.sync()
         await refresh()
-        message = noAds ? "Ads are off on this device." : "No purchase to restore for this Apple ID."
+        Track.noAds(noAds ? "restored" : "notFound")
+        message = noAds ? String(localized: "Ads are off on this device.") : String(localized: "No purchase to restore for this Apple ID.")
     }
 
     private func handle(_ result: VerificationResult<Transaction>) async {
         guard case .verified(let transaction) = result else { return }
         if transaction.productID == Store.noAdsID {
             setOwned(transaction.revocationDate == nil)
+            if transaction.revocationDate == nil && transaction.purchaseDate.timeIntervalSinceNow > -60 {
+                Track.noAds("bought")
+            }
         }
         await transaction.finish()
     }

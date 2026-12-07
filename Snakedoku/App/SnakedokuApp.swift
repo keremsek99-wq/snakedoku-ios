@@ -4,9 +4,14 @@ import SwiftUI
 struct SnakedokuApp: App {
     @StateObject private var progress = SnakedokuApp.makeProgress()
 
+    init() {
+        Analytics.start()
+    }
+
     var body: some Scene {
         WindowGroup {
-            HomeView(initialRoutes: SnakedokuApp.debugRoutes(), prologue: SnakedokuApp.debugPrologue())
+            HomeView(initialRoutes: SnakedokuApp.debugRoutes(), prologue: SnakedokuApp.debugPrologue(),
+                     settings: SnakedokuApp.debugSettings())
                 .environmentObject(progress)
                 .preferredColorScheme(.light)
         }
@@ -14,7 +19,7 @@ struct SnakedokuApp: App {
 
     /// Debug launch arguments for CI screenshots:
     ///   -seedState empty|sample
-    ///   -screen home|prologue|level|tangle|spools|patch|chapter|memory|daily|dailydone|album|threads
+    ///   -screen home|prologue|settings|level|tangle|spools|patch|chapter|memory|daily|dailydone|album|threads
     ///   -memoryFrame N, -prologueScene N
     ///   -level N
     private static func makeProgress() -> ProgressStore {
@@ -63,6 +68,14 @@ struct SnakedokuApp: App {
         }
         #else
         return []
+        #endif
+    }
+
+    private static func debugSettings() -> Bool {
+        #if DEBUG
+        return UserDefaults.standard.string(forKey: "screen") == "settings"
+        #else
+        return false
         #endif
     }
 
