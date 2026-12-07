@@ -35,19 +35,34 @@ enum Analytics {
 }
 
 /// Signal names and parameters in one place, so the dashboard queries stay stable.
+///
+/// Budget: TelemetryDeck's free plan counts every event, so the chatty per-level
+/// events (start, finish, tangle, needle) go out only for the first 30 levels, where
+/// the onboarding funnel lives, and for every 10th level after that. Rare, decisive
+/// events (out of spools, empty needle box, daily, chapter, purchase) always go out.
 @MainActor
 enum Track {
+    static let funnelLevels = 30
+
+    nonisolated static func sampled(_ level: Int) -> Bool {
+        level <= funnelLevels || level % 10 == 0
+    }
+
     static func levelStarted(_ level: Int, tier: String) {
+        guard sampled(level) else { return }
         Analytics.signal("Level.started", ["level": "\(level)", "tier": tier])
     }
 
     static func levelCompleted(_ level: Int, seconds: Int, needles: Int, tangles: Int) {
+        guard sampled(level) else { return }
         Analytics.signal("Level.completed", ["level": "\(level)", "seconds": "\(seconds)",
                                              "needles": "\(needles)", "tangles": "\(tangles)"])
     }
 
+    /// Daily tangles are left out; the daily's needle count travels with Daily.completed.
     static func tangled(level: Int?, spoolsLeft: Int) {
-        Analytics.signal("Level.tangled", ["level": level.map(String.init) ?? "daily", "spoolsLeft": "\(spoolsLeft)"])
+        guard let level, sampled(level) else { return }
+        Analytics.signal("Level.tangled", ["level": "\(level)", "spoolsLeft": "\(spoolsLeft)"])
     }
 
     /// choice: ad, spare, retry
@@ -56,7 +71,8 @@ enum Track {
     }
 
     static func needleUsed(level: Int?) {
-        Analytics.signal("Needle.used", ["level": level.map(String.init) ?? "daily"])
+        guard let level, sampled(level) else { return }
+        Analytics.signal("Needle.used", ["level": "\(level)"])
     }
 
     static func needleBoxEmpty(level: Int?) {
@@ -78,10 +94,6 @@ enum Track {
     /// reward: spool, needles · result: earned, closed, unavailable
     static func rewardedAd(reward: String, result: String) {
         Analytics.signal("Ad.rewarded", ["reward": reward, "result": result])
-    }
-
-    static func interstitialShown(afterLevel level: Int) {
-        Analytics.signal("Ad.interstitial", ["level": "\(level)"])
     }
 
     /// step: opened, bought, failed, restored, notFound

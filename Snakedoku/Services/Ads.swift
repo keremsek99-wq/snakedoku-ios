@@ -139,7 +139,6 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
             return
         }
         onInterstitialDone = next
-        Track.interstitialShown(afterLevel: level)
         ad.present(from: top)
     }
 
