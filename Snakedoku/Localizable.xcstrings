@@ -1317,6 +1317,100 @@
         }
       }
     },
+    "A photo arrives: Auntie has a new baby.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A photo arrives: Auntie has a new baby."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bir fotoğraf geliyor: Teyzenin bebeği oldu."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Foto kommt an: Tante hat ein Baby bekommen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une photo arrive : Tatie a eu un bébé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llega una foto: la tía ha tenido un bebé."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "写真が届きました。おばさんに赤ちゃんが生まれました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "사진이 도착했어요. 이모에게 아기가 생겼어요."
+          }
+        }
+      }
+    },
+    "A postcard from Auntie arrives in the letterbox.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A postcard from Auntie arrives in the letterbox."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Posta kutusuna Teyzeden bir kartpostal geliyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Postkarte von Tante liegt im Briefkasten."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une carte postale de Tatie arrive dans la boîte aux lettres."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Llega al buzón una postal de la tía."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "郵便受けにおばさんからの絵はがきが届きました。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "우편함에 이모가 보낸 엽서가 도착했어요."
+          }
+        }
+      }
+    },
     "A stormy night in Nine's sitting room. Her quilt rests on the armchair.": {
       "extractionState": "manual",
       "localizations": {
@@ -1505,6 +1599,53 @@
         }
       }
     },
+    "Ada and Nine send the blanket off in a parcel.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada and Nine send the blanket off in a parcel."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada ile Nine battaniyeyi bir paketle yolluyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada und Nine schicken die Decke in einem Päckchen los."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada et Nine envoient la couverture dans un colis."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada y Nine envían la mantita en un paquete."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada⁠とNine⁠がブランケットを小包にして送ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada⁠와 Nine⁠이 담요를 소포로 보내요."
+          }
+        }
+      }
+    },
     "Ada builds a sandcastle while Grandpa rests in the shade.": {
       "extractionState": "manual",
       "localizations": {
@@ -1548,6 +1689,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "할아버지가 그늘에서 쉬는 동안 Ada⁠가 모래성을 쌓아요."
+          }
+        }
+      }
+    },
+    "Ada draws a postcard back for Auntie.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada draws a postcard back for Auntie."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada, Teyzeye karşılık olarak bir kartpostal çiziyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada malt Tante eine Postkarte zurück."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada dessine une carte postale en retour pour Tatie."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada dibuja una postal para responder a la tía."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada⁠はおばさんへの返事に絵はがきを描いています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada⁠가 이모에게 보낼 답장 엽서를 그려요."
           }
         }
       }
@@ -1830,6 +2018,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "앨범"
+          }
+        }
+      }
+    },
+    "Auntie is home with the baby; Ada runs to meet them.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auntie is home with the baby; Ada runs to meet them."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teyze bebekle eve döndü; Ada onlara koşuyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tante ist mit dem Baby zurück; Ada rennt ihnen entgegen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tatie rentre avec le bébé ; Ada court les accueillir."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tía vuelve a casa con el bebé; Ada corre a recibirlos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おばさんが赤ちゃんと帰ってきました。Ada⁠が駆け寄ります。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이모가 아기와 함께 돌아왔어요. Ada⁠가 달려가요."
           }
         }
       }
@@ -2159,6 +2394,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "나비넥타이"
+          }
+        }
+      }
+    },
+    "Boxes fill Auntie's house; Ada hides in one.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boxes fill Auntie's house; Ada hides in one."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teyzenin evi kolilerle doldu; Ada birinin içine saklanıyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kartons füllen Tantes Haus; Ada versteckt sich in einem."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les cartons envahissent la maison de Tatie ; Ada se cache dans l'un d'eux."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las cajas llenan la casa de la tía; Ada se esconde en una."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おばさんの家が段ボールでいっぱいです。Ada⁠はその一つに隠れています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이모의 집이 상자로 가득해요. Ada⁠는 상자 하나에 숨었어요."
           }
         }
       }
@@ -3197,6 +3479,53 @@
         }
       }
     },
+    "Everyone is home, under Nine's finished quilt.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Everyone is home, under Nine's finished quilt."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Herkes evde, Nine'nin bitmiş yorganının altında."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alle sind zu Hause, unter Nines fertigem Quilt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tout le monde est à la maison, sous la courtepointe terminée de Nine."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todos están en casa, bajo la colcha terminada de Nine."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "みんな家にいます。完成したNine⁠のキルトの下で。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "모두 집에 모였어요. 다 완성된 Nine⁠의 퀼트 아래에서요."
+          }
+        }
+      }
+    },
     "Fabric patch": {
       "extractionState": "manual",
       "localizations": {
@@ -3804,6 +4133,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "할아버지와 Ada⁠가 함께 낚시해요. 물고기가 튀어 올라요."
+          }
+        }
+      }
+    },
+    "Grandpa carries Auntie's boxes out to the van.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Grandpa carries Auntie's boxes out to the van."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dede, Teyzenin kolilerini kamyonete taşıyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Opa trägt Tantes Kartons hinaus zum Umzugswagen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Papi porte les cartons de Tatie jusqu'à la camionnette."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El abuelo lleva las cajas de la tía a la furgoneta."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おじいちゃんがおばさんの荷物を引っ越しの車へ運んでいます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "할아버지가 이모의 상자를 이삿짐 차로 옮겨요."
           }
         }
       }
@@ -5688,6 +6064,53 @@
         }
       }
     },
+    "Nine and Ada wave as the van drives away.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine and Ada wave as the van drives away."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamyonet uzaklaşırken Nine ile Ada el sallıyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine und Ada winken, als der Wagen davonfährt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine et Ada font au revoir tandis que la camionnette s'éloigne."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine y Ada dicen adiós mientras la furgoneta se aleja."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "引っ越しの車が遠ざかる中、Nine⁠とAda⁠が手を振っています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이삿짐 차가 멀어지자 Nine⁠과 Ada⁠가 손을 흔들어요."
+          }
+        }
+      }
+    },
     "Nine and Grandpa dance under the lights; Düğüm wears a bow tie.": {
       "extractionState": "manual",
       "localizations": {
@@ -5829,6 +6252,53 @@
         }
       }
     },
+    "Nine knits a tiny blanket for the baby.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine knits a tiny blanket for the baby."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine bebek için minik bir battaniye örüyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine strickt eine winzige Decke für das Baby."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine tricote une toute petite couverture pour le bébé."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine teje una mantita para el bebé."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine⁠が赤ちゃんのために小さなブランケットを編んでいます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine⁠이 아기를 위해 작은 담요를 떠요."
+          }
+        }
+      }
+    },
     "Nine left a fresh patch on the table. One thread, every hole.": {
       "extractionState": "manual",
       "localizations": {
@@ -5872,6 +6342,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nine⁠이 식탁에 새 조각을 두고 갔어요. 실 한 가닥으로 모든 구멍을."
+          }
+        }
+      }
+    },
+    "Nine pins each postcard to the kitchen wall.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine pins each postcard to the kitchen wall."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine her kartpostalı mutfak duvarına iğneliyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine pinnt jede Postkarte an die Küchenwand."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine épingle chaque carte postale au mur de la cuisine."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine clava cada postal en la pared de la cocina."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine⁠は絵はがきを一枚ずつ台所の壁に留めています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine⁠은 엽서를 한 장씩 부엌 벽에 꽂아요."
           }
         }
       }
@@ -6060,6 +6577,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nine⁠의 서명"
+          }
+        }
+      }
+    },
+    "Nine, Grandpa and Ada wait at the station.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine, Grandpa and Ada wait at the station."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine, Dede ve Ada istasyonda bekliyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine, Opa und Ada warten am Bahnhof."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine, Papi et Ada attendent à la gare."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine, el abuelo y Ada esperan en la estación."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine⁠とおじいちゃん、Ada⁠が駅で待っています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine⁠과 할아버지, Ada⁠가 역에서 기다려요."
           }
         }
       }

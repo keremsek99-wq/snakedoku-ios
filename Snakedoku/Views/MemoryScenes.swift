@@ -6,7 +6,7 @@ enum Memories {
     static let framesPerChapter = 3
 
     static func has(_ chapter: Chapter) -> Bool {
-        (1...6).contains(chapter.number)
+        (1...10).contains(chapter.number)
     }
 
     static let captions: [Int: [String]] = [
@@ -28,6 +28,18 @@ enum Memories {
         6: ["Lights and bunting go up in the garden for the wedding.",
             "Auntie marries under a rose arch; Ada scatters petals.",
             "Nine and Grandpa dance under the lights; Düğüm wears a bow tie."],
+        7: ["Boxes fill Auntie's house; Ada hides in one.",
+            "Grandpa carries Auntie's boxes out to the van.",
+            "Nine and Ada wave as the van drives away."],
+        8: ["A postcard from Auntie arrives in the letterbox.",
+            "Nine pins each postcard to the kitchen wall.",
+            "Ada draws a postcard back for Auntie."],
+        9: ["A photo arrives: Auntie has a new baby.",
+            "Nine knits a tiny blanket for the baby.",
+            "Ada and Nine send the blanket off in a parcel."],
+        10: ["Nine, Grandpa and Ada wait at the station.",
+             "Auntie is home with the baby; Ada runs to meet them.",
+             "Everyone is home, under Nine's finished quilt."],
     ]
 
     static func draw(_ c: GraphicsContext, chapter: Int, frame: Int, t: Double) {
@@ -49,7 +61,19 @@ enum Memories {
         case (5, 2): bakeryCookies(c, t)
         case (6, 0): weddingGarden(c, t)
         case (6, 1): weddingArch(c, t)
-        default: weddingDance(c, t)
+        case (6, 2): weddingDance(c, t)
+        case (7, 0): movingBoxes(c, t)
+        case (7, 1): movingVan(c, t)
+        case (7, 2): movingWave(c, t)
+        case (8, 0): postcardMailbox(c, t)
+        case (8, 1): postcardWall(c, t)
+        case (8, 2): postcardWrite(c, t)
+        case (9, 0): babyPhoto(c, t)
+        case (9, 1): babyKnit(c, t)
+        case (9, 2): babyParcel(c, t)
+        case (10, 0): homeStation(c, t)
+        case (10, 1): homeHug(c, t)
+        default: homeQuilt(c, t)
         }
     }
 
@@ -804,6 +828,440 @@ enum Memories {
             Art.circle(note, x + 7, y - 3, 3.5, Theme.thread)
         }
         Art.kitten(Art.place(c, 226, 222, 0.42), withYarn: false, accessory: SewingBox.find("kitten.bowtie"))
+    }
+
+    // MARK: Chapter 7 · Moving away
+
+    private static let kraft = Color(hex: 0xC9A27A)
+    private static let kraftDark = Color(hex: 0xB5835A)
+
+    private static func box(_ c: GraphicsContext, _ x: CGFloat, _ y: CGFloat, _ w: CGFloat, _ h: CGFloat) {
+        let r = CGRect(x: x, y: y, width: w, height: h)
+        c.fill(Path(r), with: .color(kraft))
+        c.fill(Path(CGRect(x: x, y: y, width: w, height: h * 0.18)), with: .color(kraftDark))
+        c.fill(Path(CGRect(x: x + w / 2 - 5, y: y, width: 10, height: h)), with: .color(Color(hex: 0xE8D2B0)))
+        c.stroke(Path(r), with: .color(Color(hex: 0x9C7650)), lineWidth: 1.5)
+    }
+
+    /// A small moving van, 200 × 137 pt, wheels on y 120.
+    private static func van(_ c: GraphicsContext, open: Bool) {
+        let blue = Color(hex: 0x3D5A80)
+        c.fill(Path(roundedRect: CGRect(x: 0, y: 0, width: 150, height: 118), cornerRadius: 8), with: .color(blue))
+        Art.fill(c, "M150 30h30c12 0 20 14 20 30v58H150z", blue)
+        Art.fill(c, "M158 38h20c8 0 12 8 12 22h-32z", Color(hex: 0xCFE3EC))
+        c.fill(Path(CGRect(x: 0, y: 92, width: 200, height: 8)), with: .color(Color(hex: 0x6E7F99)))
+        if open {
+            c.fill(Path(CGRect(x: 8, y: 8, width: 96, height: 102)), with: .color(Color(hex: 0x24344D)))
+        }
+        for x in [40.0, 162] {
+            Art.circle(c, CGFloat(x), 120, 17, Color(hex: 0x2B2B2B))
+            Art.circle(c, CGFloat(x), 120, 7, Theme.needle)
+        }
+    }
+
+    static func movingBoxes(_ c: GraphicsContext, _ t: Double) {
+        c.fill(Path(CGRect(x: 0, y: 0, width: 340, height: 340)), with: .color(Color(hex: 0xEDE6DA)))
+        window(c, CGRect(x: 214, y: 34, width: 96, height: 76))
+        // A lighter patch where a picture used to hang.
+        c.fill(Path(CGRect(x: 50, y: 48, width: 64, height: 48)), with: .color(Color(hex: 0xF7F2EA)))
+        Art.circle(c, 82, 44, 2.5, Theme.quiet)
+        c.fill(Path(CGRect(x: 0, y: 270, width: 340, height: 70)), with: .color(Color(hex: 0xB89470)))
+        Art.stroke(c, "M0 296h340M0 320h340", Color(hex: 0xA88262), 2)
+        // Stacks of boxes, a rolled rug, Düğüm on top of a box.
+        box(c, 232, 196, 86, 76)
+        box(c, 244, 146, 62, 50)
+        box(c, 18, 222, 74, 50)
+        Art.kitten(Art.place(c, 26, 162, 0.36), withYarn: false)
+        c.fill(Path(roundedRect: CGRect(x: 200, y: 150, width: 24, height: 122), cornerRadius: 12), with: .color(Color(hex: 0x8C6BA8)))
+        Art.stroke(c, "M200 180h24M200 210h24M200 240h24", Color(hex: 0xB79BD0), 3)
+        // Ada peeks out of an open box.
+        let peek = CGFloat(t) * 10
+        Art.fill(c, "M114 226l-16-20h124l-16 20z", kraftDark)
+        Art.ada(Art.place(c, 100, 166 - peek, 0.7))
+        box(c, 114, 226, 92, 50)
+    }
+
+    static func movingVan(_ c: GraphicsContext, _ t: Double) {
+        c.fill(Path(CGRect(x: 0, y: 0, width: 340, height: 262)),
+               with: .linearGradient(Gradient(colors: [Color(hex: 0xBFD3E6), Color(hex: 0xEDE6DA)]),
+                                     startPoint: .zero, endPoint: CGPoint(x: 0, y: 262)))
+        Art.ellipse(c, 80, 60, 34, 12, .white.opacity(0.8))
+        Art.ellipse(c, 250, 44, 28, 10, .white.opacity(0.8))
+        c.fill(Path(CGRect(x: 0, y: 262, width: 340, height: 78)), with: .color(Color(hex: 0x9AA0A8)))
+        Art.stroke(c, "M150 310h30M210 310h30M270 310h30", .white.opacity(0.8), 4)
+        // The van with its back open: boxes and a lamp already inside.
+        van(Art.place(c, 132, 150, 1), open: true)
+        box(c, 146, 208, 40, 46)
+        box(c, 190, 222, 38, 32)
+        box(c, 150, 172, 32, 36)
+        Art.fill(c, "M198 186h20l6 20h-32z", Theme.button)
+        Art.stroke(c, "M208 206v16", Theme.ink, 2)
+        // Grandpa carries another box out through the garden.
+        let step = CGFloat(t) * 14
+        Art.dede(Art.place(c, -4 + step, 128, 0.82))
+        box(c, 38 + step, 222, 62, 46)
+        // Low garden wall in front.
+        c.fill(Path(CGRect(x: 0, y: 260, width: 128, height: 80)), with: .color(Color(hex: 0xB5835A)))
+        Art.stroke(c, "M0 284h128M0 308h128M0 332h128M30 260v24M80 260v24M10 284v24M60 284v24M110 284v24M30 308v24M80 308v24",
+                   Color(hex: 0x8C5A3C), 2)
+        c.fill(Path(CGRect(x: 0, y: 254, width: 132, height: 8)), with: .color(Color(hex: 0xC9A27A)))
+    }
+
+    static func movingWave(_ c: GraphicsContext, _ t: Double) {
+        c.fill(Path(CGRect(x: 0, y: 0, width: 340, height: 200)),
+               with: .linearGradient(Gradient(colors: [Color(hex: 0x8C6BA8), Color(hex: 0xF2C39B)]),
+                                     startPoint: .zero, endPoint: CGPoint(x: 0, y: 200)))
+        Art.circle(c, 250, 186, 22, Color(hex: 0xF9D27A))
+        Art.fill(c, "M0 196c60-14 120-14 180-4s110 10 160-2v150H0z", Color(hex: 0x9DB4A0))
+        Art.fill(c, "M180 192h8l70 148H110z", Color(hex: 0xC9C1B2))
+        // The van, smaller and smaller down the road.
+        let k = 0.34 - 0.16 * CGFloat(t)
+        let wheels = 252 - 46 * CGFloat(t)
+        van(Art.place(c, 184 - 100 * k, wheels - 120 * k, k), open: false)
+        // Nine and Ada at the fence; Ada waves.
+        Art.nine(Art.place(c, -16, 118, 0.98))
+        let ada = Art.place(c, 118, 170, 0.68)
+        Art.ada(ada)
+        let wave = CGFloat(sin(t * .pi * 4)) * 10
+        Art.stroke(ada, "M112 136L\(Int(134 + wave)) 92", Color(hex: 0xD98C8C), 12)
+        Art.circle(ada, 134 + wave, 88, 8, Color(hex: 0xF0C4A0))
+        c.fill(Path(CGRect(x: 0, y: 276, width: 340, height: 64)), with: .color(Color(hex: 0x9DB4A0)))
+        for x in stride(from: 6.0, through: 330, by: 28) {
+            c.fill(Path(roundedRect: CGRect(x: CGFloat(x), y: 262, width: 12, height: 70), cornerRadius: 3), with: .color(Color(hex: 0xFFF8EC)))
+        }
+        Art.stroke(c, "M0 280h340M0 310h340", Color(hex: 0xFFF8EC), 6)
+    }
+
+    // MARK: Chapter 8 · Postcards from afar
+
+    private enum CardView { case mountain, lighthouse, palm, city }
+
+    /// A small picture postcard with a stamp, centred on (x, y).
+    private static func postcard(_ c: GraphicsContext, _ x: CGFloat, _ y: CGFloat, _ angle: Double,
+                                 _ view: CardView, scale k: CGFloat = 1) {
+        var g = c
+        g.translateBy(x: x, y: y)
+        g.rotate(by: .degrees(angle))
+        g.scaleBy(x: k, y: k)
+        let card = CGRect(x: -30, y: -20, width: 60, height: 40)
+        g.fill(Path(card), with: .color(.white))
+        let pic = card.insetBy(dx: 3, dy: 3)
+        var p = g
+        p.clip(to: Path(pic))
+        switch view {
+        case .mountain:
+            p.fill(Path(pic), with: .color(Color(hex: 0xCFE3EC)))
+            Art.fill(p, "M-27 17l16-22 9 9 13-17 16 30z", Color(hex: 0x81B29A))
+            Art.fill(p, "M11 -13l-4 6h8z", .white)
+        case .lighthouse:
+            p.fill(Path(CGRect(x: -27, y: -17, width: 54, height: 18)), with: .color(Color(hex: 0xF2C39B)))
+            p.fill(Path(CGRect(x: -27, y: 1, width: 54, height: 16)), with: .color(Color(hex: 0x2F6F8F)))
+            Art.fill(p, "M-6 17l2-26h8l2 26z", .white)
+            p.fill(Path(CGRect(x: -5, y: -1, width: 10, height: 5)), with: .color(Color(hex: 0xE07A5F)))
+            Art.circle(p, 0, -12, 3, Color(hex: 0xE2B04A))
+        case .palm:
+            p.fill(Path(pic), with: .color(Color(hex: 0xF9E3C4)))
+            p.fill(Path(CGRect(x: -27, y: 4, width: 54, height: 13)), with: .color(Color(hex: 0x81B29A)))
+            Art.ellipse(p, -6, 17, 22, 6, Color(hex: 0xE2B04A))
+            Art.circle(p, 16, -8, 5, Color(hex: 0xE07A5F))
+            Art.stroke(p, "M-8 14q2-16 8-24", Theme.wood, 3)
+            Art.stroke(p, "M0 -10q-10 -6 -16 0M0 -10q10 -6 16 0M0 -10q-6 -8 -12 -10", Color(hex: 0x5F7D5B), 2.5)
+        case .city:
+            p.fill(Path(pic), with: .color(Color(hex: 0xF2C39B)))
+            for (bx, bh) in [(-26.0, 18.0), (-16, 28), (-4, 20), (6, 30), (16, 16)] {
+                p.fill(Path(CGRect(x: CGFloat(bx), y: 17 - CGFloat(bh), width: 9, height: CGFloat(bh))), with: .color(Color(hex: 0x3D405B)))
+            }
+            Art.circle(p, -12, -11, 5, Color(hex: 0x3D405B))
+        }
+        let stamp = CGRect(x: 14, y: -16, width: 12, height: 14)
+        g.fill(Path(stamp), with: .color(Color(hex: 0xE07A5F)))
+        g.stroke(Path(stamp), with: .color(.white), style: StrokeStyle(lineWidth: 1.5, dash: [2, 1.5]))
+        g.stroke(Path(card), with: .color(Color(hex: 0xD9CBB5)), lineWidth: 1)
+    }
+
+    static func postcardMailbox(_ c: GraphicsContext, _ t: Double) {
+        c.fill(Path(CGRect(x: 0, y: 0, width: 340, height: 340)), with: .color(Color(hex: 0xCFE3EC)))
+        Art.fill(c, "M0 200c40-24 90-24 130-6s90 10 130-8 60-4 80 4v150H0z", Color(hex: 0x81B29A))
+        for (x, y) in [(40.0, 214.0), (120, 222), (200, 206), (296, 212)] {
+            Art.circle(c, CGFloat(x), CGFloat(y), 5, Color(hex: 0xE07A5F))
+        }
+        // Letterbox on a post, its flag going up; Düğüm on top.
+        c.fill(Path(CGRect(x: 253, y: 176, width: 12, height: 110)), with: .color(Theme.wood))
+        Art.fill(c, "M214 184v-30c0-22 90-22 90 0v30z", Color(hex: 0xE07A5F))
+        Art.fill(c, "M222 158h34v24h-34z", Color(hex: 0xC4614A))
+        var flag = c
+        flag.translateBy(x: 298, y: 176)
+        flag.rotate(by: .degrees(-90 + 90 * t))
+        flag.fill(Path(CGRect(x: -3, y: -34, width: 6, height: 34)), with: .color(Color(hex: 0x3D405B)))
+        flag.fill(Path(CGRect(x: -3, y: -34, width: 16, height: 12)), with: .color(Color(hex: 0xE2B04A)))
+        Art.kitten(Art.place(c, 226, 82, 0.36), withYarn: false)
+        // Ada holds up the new card.
+        Art.ada(Art.place(c, 18, 128, 0.95))
+        postcard(c, 160, 196 - CGFloat(t) * 16, -8, .mountain, scale: 1.4)
+        c.fill(Path(CGRect(x: 0, y: 280, width: 340, height: 60)), with: .color(Color(hex: 0xD9C3A5)))
+        Art.stroke(c, "M0 300h340", Color(hex: 0xC4AC8C), 2)
+    }
+
+    static func postcardWall(_ c: GraphicsContext, _ t: Double) {
+        c.fill(Path(CGRect(x: 0, y: 0, width: 340, height: 340)), with: .color(Color(hex: 0xF6E3D6)))
+        // A map with Auntie's journey stitched on in red yarn.
+        let map = CGRect(x: 40, y: 34, width: 260, height: 170)
+        c.fill(Path(map), with: .color(Color(hex: 0xF2E6C9)))
+        c.stroke(Path(map), with: .color(Theme.wood), lineWidth: 5)
+        Art.fill(c, "M60 70c20-14 50-10 64 4s10 40-12 46-50 6-56-14 0-30 4-36z", Color(hex: 0xC9D6B5))
+        Art.fill(c, "M170 60c30-10 70-4 90 14s14 50-20 60-54-10-64-30-10-38-6-44z", Color(hex: 0xC9D6B5))
+        Art.fill(c, "M130 150c14-8 40-6 46 8s-6 30-26 28-30-30-20-36z", Color(hex: 0xC9D6B5))
+        let stops = [CGPoint(x: 92, y: 96), CGPoint(x: 150, y: 168), CGPoint(x: 214, y: 92), CGPoint(x: 262, y: 120)]
+        var route = Path()
+        route.move(to: stops[0])
+        for point in stops.dropFirst() { route.addLine(to: point) }
+        c.stroke(route.trimmedPath(from: 0, to: CGFloat(0.55 + 0.45 * t)), with: .color(Theme.yarn),
+                 style: StrokeStyle(lineWidth: 2.5, lineCap: .round, dash: [6, 4]))
+        for point in stops { Art.circle(c, point.x, point.y, 4, Theme.yarnDark) }
+        postcard(c, 74, 232, -6, .lighthouse, scale: 1.1)
+        postcard(c, 150, 238, 4, .palm, scale: 1.1)
+        postcard(c, 296, 58, 8, .city, scale: 0.9)
+        // Nine pins up the newest card.
+        Art.nine(Art.place(c, 168, 128, 1.0))
+        postcard(c, 236, 236 - CGFloat(t) * 20, -4, .mountain, scale: 1.1)
+        c.fill(Path(CGRect(x: 0, y: 292, width: 340, height: 48)), with: .color(Color(hex: 0xA97452)))
+        c.fill(Path(CGRect(x: 0, y: 288, width: 340, height: 8)), with: .color(Theme.wood))
+    }
+
+    static func postcardWrite(_ c: GraphicsContext, _ t: Double) {
+        c.fill(Path(CGRect(x: 0, y: 0, width: 340, height: 340)), with: .color(Color(hex: 0xF3E6D3)))
+        window(c, CGRect(x: 120, y: 24, width: 100, height: 70))
+        Art.ada(Art.place(c, 12, 74, 1.0))
+        Art.nine(Art.place(c, 176, 66, 0.95))
+        // Table with Ada's card, crayons and an envelope.
+        c.fill(Path(CGRect(x: 0, y: 228, width: 340, height: 112)), with: .color(Color(hex: 0xC9A27A)))
+        c.fill(Path(CGRect(x: 0, y: 224, width: 340, height: 8)), with: .color(Theme.wood))
+        var card = c
+        card.translateBy(x: 120, y: 282)
+        card.rotate(by: .degrees(-4))
+        card.fill(Path(CGRect(x: -62, y: -38, width: 124, height: 76)), with: .color(Color(hex: 0xFFFBF4)))
+        // The drawing appears stroke by stroke.
+        var house = Path()
+        house.addRect(CGRect(x: -44, y: -6, width: 34, height: 28))
+        house.move(to: CGPoint(x: -48, y: -6))
+        house.addLine(to: CGPoint(x: -27, y: -24))
+        house.addLine(to: CGPoint(x: -6, y: -6))
+        card.stroke(house.trimmedPath(from: 0, to: CGFloat(min(1, t * 1.6))), with: .color(Theme.yarn), lineWidth: 3)
+        Art.circle(card, 34, -18, 9 * CGFloat(min(1, t * 1.3)), Color(hex: 0xE2B04A))
+        var heart = Path()
+        heart.move(to: CGPoint(x: 20, y: 6))
+        heart.addCurve(to: CGPoint(x: 20, y: 26), control1: CGPoint(x: 8, y: -4), control2: CGPoint(x: 4, y: 16))
+        heart.addCurve(to: CGPoint(x: 20, y: 6), control1: CGPoint(x: 36, y: 16), control2: CGPoint(x: 32, y: -4))
+        card.stroke(heart.trimmedPath(from: 0, to: CGFloat(max(0, min(1, t * 2 - 0.8)))),
+                    with: .color(Color(hex: 0xC46A7E)), lineWidth: 3)
+        let crayons: [UInt32] = [0xE07A5F, 0x81B29A, 0x2F6F8F, 0xE2B04A]
+        for (i, color) in crayons.enumerated() {
+            var crayon = c
+            crayon.translateBy(x: 30 + CGFloat(i) * 14, y: 316)
+            crayon.rotate(by: .degrees(Double(i * 9 - 14)))
+            crayon.fill(Path(roundedRect: CGRect(x: -3.5, y: -18, width: 7, height: 36), cornerRadius: 3), with: .color(Color(hex: color)))
+        }
+        // Envelope with a button for a stamp.
+        c.fill(Path(CGRect(x: 226, y: 258, width: 90, height: 58)), with: .color(Color(hex: 0xF2E6C9)))
+        Art.stroke(c, "M226 258l45 30 45-30", Color(hex: 0xD9CBB5), 2)
+        stampButton(c, 302, 272)
+    }
+
+    private static func stampButton(_ c: GraphicsContext, _ x: CGFloat, _ y: CGFloat) {
+        Art.circle(c, x, y, 8, Theme.button)
+        for (dx, dy) in [(-2.5, -2.5), (2.5, -2.5), (-2.5, 2.5), (2.5, 2.5)] {
+            Art.circle(c, x + CGFloat(dx), y + CGFloat(dy), 1.3, Theme.buttonDark)
+        }
+    }
+
+    // MARK: Chapter 9 · A new baby
+
+    private static func baby(_ c: GraphicsContext, _ x: CGFloat, _ y: CGFloat, _ k: CGFloat = 1) {
+        let g = Art.place(c, x, y, k)
+        Art.ellipse(g, 0, 10, 22, 16, Color(hex: 0x9BC1BC))
+        Art.stroke(g, "M-14 4q14 10 28 0", Color(hex: 0xC9E0DC), 3)
+        Art.circle(g, 0, -8, 13, Color(hex: 0xF4CDB0))
+        Art.fill(g, "M-13 -10c0-14 26-14 26 0c-6-4-20-4-26 0z", Color(hex: 0xE8A0A0))
+        Art.circle(g, 0, -22, 3, Color(hex: 0xE8A0A0))
+        Art.stroke(g, "M-6 -6q2 2 4 0M2 -6q2 2 4 0", Theme.ink, 1.6)
+        Art.circle(g, -7, -2, 2.5, Theme.rose.opacity(0.5))
+        Art.circle(g, 7, -2, 2.5, Theme.rose.opacity(0.5))
+    }
+
+    private static func heart(_ c: GraphicsContext, _ x: CGFloat, _ y: CGFloat, _ s: CGFloat, _ color: Color) {
+        var p = Path()
+        p.move(to: CGPoint(x: x, y: y + s * 0.3))
+        p.addCurve(to: CGPoint(x: x, y: y + s), control1: CGPoint(x: x - s, y: y - s * 0.4),
+                   control2: CGPoint(x: x - s * 0.8, y: y + s * 0.6))
+        p.addCurve(to: CGPoint(x: x, y: y + s * 0.3), control1: CGPoint(x: x + s * 0.8, y: y + s * 0.6),
+                   control2: CGPoint(x: x + s, y: y - s * 0.4))
+        c.fill(p, with: .color(color))
+    }
+
+    static func babyPhoto(_ c: GraphicsContext, _ t: Double) {
+        c.fill(Path(CGRect(x: 0, y: 0, width: 340, height: 340)), with: .color(Color(hex: 0xEDF2F4)))
+        window(c, CGRect(x: 30, y: 30, width: 90, height: 72))
+        let jump = CGFloat(abs(sin(t * .pi * 3))) * 14
+        Art.ada(Art.place(c, 8, 120 - jump, 0.86))
+        Art.nine(Art.place(c, 150, 84, 1.0))
+        // The photo between them.
+        var photo = c
+        photo.translateBy(x: 170, y: 206)
+        photo.rotate(by: .degrees(-6))
+        photo.fill(Path(CGRect(x: -40, y: -46, width: 80, height: 92)), with: .color(.white))
+        photo.fill(Path(CGRect(x: -34, y: -40, width: 68, height: 64)), with: .color(Color(hex: 0xCFE3EC)))
+        baby(photo, 0, -6, 1.2)
+        // Sofa in front, hearts floating up.
+        c.fill(Path(roundedRect: CGRect(x: -10, y: 252, width: 360, height: 100), cornerRadius: 20), with: .color(Color(hex: 0x7FA7C9)))
+        Art.stroke(c, "M0 278h340", Color(hex: 0x6B93B5), 3)
+        for i in 0..<4 {
+            let rise = CGFloat((Double(i) * 0.27 + t * 0.5).truncatingRemainder(dividingBy: 1))
+            var h = c
+            h.opacity = Double(1 - rise)
+            heart(h, 124 + CGFloat(i) * 22, 150 - rise * 90, 9, Color(hex: 0xE8A0A0))
+        }
+    }
+
+    static func babyKnit(_ c: GraphicsContext, _ t: Double) {
+        c.fill(Path(CGRect(x: 0, y: 0, width: 340, height: 340)), with: .color(Color(hex: 0xF3E6D3)))
+        var glow = c
+        glow.opacity = 0.35
+        Art.circle(glow, 292, 80, 70, Color(hex: 0xF9E08B))
+        c.fill(Path(CGRect(x: 290, y: 74, width: 4, height: 200)), with: .color(Theme.wood))
+        Art.fill(c, "M276 40h28l10 34h-48z", Color(hex: 0xE2B04A))
+        // Armchair behind Nine.
+        Art.fill(c, "M50 260V140c0-40 200-40 200 0v120z", Color(hex: 0x81B29A))
+        Art.nine(Art.place(c, 66, 96, 1.0))
+        // A striped blanket grows on the needles.
+        let colors: [UInt32] = [0xE8A0A0, 0x9BC1BC, 0xD9A441]
+        let rows = Int(3 + t * 4)
+        for r in 0..<rows {
+            c.fill(Path(CGRect(x: 126, y: 206 + CGFloat(r) * 6, width: 54, height: 6)), with: .color(Color(hex: colors[r % 3])))
+        }
+        Art.stroke(c, "M108 200L198 222M198 200L108 222", Theme.needle, 3.5)
+        // Chair front; a strand runs from the basket up to the needles.
+        c.fill(Path(roundedRect: CGRect(x: 30, y: 248, width: 240, height: 92), cornerRadius: 16), with: .color(Color(hex: 0x6E9A86)))
+        Art.stroke(c, "M284 288C250 240 220 236 186 212", Color(hex: 0xE8A0A0), 2)
+        Art.fill(c, "M262 290h64l-8 40h-48z", Color(hex: 0xB5835A))
+        Art.circle(c, 282, 288, 13, Color(hex: 0xE8A0A0))
+        Art.circle(c, 306, 286, 12, Color(hex: 0x9BC1BC))
+        Art.kitten(Art.place(c, -6, 262, 0.42), withYarn: true)
+    }
+
+    static func babyParcel(_ c: GraphicsContext, _ t: Double) {
+        c.fill(Path(CGRect(x: 0, y: 0, width: 340, height: 340)), with: .color(Color(hex: 0xF6E3D6)))
+        window(c, CGRect(x: 124, y: 26, width: 92, height: 70))
+        Art.ada(Art.place(c, -8, 92, 0.92))
+        Art.nine(Art.place(c, 184, 74, 0.95))
+        c.fill(Path(CGRect(x: 0, y: 236, width: 340, height: 104)), with: .color(Color(hex: 0xC9A27A)))
+        c.fill(Path(CGRect(x: 0, y: 232, width: 340, height: 8)), with: .color(Theme.wood))
+        // The blanket peeks out of the parcel; the bow is tied as the frame plays.
+        c.fill(Path(CGRect(x: 112, y: 200, width: 40, height: 12)), with: .color(Color(hex: 0xE8A0A0)))
+        c.fill(Path(CGRect(x: 124, y: 200, width: 12, height: 12)), with: .color(Color(hex: 0x9BC1BC)))
+        c.fill(Path(CGRect(x: 104, y: 206, width: 132, height: 86)), with: .color(kraft))
+        Art.stroke(c, "M104 249h132M170 206v86", Color(hex: 0xFFF8EC), 3)
+        let bow = 6 + CGFloat(t) * 8
+        Art.ellipse(c, 170 - bow, 204, bow, 6, Color(hex: 0xFFF8EC))
+        Art.ellipse(c, 170 + bow, 204, bow, 6, Color(hex: 0xFFF8EC))
+        Art.circle(c, 170, 205, 4, Color(hex: 0xFFF8EC))
+        Art.stroke(c, "M184 262h36M184 272h28M184 282h32", Theme.wood, 2)
+        stampButton(c, 222, 222)
+    }
+
+    // MARK: Chapter 10 · Coming home
+
+    private static func station(_ c: GraphicsContext) {
+        c.fill(Path(CGRect(x: 0, y: 0, width: 340, height: 340)), with: .color(Color(hex: 0xEDE6DA)))
+        c.fill(Path(CGRect(x: 0, y: 0, width: 340, height: 34)), with: .color(Color(hex: 0x3E8A86)))
+        for i in 0..<12 {
+            Art.circle(c, 14 + CGFloat(i) * 29, 34, 14, Color(hex: 0x3E8A86))
+        }
+        for x in [40.0, 300] {
+            c.fill(Path(CGRect(x: CGFloat(x) - 5, y: 34, width: 10, height: 210)), with: .color(Color(hex: 0x2F4B7C)))
+        }
+        Art.stroke(c, "M170 34v16", Color(hex: 0x2F4B7C), 3)
+        Art.circle(c, 170, 70, 20, .white)
+        c.stroke(Path(ellipseIn: CGRect(x: 150, y: 50, width: 40, height: 40)), with: .color(Color(hex: 0x2F4B7C)), lineWidth: 3)
+        Art.stroke(c, "M170 70v-13M170 70l9 5", Theme.ink, 2.5)
+    }
+
+    private static func train(_ c: GraphicsContext, _ x: CGFloat, doorOpen: Bool = false) {
+        c.fill(Path(roundedRect: CGRect(x: x, y: 112, width: 420, height: 120), cornerRadius: 18), with: .color(Color(hex: 0xC8553D)))
+        c.fill(Path(CGRect(x: x, y: 196, width: 420, height: 10)), with: .color(Color(hex: 0xD9A441)))
+        for i in 0..<6 {
+            c.fill(Path(roundedRect: CGRect(x: x + 26 + CGFloat(i) * 66, y: 128, width: 44, height: 36), cornerRadius: 6),
+                   with: .color(Color(hex: 0xCFE3EC)))
+        }
+        if doorOpen {
+            c.fill(Path(CGRect(x: x + 160, y: 124, width: 52, height: 108)), with: .color(Color(hex: 0x6E2E22)))
+        }
+    }
+
+    private static func platform(_ c: GraphicsContext, from y: CGFloat) {
+        c.fill(Path(CGRect(x: 0, y: y, width: 340, height: 340 - y)), with: .color(Color(hex: 0xD9D2C5)))
+    }
+
+    static func homeStation(_ c: GraphicsContext, _ t: Double) {
+        station(c)
+        train(c, 340 - 300 * CGFloat(min(1, t * 1.15)))
+        platform(c, from: 232)
+        c.fill(Path(CGRect(x: 0, y: 232, width: 340, height: 8)), with: .color(Color(hex: 0xE2B04A)))
+        Art.nine(Art.place(c, -14, 124, 0.9))
+        Art.dede(Art.place(c, 86, 118, 0.9))
+        Art.ada(Art.place(c, 196, 164, 0.7))
+        // A balloon for Auntie.
+        Art.stroke(c, "M280 259Q300 200 296 122", Theme.ink.opacity(0.6), 1.5)
+        Art.ellipse(c, 296, 104, 16, 19, Theme.button)
+        Art.ellipse(c, 290, 96, 4, 6, .white.opacity(0.6))
+        platform(c, from: 268)
+    }
+
+    static func homeHug(_ c: GraphicsContext, _ t: Double) {
+        station(c)
+        train(c, -60, doorOpen: true)
+        platform(c, from: 232)
+        c.fill(Path(CGRect(x: 0, y: 232, width: 340, height: 8)), with: .color(Color(hex: 0xE2B04A)))
+        auntie(Art.place(c, 124, 100, 0.95))
+        baby(c, 218, 222, 1.1)
+        let run = CGFloat(t) * 36
+        Art.ada(Art.place(c, -20 + run, 152, 0.74))
+        Art.stroke(c, "M\(Int(12 + run)) 214h-24M\(Int(16 + run)) 230h-28", Theme.quiet.opacity(0.5), 3)
+        platform(c, from: 262)
+    }
+
+    static func homeQuilt(_ c: GraphicsContext, _ t: Double) {
+        c.fill(Path(CGRect(x: 0, y: 0, width: 340, height: 340)), with: .color(Color(hex: 0xF3E6D3)))
+        // Nine's finished quilt on the wall, a patch from every chapter's fabric.
+        let quilt = CGRect(x: 36, y: 22, width: 268, height: 150)
+        c.fill(Path(quilt), with: .color(Theme.linenDeep))
+        let cols = 8
+        let rows = 4
+        let w = (quilt.width - 12) / CGFloat(cols)
+        let h = (quilt.height - 12) / CGFloat(rows)
+        for r in 0..<rows {
+            for col in 0..<cols {
+                let n = r * cols + col
+                let palette = Chapter(number: n % 10 + 1).palette
+                let cell = CGRect(x: quilt.minX + 6 + CGFloat(col) * w, y: quilt.minY + 6 + CGFloat(r) * h,
+                                  width: w - 2, height: h - 2)
+                c.fill(Path(cell), with: .color(palette[(n / 10 + col) % palette.count]))
+            }
+        }
+        c.stroke(Path(quilt.insetBy(dx: 3, dy: 3)), with: .color(Theme.sewn),
+                 style: StrokeStyle(lineWidth: 2, dash: [5, 4], dashPhase: CGFloat(t) * 18))
+        // The family on the sofa.
+        Art.fill(c, "M10 300V214c0-30 320-30 320 0v86z", Color(hex: 0x3E8A86))
+        Art.dede(Art.place(c, -14, 132, 0.8))
+        Art.nine(Art.place(c, 66, 126, 0.82))
+        auntie(Art.place(c, 148, 130, 0.8))
+        baby(c, 214, 236, 0.9)
+        Art.ada(Art.place(c, 228, 160, 0.66))
+        let seat = Color(hex: 0x2F6F6B)
+        c.fill(Path(roundedRect: CGRect(x: 0, y: 250, width: 340, height: 90), cornerRadius: 14), with: .color(seat))
+        c.fill(Path(roundedRect: CGRect(x: -10, y: 222, width: 40, height: 118), cornerRadius: 14), with: .color(seat))
+        c.fill(Path(roundedRect: CGRect(x: 310, y: 222, width: 40, height: 118), cornerRadius: 14), with: .color(seat))
+        // Düğüm on the arm, wearing the knitted crown.
+        Art.kitten(Art.place(c, -6, 166, 0.34), withYarn: false, accessory: SewingBox.find("kitten.crown"))
     }
 
 }

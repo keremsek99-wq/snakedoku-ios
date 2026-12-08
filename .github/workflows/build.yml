@@ -168,6 +168,19 @@ jobs:
           shot 43-wedding1 7 -seedState sample -screen memory -level 144 -memoryFrame 0
           shot 44-wedding2 7 -seedState sample -screen memory -level 144 -memoryFrame 1
           shot 45-wedding3 7 -seedState sample -screen memory -level 144 -memoryFrame 2
+          # chapters 7-10
+          shot 46-moving1 7 -seedState sample -screen memory -level 168 -memoryFrame 0
+          shot 47-moving2 7 -seedState sample -screen memory -level 168 -memoryFrame 1
+          shot 48-moving3 7 -seedState sample -screen memory -level 168 -memoryFrame 2
+          shot 49-postcards1 7 -seedState sample -screen memory -level 192 -memoryFrame 0
+          shot 50-postcards2 7 -seedState sample -screen memory -level 192 -memoryFrame 1
+          shot 51-postcards3 7 -seedState sample -screen memory -level 192 -memoryFrame 2
+          shot 52-baby1 7 -seedState sample -screen memory -level 216 -memoryFrame 0
+          shot 53-baby2 7 -seedState sample -screen memory -level 216 -memoryFrame 1
+          shot 54-baby3 7 -seedState sample -screen memory -level 216 -memoryFrame 2
+          shot 55-home1 7 -seedState sample -screen memory -level 240 -memoryFrame 0
+          shot 56-home2 7 -seedState sample -screen memory -level 240 -memoryFrame 1
+          shot 57-home3 7 -seedState sample -screen memory -level 240 -memoryFrame 2
           # 1.1 localization: the busiest screens in every language.
           for lang in tr de fr es ja ko; do
             case $lang in
