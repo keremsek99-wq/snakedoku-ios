@@ -1411,6 +1411,53 @@
         }
       }
     },
+    "Ada and Auntie bake cookies shaped like buttons.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada and Auntie bake cookies shaped like buttons."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada ile Teyze düğme biçiminde kurabiyeler pişiriyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada und Tante backen Kekse in Knopfform."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada et Tatie font des biscuits en forme de boutons."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada y la tía hornean galletas con forma de botón."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada⁠とおばさんがボタンの形のクッキーを焼いています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ada⁠와 이모가 단추 모양 쿠키를 구워요."
+          }
+        }
+      }
+    },
     "Ada and Grandpa build a snowman in the garden.": {
       "extractionState": "manual",
       "localizations": {
@@ -1783,6 +1830,100 @@
           "stringUnit": {
             "state": "translated",
             "value": "앨범"
+          }
+        }
+      }
+    },
+    "Auntie marries under a rose arch; Ada scatters petals.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auntie marries under a rose arch; Ada scatters petals."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teyze gül kemerinin altında evleniyor; Ada çiçek yaprakları serpiyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tante heiratet unter einem Rosenbogen; Ada streut Blütenblätter."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tatie se marie sous une arche de roses ; Ada lance des pétales."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tía se casa bajo un arco de rosas; Ada esparce pétalos."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おばさんがバラのアーチの下で結婚します。Ada⁠が花びらをまいています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이모가 장미 아치 아래에서 결혼해요. Ada⁠가 꽃잎을 뿌려요."
+          }
+        }
+      }
+    },
+    "Auntie takes fresh bread out of the oven while Ada watches.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auntie takes fresh bread out of the oven while Ada watches."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teyze sıcak ekmeği fırından çıkarıyor, Ada izliyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tante holt frisches Brot aus dem Ofen, und Ada schaut zu."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tatie sort le pain chaud du four pendant qu'Ada regarde."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La tía saca el pan recién hecho del horno mientras Ada mira."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おばさんがオーブンから焼きたてのパンを出し、Ada⁠が見つめています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이모가 오븐에서 갓 구운 빵을 꺼내고 Ada⁠가 지켜봐요."
           }
         }
       }
@@ -4466,6 +4607,53 @@
         }
       }
     },
+    "Lights and bunting go up in the garden for the wedding.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lights and bunting go up in the garden for the wedding."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Düğün için bahçeye ışıklar ve bayraklar asılıyor."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Für die Hochzeit werden im Garten Lichter und Wimpel aufgehängt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On accroche des guirlandes et des fanions dans le jardin pour le mariage."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuelgan luces y banderines en el jardín para la boda."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "結婚式のために、庭にライトと旗飾りが飾られています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "결혼식을 위해 마당에 전구와 가랜드를 걸어요."
+          }
+        }
+      }
+    },
     "Little bell": {
       "extractionState": "manual",
       "localizations": {
@@ -4885,6 +5073,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "달 바늘"
+          }
+        }
+      }
+    },
+    "Morning at Auntie's bakery; the first loaves are in the window.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Morning at Auntie's bakery; the first loaves are in the window."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teyzenin fırınında sabah; ilk ekmekler vitrinde."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Morgen in Tantes Bäckerei; die ersten Brote liegen im Schaufenster."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le matin à la boulangerie de Tatie ; les premiers pains sont en vitrine."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mañana en la panadería de la tía; los primeros panes ya están en el escaparate."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "おばさんのパン屋の朝です。焼きたての最初のパンが窓に並んでいます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이모의 빵집에 아침이 왔어요. 첫 빵들이 진열창에 놓였어요."
           }
         }
       }
@@ -5449,6 +5684,53 @@
           "stringUnit": {
             "state": "translated",
             "value": "Nine⁠과 Ada⁠가 웃는 동안 Düğüm⁠은 식탁 아래에서 낮잠을 자요."
+          }
+        }
+      }
+    },
+    "Nine and Grandpa dance under the lights; Düğüm wears a bow tie.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine and Grandpa dance under the lights; Düğüm wears a bow tie."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine ile Dede ışıkların altında dans ediyor; Düğüm papyon takmış."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine und Opa tanzen unter den Lichtern; Düğüm trägt eine Fliege."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine et Papi dansent sous les lumières ; Düğüm porte un nœud papillon."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine y el abuelo bailan bajo las luces; Düğüm lleva pajarita."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine⁠とおじいちゃんがライトの下で踊っています。Düğüm⁠は蝶ネクタイをしています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nine⁠과 할아버지가 불빛 아래에서 춤을 춰요. Düğüm⁠은 나비넥타이를 맸어요."
           }
         }
       }
