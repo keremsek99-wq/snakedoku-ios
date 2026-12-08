@@ -139,6 +139,48 @@ jobs:
           shot 16-tutorial 7 -seedState empty -screen level -level 1
           shot 17-noads 7 -seedState sample -screen noads
           shot 18-midway 7 -seedState sample -screen midway -level 64
+          # 1.2 sewing box
+          WEAR="needle.moon,buttons.buoy,kitten.crown"
+          shot 20-sewing-needles 6 -seedState sample -screen threads -sewingTab needles -wear "$WEAR"
+          shot 21-sewing-buttons 6 -seedState sample -screen threads -sewingTab buttons -wear "$WEAR"
+          shot 22-sewing-thimbles 6 -seedState sample -screen threads -sewingTab thimbles
+          shot 23-sewing-kitten 6 -seedState sample -screen threads -sewingTab kitten -wear "$WEAR"
+          shot 24-board-worn 7 -seedState sample -screen midway -level 64 -wear "$WEAR"
+          shot 25-tangle-worn 7 -seedState sample -screen tangle -level 64 -wear "$WEAR"
+          shot 26-patch-newpiece 9 -seedState sample -screen patch -level 64 -demoNewPiece needle.brass
+          shot 27-home-sewing 6 -seedState sample -screen home
+          shot 28-sewing-needles-de 6 -seedState sample -screen threads -sewingTab needles -AppleLanguages "(de)" -AppleLocale de_DE
+          shot 29-sewing-kitten-ja 6 -seedState sample -screen threads -sewingTab kitten -wear "$WEAR" -AppleLanguages "(ja)" -AppleLocale ja_JP
+          # 1.2 chapter 4 memory: First snow
+          shot 30-snow1 7 -seedState sample -screen memory -level 96 -memoryFrame 0
+          shot 31-snow2 7 -seedState sample -screen memory -level 96 -memoryFrame 1
+          shot 32-snow3 7 -seedState sample -screen memory -level 96 -memoryFrame 2
+          shot 33-snow3-tr 7 -seedState sample -screen memory -level 96 -memoryFrame 2 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 34-snow1-ko 7 -seedState sample -screen memory -level 96 -memoryFrame 0 -AppleLanguages "(ko)" -AppleLocale ko_KR
+          shot 35-home-complete 6 -seedState sample -screen home -wear all
+          shot 36-album-thimbles 6 -seedState sample -screen album -albumScroll daily -wear "thimble.copper,thimble.porcelain,thimble.flower"
+          shot 37-chapter-newpiece 7 -seedState sample -screen chapter -level 96 -demoNewPiece buttons.snow
+          shot 38-home-waiting-tr 6 -seedState sample -screen home -AppleLanguages "(tr)" -AppleLocale tr_TR
+          # 1.2 chapter 5-6 memories
+          shot 40-bakery1 7 -seedState sample -screen memory -level 120 -memoryFrame 0
+          shot 41-bakery2 7 -seedState sample -screen memory -level 120 -memoryFrame 1
+          shot 42-bakery3 7 -seedState sample -screen memory -level 120 -memoryFrame 2
+          shot 43-wedding1 7 -seedState sample -screen memory -level 144 -memoryFrame 0
+          shot 44-wedding2 7 -seedState sample -screen memory -level 144 -memoryFrame 1
+          shot 45-wedding3 7 -seedState sample -screen memory -level 144 -memoryFrame 2
+          # chapters 7-10
+          shot 46-moving1 7 -seedState sample -screen memory -level 168 -memoryFrame 0
+          shot 47-moving2 7 -seedState sample -screen memory -level 168 -memoryFrame 1
+          shot 48-moving3 7 -seedState sample -screen memory -level 168 -memoryFrame 2
+          shot 49-postcards1 7 -seedState sample -screen memory -level 192 -memoryFrame 0
+          shot 50-postcards2 7 -seedState sample -screen memory -level 192 -memoryFrame 1
+          shot 51-postcards3 7 -seedState sample -screen memory -level 192 -memoryFrame 2
+          shot 52-baby1 7 -seedState sample -screen memory -level 216 -memoryFrame 0
+          shot 53-baby2 7 -seedState sample -screen memory -level 216 -memoryFrame 1
+          shot 54-baby3 7 -seedState sample -screen memory -level 216 -memoryFrame 2
+          shot 55-home1 7 -seedState sample -screen memory -level 240 -memoryFrame 0
+          shot 56-home2 7 -seedState sample -screen memory -level 240 -memoryFrame 1
+          shot 57-home3 7 -seedState sample -screen memory -level 240 -memoryFrame 2
           # 1.1 localization: the busiest screens in every language.
           for lang in tr de fr es ja ko; do
             case $lang in

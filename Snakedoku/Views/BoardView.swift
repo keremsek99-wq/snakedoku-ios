@@ -11,6 +11,9 @@ struct BoardView: View, Animatable {
     var flashCell: Int? = nil
     var mood: PurlMood = .normal
     var yarn: Yarn = .terracotta
+    /// Sewing box items worn on the board (1.2): Purl's needle and the button set.
+    var needle: SewingItem? = nil
+    var buttons: SewingItem? = nil
     /// Cells the tutorial hand traces before the first stitch (levels 1–3).
     var guide: [Int] = []
     var onTouch: (Int, Bool) -> Void = { _, _ in }
@@ -33,7 +36,8 @@ struct BoardView: View, Animatable {
                     let shownMood = BoardView.mood(mood, at: timeline.date, idle: reveal == 0 && path.count > 1)
                     Canvas { context, _ in
                         BoardPainter(puzzle: puzzle, path: path, reveal: reveal, design: design, hintCells: hintCells,
-                                     flashCell: flashCell, mood: shownMood, yarn: yarn, unit: unit).paint(&context)
+                                     flashCell: flashCell, mood: shownMood, yarn: yarn, needle: needle, buttons: buttons,
+                                     unit: unit).paint(&context)
                     }
                 }
                 .frame(width: width, height: height)
@@ -173,6 +177,8 @@ struct BoardPainter {
     let flashCell: Int?
     let mood: PurlMood
     let yarn: Yarn
+    var needle: SewingItem? = nil
+    var buttons: SewingItem? = nil
     let unit: CGFloat
 
     func center(_ cell: Int) -> CGPoint {
@@ -297,9 +303,9 @@ struct BoardPainter {
             let r = unit * 0.3
             let disc = Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2))
             let sewn = onLine.contains(cell)
-            var fill = sewn ? Theme.sewn : Theme.button
-            var rim = sewn ? Theme.sewnDark : Theme.buttonDark
-            var ink = sewn ? Color.white : Theme.buttonText
+            var fill = sewn ? Theme.sewn : (buttons?.main ?? Theme.button)
+            var rim = sewn ? Theme.sewnDark : (buttons?.accent ?? Theme.buttonDark)
+            var ink = sewn ? Color.white : Art.buttonInk(for: buttons)
             if reveal > 0 {
                 fill = Theme.thread
                 rim = Theme.dash
@@ -324,7 +330,7 @@ struct BoardPainter {
             let a = center(path[path.count - 2])
             let b = center(head)
             let direction = CGVector(dx: (b.x - a.x) / unit, dy: (b.y - a.y) / unit)
-            Art.purlHead(context, center: b, radius: unit * 0.38, direction: direction, mood: mood, yarn: yarn)
+            Art.purlHead(context, center: b, radius: unit * 0.38, direction: direction, mood: mood, yarn: yarn, needle: needle)
         }
     }
 }

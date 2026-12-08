@@ -46,18 +46,14 @@ enum Art {
 
     /// Purl's head: a yarn ball with button eyes and Nine's needle stuck in it.
     static func purlHead(_ c: GraphicsContext, center p: CGPoint, radius hr: CGFloat, direction d: CGVector, mood: PurlMood,
-                         yarn: Yarn = .terracotta) {
+                         yarn: Yarn = .terracotta, needle: SewingItem? = nil) {
         let lw = hr * 0.13
         let head = Path(ellipseIn: CGRect(x: p.x - hr, y: p.y - hr, width: hr * 2, height: hr * 2))
         c.fill(head, with: .color(yarn.main))
         c.stroke(head, with: .color(yarn.dark), lineWidth: lw)
 
-        var needle = Path()
-        needle.move(to: CGPoint(x: p.x - hr * 0.2, y: p.y - hr * 0.55))
-        needle.addLine(to: CGPoint(x: p.x + hr * 0.55, y: p.y - hr * 1.35))
-        c.stroke(needle, with: .color(Theme.needle), style: StrokeStyle(lineWidth: lw, lineCap: .round))
-        let eyeOfNeedle = CGRect(x: p.x + hr * 0.4, y: p.y - hr * 1.45, width: hr * 0.2, height: hr * 0.34)
-        c.stroke(Path(ellipseIn: eyeOfNeedle), with: .color(Theme.needle), lineWidth: lw * 0.55)
+        Art.needle(c, from: CGPoint(x: p.x - hr * 0.2, y: p.y - hr * 0.55),
+                   to: CGPoint(x: p.x + hr * 0.55, y: p.y - hr * 1.35), width: lw, item: needle)
 
         let er = hr * 0.29
         for side in [-1.0, 1.0] {
@@ -115,22 +111,25 @@ enum Art {
     }
 
     /// Full-body Purl in a 220 x 170 box.
-    static func purl(_ c: GraphicsContext, mood: PurlMood = .normal, yarn colour: Yarn = .terracotta) {
+    static func purl(_ c: GraphicsContext, mood: PurlMood = .normal, yarn colour: Yarn = .terracotta, needle: SewingItem? = nil) {
         yarn(c, "M20 140c30-40 70 10 100-30s50-30 60-60", width: 24, yarn: colour)
         stroke(c, "M8 150c-6 6 -2 14 6 12", colour.main, 5)
-        purlHead(c, center: CGPoint(x: 180, y: 46), radius: 30, direction: CGVector(dx: 0.2, dy: -1), mood: mood, yarn: colour)
+        purlHead(c, center: CGPoint(x: 180, y: 46), radius: 30, direction: CGVector(dx: 0.2, dy: -1), mood: mood,
+                 yarn: colour, needle: needle)
     }
 
     /// Purl peeking over an edge, 74 x 60 box.
-    static func purlPeek(_ c: GraphicsContext, yarn colour: Yarn = .terracotta) {
+    static func purlPeek(_ c: GraphicsContext, yarn colour: Yarn = .terracotta, needle: SewingItem? = nil) {
         yarn(c, "M6 52c10-14 26-14 34-4s20 8 26-6", width: 12, yarn: colour)
-        purlHead(c, center: CGPoint(x: 62, y: 26), radius: 13, direction: CGVector(dx: 0.4, dy: -1), mood: .normal, yarn: colour)
+        purlHead(c, center: CGPoint(x: 62, y: 26), radius: 13, direction: CGVector(dx: 0.4, dy: -1), mood: .normal,
+                 yarn: colour, needle: needle)
     }
 
     /// Purl stretching after a finished patch, 96 x 72 box.
-    static func purlHappy(_ c: GraphicsContext, yarn colour: Yarn = .terracotta) {
+    static func purlHappy(_ c: GraphicsContext, yarn colour: Yarn = .terracotta, needle: SewingItem? = nil) {
         yarn(c, "M8 62c14-4 22-18 38-14s22 6 30-10", width: 12, yarn: colour)
-        purlHead(c, center: CGPoint(x: 78, y: 30), radius: 15, direction: CGVector(dx: 0.3, dy: -1), mood: .happy, yarn: colour)
+        purlHead(c, center: CGPoint(x: 78, y: 30), radius: 15, direction: CGVector(dx: 0.3, dy: -1), mood: .happy,
+                 yarn: colour, needle: needle)
     }
 
     // MARK: - Nine (170 x 170 box)
@@ -202,7 +201,7 @@ enum Art {
 
     // MARK: - Düğüm the kitten (170 x 170 box)
 
-    static func kitten(_ c: GraphicsContext, asleep: Bool = false, withYarn: Bool = true) {
+    static func kitten(_ c: GraphicsContext, asleep: Bool = false, withYarn: Bool = true, accessory: SewingItem? = nil) {
         stroke(c, "M120 150c30 0 40-26 24-40", Color(hex: 0xC98A4B), 10)
         ellipse(c, 88, 128, 44, 32, Theme.kitten)
         circle(c, 78, 82, 34, Theme.kitten)
@@ -224,10 +223,11 @@ enum Art {
             stroke(c, "M24 130c10 6 22 4 32-6M22 144c14 2 26-4 34-14M30 154c10-6 18-14 22-26", Theme.yarnLight, 2.5)
             stroke(c, "M58 132c14-14 24 10 40-4s4-24 18-26", Theme.yarn, 4)
         }
+        if let accessory { kittenAccessory(c, accessory, neck: CGPoint(x: 78, y: 113), crown: CGPoint(x: 78, y: 50), scale: 1) }
     }
 
     /// Düğüm's head and paws over an edge, pawing at the yarn. 96 x 74 box.
-    static func kittenPeek(_ c: GraphicsContext) {
+    static func kittenPeek(_ c: GraphicsContext, accessory: SewingItem? = nil) {
         fill(c, "M22 34l-3-24 19 13zM70 34l3-24-19 13z", Theme.kitten)
         fill(c, "M25 30l-1-12 9 7zM67 30l1-12-9 7z", Theme.rose)
         ellipse(c, 46, 48, 30, 27, Theme.kitten)
@@ -240,6 +240,129 @@ enum Art {
         stroke(c, "M4 70c10-14 22 6 34-6s20 4 30-4 18 2 26-6", Theme.yarn, 4)
         ellipse(c, 24, 70, 9, 6, Theme.kitten)
         ellipse(c, 68, 70, 9, 6, Theme.kitten)
+        if let accessory { kittenAccessory(c, accessory, neck: CGPoint(x: 46, y: 70), crown: CGPoint(x: 46, y: 22), scale: 0.75) }
+    }
+
+    // MARK: - Sewing box (1.2)
+
+    /// Nine's needle from `a` (in the yarn) to `b` (the eye), dressed as the worn item.
+    static func needle(_ c: GraphicsContext, from a: CGPoint, to b: CGPoint, width lw: CGFloat, item: SewingItem?) {
+        let id = item?.id ?? "needle.steel"
+        let custom = id != "needle.steel"
+        let shaft = custom ? (item?.main ?? Theme.needle) : Theme.needle
+        let accent = custom ? (item?.accent ?? Theme.needle) : Theme.needle
+        var line = Path()
+        line.move(to: a)
+        line.addLine(to: b)
+        let thick = id == "needle.net" ? lw * 1.7 : lw
+        if id == "needle.net" {
+            c.stroke(line, with: .color(accent), style: StrokeStyle(lineWidth: thick * 1.35, lineCap: .round))
+        }
+        c.stroke(line, with: .color(shaft), style: StrokeStyle(lineWidth: thick, lineCap: .round))
+        if id == "needle.silver" || id == "needle.snowflake" {
+            c.stroke(line, with: .color(.white.opacity(0.7)), style: StrokeStyle(lineWidth: thick * 0.35, lineCap: .round))
+        }
+        // The eye sits just below the tip, along the needle.
+        let len = max(0.001, hypot(b.x - a.x, b.y - a.y))
+        let ux = (b.x - a.x) / len, uy = (b.y - a.y) / len
+        let eye = CGPoint(x: b.x - ux * lw * 1.1, y: b.y - uy * lw * 1.1)
+        let eyePath = Path(ellipseIn: CGRect(x: eye.x - lw * 0.75, y: eye.y - lw * 1.3, width: lw * 1.5, height: lw * 2.6))
+        c.stroke(eyePath, with: .color(accent), lineWidth: lw * 0.55)
+        let tip = CGPoint(x: b.x + ux * lw * 1.4, y: b.y + uy * lw * 1.4)
+        switch id {
+        case "needle.redbead":
+            circle(c, tip.x, tip.y, lw * 1.25, accent)
+            circle(c, tip.x - lw * 0.35, tip.y - lw * 0.35, lw * 0.35, .white.opacity(0.8))
+        case "needle.moon":
+            var moon = Path(ellipseIn: CGRect(x: tip.x - lw * 1.4, y: tip.y - lw * 1.4, width: lw * 2.8, height: lw * 2.8))
+            moon = moon.subtracting(Path(ellipseIn: CGRect(x: tip.x - lw * 0.7, y: tip.y - lw * 1.8, width: lw * 2.8, height: lw * 2.8)))
+            c.fill(moon, with: .color(accent))
+        case "needle.snowflake":
+            for k in 0..<3 {
+                let angle = Double(k) * .pi / 3
+                let dx = CGFloat(cos(angle)) * lw * 1.4
+                let dy = CGFloat(sin(angle)) * lw * 1.4
+                var spoke = Path()
+                spoke.move(to: CGPoint(x: tip.x - dx, y: tip.y - dy))
+                spoke.addLine(to: CGPoint(x: tip.x + dx, y: tip.y + dy))
+                c.stroke(spoke, with: .color(accent), style: StrokeStyle(lineWidth: lw * 0.45, lineCap: .round))
+            }
+        case "needle.brass", "needle.silver":
+            circle(c, tip.x, tip.y, lw * 0.7, accent)
+        default:
+            break
+        }
+    }
+
+    /// Düğüm's accessory, placed by neck and crown anchors of the drawing it sits on.
+    static func kittenAccessory(_ c: GraphicsContext, _ item: SewingItem, neck n: CGPoint, crown h: CGPoint, scale s: CGFloat) {
+        switch item.id {
+        case "kitten.ribbon":
+            var bow = Path()
+            bow.move(to: n)
+            bow.addLine(to: CGPoint(x: n.x - 14 * s, y: n.y - 8 * s))
+            bow.addLine(to: CGPoint(x: n.x - 14 * s, y: n.y + 8 * s))
+            bow.closeSubpath()
+            bow.move(to: n)
+            bow.addLine(to: CGPoint(x: n.x + 14 * s, y: n.y - 8 * s))
+            bow.addLine(to: CGPoint(x: n.x + 14 * s, y: n.y + 8 * s))
+            bow.closeSubpath()
+            c.fill(bow, with: .color(item.main))
+            c.stroke(bow, with: .color(item.accent), lineWidth: 1.5 * s)
+            circle(c, n.x, n.y, 4 * s, item.accent)
+        case "kitten.bell":
+            var collar = Path()
+            collar.move(to: CGPoint(x: n.x - 22 * s, y: n.y - 6 * s))
+            collar.addQuadCurve(to: CGPoint(x: n.x + 22 * s, y: n.y - 6 * s), control: CGPoint(x: n.x, y: n.y + 6 * s))
+            c.stroke(collar, with: .color(Theme.rose), style: StrokeStyle(lineWidth: 4 * s, lineCap: .round))
+            circle(c, n.x, n.y + 5 * s, 7 * s, item.main)
+            c.stroke(Path(ellipseIn: CGRect(x: n.x - 7 * s, y: n.y - 2 * s, width: 14 * s, height: 14 * s)),
+                     with: .color(item.accent), lineWidth: 1.5 * s)
+            circle(c, n.x, n.y + 8 * s, 1.6 * s, item.accent)
+        case "kitten.scarf":
+            var band = Path()
+            band.move(to: CGPoint(x: n.x - 26 * s, y: n.y - 6 * s))
+            band.addQuadCurve(to: CGPoint(x: n.x + 26 * s, y: n.y - 6 * s), control: CGPoint(x: n.x, y: n.y + 10 * s))
+            c.stroke(band, with: .color(item.main), style: StrokeStyle(lineWidth: 10 * s, lineCap: .round))
+            c.stroke(band, with: .color(item.accent), style: StrokeStyle(lineWidth: 2 * s, lineCap: .round, dash: [4 * s, 5 * s]))
+            var tail = Path()
+            tail.move(to: CGPoint(x: n.x + 14 * s, y: n.y))
+            tail.addLine(to: CGPoint(x: n.x + 22 * s, y: n.y + 22 * s))
+            c.stroke(tail, with: .color(item.main), style: StrokeStyle(lineWidth: 8 * s, lineCap: .round))
+        case "kitten.bowtie":
+            var tie = Path()
+            tie.move(to: n)
+            tie.addLine(to: CGPoint(x: n.x - 12 * s, y: n.y - 7 * s))
+            tie.addLine(to: CGPoint(x: n.x - 12 * s, y: n.y + 7 * s))
+            tie.closeSubpath()
+            tie.move(to: n)
+            tie.addLine(to: CGPoint(x: n.x + 12 * s, y: n.y - 7 * s))
+            tie.addLine(to: CGPoint(x: n.x + 12 * s, y: n.y + 7 * s))
+            tie.closeSubpath()
+            c.fill(tie, with: .color(item.main))
+            circle(c, n.x, n.y, 3.5 * s, item.accent)
+        case "kitten.crown":
+            var crown = Path()
+            crown.move(to: CGPoint(x: h.x - 18 * s, y: h.y + 6 * s))
+            crown.addLine(to: CGPoint(x: h.x - 20 * s, y: h.y - 12 * s))
+            crown.addLine(to: CGPoint(x: h.x - 9 * s, y: h.y - 3 * s))
+            crown.addLine(to: CGPoint(x: h.x, y: h.y - 16 * s))
+            crown.addLine(to: CGPoint(x: h.x + 9 * s, y: h.y - 3 * s))
+            crown.addLine(to: CGPoint(x: h.x + 20 * s, y: h.y - 12 * s))
+            crown.addLine(to: CGPoint(x: h.x + 18 * s, y: h.y + 6 * s))
+            crown.closeSubpath()
+            c.fill(crown, with: .color(item.main))
+            c.stroke(crown, with: .color(item.accent), style: StrokeStyle(lineWidth: 2 * s, dash: [3 * s, 2 * s]))
+            circle(c, h.x, h.y - 2 * s, 2.5 * s, item.accent)
+        default:
+            break
+        }
+    }
+
+    /// A board button in a set's colours (the number's ink keeps it readable).
+    static func buttonInk(for item: SewingItem?) -> Color {
+        guard let item else { return Theme.buttonText }
+        return item.isLight ? Theme.buttonText : .white
     }
 }
 
@@ -258,22 +381,22 @@ struct ArtView: View {
 }
 
 extension ArtView {
-    static func purl(mood: PurlMood = .normal, yarn: Yarn = .terracotta) -> ArtView {
-        ArtView(box: CGSize(width: 220, height: 170)) { Art.purl($0, mood: mood, yarn: yarn) }
+    static func purl(mood: PurlMood = .normal, yarn: Yarn = .terracotta, needle: SewingItem? = nil) -> ArtView {
+        ArtView(box: CGSize(width: 220, height: 170)) { Art.purl($0, mood: mood, yarn: yarn, needle: needle) }
     }
-    static func purlPeek(yarn: Yarn = .terracotta) -> ArtView {
-        ArtView(box: CGSize(width: 74, height: 60)) { Art.purlPeek($0, yarn: yarn) }
+    static func purlPeek(yarn: Yarn = .terracotta, needle: SewingItem? = nil) -> ArtView {
+        ArtView(box: CGSize(width: 74, height: 60)) { Art.purlPeek($0, yarn: yarn, needle: needle) }
     }
-    static func purlHappy(yarn: Yarn = .terracotta) -> ArtView {
-        ArtView(box: CGSize(width: 96, height: 72)) { Art.purlHappy($0, yarn: yarn) }
+    static func purlHappy(yarn: Yarn = .terracotta, needle: SewingItem? = nil) -> ArtView {
+        ArtView(box: CGSize(width: 96, height: 72)) { Art.purlHappy($0, yarn: yarn, needle: needle) }
     }
     static func nine() -> ArtView {
         ArtView(box: CGSize(width: 170, height: 170)) { Art.nine($0) }
     }
-    static func kitten(asleep: Bool = false, withYarn: Bool = true) -> ArtView {
-        ArtView(box: CGSize(width: 170, height: 170)) { Art.kitten($0, asleep: asleep, withYarn: withYarn) }
+    static func kitten(asleep: Bool = false, withYarn: Bool = true, accessory: SewingItem? = nil) -> ArtView {
+        ArtView(box: CGSize(width: 170, height: 170)) { Art.kitten($0, asleep: asleep, withYarn: withYarn, accessory: accessory) }
     }
-    static func kittenPeek() -> ArtView {
-        ArtView(box: CGSize(width: 96, height: 74)) { Art.kittenPeek($0) }
+    static func kittenPeek(accessory: SewingItem? = nil) -> ArtView {
+        ArtView(box: CGSize(width: 96, height: 74)) { Art.kittenPeek($0, accessory: accessory) }
     }
 }

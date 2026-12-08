@@ -20,6 +20,9 @@ struct PatchCompleteView: View {
     @Environment(\.requestReview) var requestReview
     @State var landed = false
 
+    /// The chapter screen follows a chapter's last patch and shows the new pieces there.
+    private var holdsSewingForChapter: Bool { !isDaily && Chapter.isLastPatch(level) }
+
     private var isDaily: Bool {
         if case .daily = session { return true }
         return false
@@ -117,6 +120,12 @@ struct PatchCompleteView: View {
                     }
                 }
 
+                if !progress.newSewing.isEmpty && !holdsSewingForChapter {
+                    SewingRewardCard()
+                        .padding(.top, 12)
+                        .transition(.opacity.combined(with: .move(edge: .bottom)))
+                }
+
                 Spacer(minLength: 12)
 
                 HStack(spacing: 12) {
@@ -131,6 +140,10 @@ struct PatchCompleteView: View {
         }
         .background(Theme.paper.ignoresSafeArea())
         .sheet(isPresented: $showNoAds) { NoAdsView() }
+        .onDisappear {
+            // Pieces are announced on one screen only; a chapter's last patch hands them to the chapter screen.
+            if !progress.newSewing.isEmpty && !holdsSewingForChapter { progress.newSewing = SewingUpdate() }
+        }
         .onAppear {
             if isDaily {
                 offerReminder = !Reminders.wasAsked && !Reminders.isOn && !Ads.screenshotMode
@@ -187,7 +200,7 @@ struct PatchCompleteView: View {
             )
             .rotationEffect(.degrees(-2))
             .overlay(alignment: .bottomTrailing) {
-                ArtView.purlHappy(yarn: progress.yarn)
+                ArtView.purlHappy(yarn: progress.yarn, needle: progress.equipped(.needle))
                     .frame(width: 96, height: 72)
                     .offset(x: 22, y: 40)
             }
@@ -297,6 +310,7 @@ struct ChapterCompleteView: View {
     let chapter: Chapter
     let onContinue: () -> Void
 
+    @EnvironmentObject private var progress: ProgressStore
     @Environment(\.requestReview) var requestReview
 
     var body: some View {
@@ -314,7 +328,7 @@ struct ChapterCompleteView: View {
 
                 QuiltView(chapter: chapter, nextLevel: chapter.lastLevel + 1, cell: 46, gap: 5)
                     .overlay(alignment: .top) {
-                        ArtView.kitten(asleep: true, withYarn: false)
+                        ArtView.kitten(asleep: true, withYarn: false, accessory: progress.equipped(.kitten))
                             .frame(width: 96, height: 96)
                             .offset(y: -58)
                     }
@@ -344,6 +358,11 @@ struct ChapterCompleteView: View {
                 .padding(.horizontal, 32)
                 .padding(.top, 18)
 
+                if !progress.newSewing.isEmpty {
+                    SewingRewardCard()
+                        .padding(.top, 16)
+                }
+
                 Button("Start the next quilt", action: onContinue)
                     .buttonStyle(PrimaryButtonStyle())
                     .padding(.horizontal, 24)
@@ -353,6 +372,9 @@ struct ChapterCompleteView: View {
             .frame(maxWidth: .infinity)
         }
         .background(Theme.paper.ignoresSafeArea())
+        .onDisappear {
+            if !progress.newSewing.isEmpty { progress.newSewing = SewingUpdate() }
+        }
         .onAppear {
             #if DEBUG
             if UserDefaults.standard.string(forKey: "seedState") != nil { return }
@@ -361,5 +383,60 @@ struct ChapterCompleteView: View {
                 DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { requestReview() }
             }
         }
+    }
+}
+
+/// New sewing box pieces from the last level or daily patch (1.2), with Wear and Later.
+/// Backfilled pieces never show here.
+struct SewingRewardCard: View {
+    @EnvironmentObject private var progress: ProgressStore
+
+    var body: some View {
+        let update = progress.newSewing
+        let first = update.items.first
+        return HStack(spacing: 10) {
+            if let first {
+                SewingIcon(item: first).frame(width: 40, height: 40)
+            } else {
+                Image(systemName: "gift").foregroundStyle(Theme.yarnDark).frame(width: 40, height: 40)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text("New in the sewing box")
+                    .font(Theme.ui(11, .heavy))
+                    .foregroundStyle(Theme.quiet)
+                if let first {
+                    Text(update.items.count == 1 ? first.displayName : String(localized: "\(update.items.count) new pieces"))
+                        .font(Theme.ui(14, .heavy))
+                        .foregroundStyle(Theme.ink)
+                }
+                if update.bonusNeedles > 0 {
+                    Text("+\(update.bonusNeedles) needles · set complete")
+                        .font(Theme.ui(12, .bold))
+                        .foregroundStyle(Theme.sewn)
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            Spacer(minLength: 4)
+            if let first, update.items.count == 1, first.slot.isWearable {
+                Button("Wear") {
+                    progress.equip(first, in: first.slot)
+                    Track.collectionEquipped(first.id)
+                    withAnimation { progress.newSewing = SewingUpdate() }
+                }
+                .font(Theme.ui(13, .heavy))
+                .foregroundStyle(Theme.sewn)
+            }
+            Button("Later") {
+                withAnimation { progress.newSewing = SewingUpdate() }
+            }
+            .font(Theme.ui(13, .bold))
+            .foregroundStyle(Theme.quiet)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.horizontal, 28)
+        .onAppear { Track.collectionUnlocked(update.items.map(\.id)) }
     }
 }

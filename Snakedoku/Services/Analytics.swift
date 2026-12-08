@@ -101,6 +101,18 @@ enum Track {
         Analytics.signal("Purchase.noAds", ["step": step])
     }
 
+    static func collectionOpened(tab: String, owned: Int) {
+        Analytics.signal("Collection.opened", ["tab": tab, "owned": "\(owned)"])
+    }
+
+    static func collectionUnlocked(_ items: [String]) {
+        for item in items { Analytics.signal("Collection.unlocked", ["item": item]) }
+    }
+
+    static func collectionEquipped(_ item: String) {
+        Analytics.signal("Collection.equipped", ["item": item])
+    }
+
     static func reminderAnswered(accepted: Bool) {
         Analytics.signal("Reminder.answered", ["accepted": accepted ? "true" : "false"])
     }

@@ -29,6 +29,50 @@ struct HomeView: View {
     private var chapter: Chapter { Chapter(level: nextLevel) }
     private var stitched: Int { max(0, min(Chapter.size, nextLevel - chapter.firstLevel)) }
 
+    /// One note for players whose earlier progress already earned pieces (1.2 upgrade).
+    private var waitingCard: some View {
+        let update = progress.waitingInBox
+        return HStack(spacing: 10) {
+            if let first = update.items.first {
+                SewingIcon(item: first).frame(width: 40, height: 40)
+            }
+            VStack(alignment: .leading, spacing: 2) {
+                Text("New: Nine's sewing box")
+                    .font(Theme.ui(11, .heavy))
+                    .foregroundStyle(Theme.quiet)
+                Text("\(update.items.count) pieces are waiting for you")
+                    .font(Theme.ui(14, .heavy))
+                    .foregroundStyle(Theme.ink)
+                if update.bonusNeedles > 0 {
+                    Text("+\(update.bonusNeedles) needles · set complete")
+                        .font(Theme.ui(12, .bold))
+                        .foregroundStyle(Theme.sewn)
+                }
+            }
+            .lineLimit(1)
+            .minimumScaleFactor(0.8)
+            Spacer(minLength: 4)
+            Button("Open") {
+                routes.append(.threads)
+            }
+            .font(Theme.ui(13, .heavy))
+            .foregroundStyle(Theme.sewn)
+            Button {
+                withAnimation { progress.waitingInBox = SewingUpdate() }
+            } label: {
+                Image(systemName: "xmark")
+                    .font(.system(size: 12, weight: .bold))
+                    .foregroundStyle(Theme.quiet)
+                    .frame(width: 28, height: 28)
+            }
+            .accessibilityLabel(Text("Close"))
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .padding(.horizontal, 24)
+    }
+
     var body: some View {
         NavigationStack(path: $routes) {
             ScrollView {
@@ -36,7 +80,19 @@ struct HomeView: View {
                     topBar
                     header
                     quilt
+                    if progress.sewingComplete {
+                        // Signed under the quilt's right corner, like a finished piece.
+                        NineSignature()
+                            .frame(maxWidth: .infinity, alignment: .trailing)
+                            .padding(.horizontal, 44)
+                            .padding(.top, 6)
+                    }
                     progressLine
+                    if !progress.waitingInBox.isEmpty {
+                        waitingCard
+                            .padding(.top, 14)
+                            .transition(.opacity)
+                    }
                     Button("Stitch · Level \(nextLevel)") {
                         routes.append(.level(nextLevel))
                     }
@@ -55,7 +111,11 @@ struct HomeView: View {
                         } label: {
                             HStack(spacing: 8) {
                                 SpoolIcon(full: true, size: 22, yarn: progress.yarn)
-                                Text("Threads")
+                                Text("Sewing box")
+                                if !progress.unseenSewing.isEmpty {
+                                    Circle().fill(Theme.rose).frame(width: 9, height: 9)
+                                        .accessibilityLabel(Text("\(progress.unseenSewing.count) new pieces"))
+                                }
                             }
                         }
                         .buttonStyle(SecondaryButtonStyle())
@@ -144,7 +204,7 @@ struct HomeView: View {
     private var quilt: some View {
         QuiltView(chapter: chapter, nextLevel: nextLevel)
             .overlay(alignment: .topTrailing) {
-                ArtView.purlPeek(yarn: progress.yarn)
+                ArtView.purlPeek(yarn: progress.yarn, needle: progress.equipped(.needle))
                     .frame(width: 74, height: 60)
                     .offset(x: 26, y: -40)
             }
@@ -191,6 +251,7 @@ struct AlbumView: View {
 
     var body: some View {
         let current = Chapter(level: progress.data.level)
+        ScrollViewReader { reader in
         ScrollView {
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
@@ -210,12 +271,22 @@ struct AlbumView: View {
                 }
 
                 sectionTitle("Daily quilts")
+                    .id("daily")
                 ForEach(MonthQuilt.months(with: progress.data.daily)) { month in
                     monthRow(month)
                 }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 30)
+        }
+        .onAppear {
+            #if DEBUG
+            // CI shots: -albumScroll daily
+            if UserDefaults.standard.string(forKey: "albumScroll") == "daily" {
+                DispatchQueue.main.asyncAfter(deadline: .now() + 0.4) { reader.scrollTo("daily", anchor: .top) }
+            }
+            #endif
+        }
         }
         .background(Theme.paper.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
@@ -283,7 +354,8 @@ struct AlbumView: View {
                     }
                 }
             }
-            MonthQuiltView(month: month, results: progress.data.daily, todayKey: todayKey, cell: 38, gap: 4)
+            MonthQuiltView(month: month, results: progress.data.daily, todayKey: todayKey, cell: 38, gap: 4,
+                           thimbles: todayKey.hasPrefix(month.id) ? SewingBox.items(in: .thimble).filter(progress.owns) : [])
                 .frame(maxWidth: .infinity)
         }
         .padding(.top, 18)
@@ -449,5 +521,22 @@ struct HowToPlayView: View {
                 .foregroundStyle(Theme.ink)
                 .fixedSize(horizontal: false, vertical: true)
         }
+    }
+}
+
+/// Stitched under the home quilt once all 28 sewing box pieces are collected (1.2).
+struct NineSignature: View {
+    var body: some View {
+        VStack(alignment: .leading, spacing: 1) {
+            Text(verbatim: "Nine")
+                .font(.custom("SnellRoundhand-Bold", size: 22))
+                .foregroundStyle(Theme.sewn)
+            Capsule()
+                .stroke(Theme.sewn, style: StrokeStyle(lineWidth: 1.6, dash: [4, 3]))
+                .frame(width: 52, height: 2)
+        }
+        .rotationEffect(.degrees(-6))
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text("Nine's signature"))
     }
 }
