@@ -168,6 +168,9 @@ jobs:
           shot 43-wedding1 7 -seedState sample -screen memory -level 144 -memoryFrame 0
           shot 44-wedding2 7 -seedState sample -screen memory -level 144 -memoryFrame 1
           shot 45-wedding3 7 -seedState sample -screen memory -level 144 -memoryFrame 2
+          # App Store In-App Event artwork (cropped to 1920x1080 and 1080x1920 afterwards)
+          shot 90-event-details 5 -seedState sample -eventLayout details
+          shot 91-event-card 5 -seedState sample -eventLayout card
           # chapters 7-10
           shot 46-moving1 7 -seedState sample -screen memory -level 168 -memoryFrame 0
           shot 47-moving2 7 -seedState sample -screen memory -level 168 -memoryFrame 1

@@ -10,11 +10,23 @@ struct SnakedokuApp: App {
 
     var body: some Scene {
         WindowGroup {
-            HomeView(initialRoutes: SnakedokuApp.debugRoutes(), prologue: SnakedokuApp.debugPrologue(),
-                     settings: SnakedokuApp.debugSettings())
-                .environmentObject(progress)
-                .preferredColorScheme(.light)
+            #if DEBUG
+            if let layout = UserDefaults.standard.string(forKey: "eventLayout") {
+                EventArtView(landscape: layout == "card")
+            } else {
+                home
+            }
+            #else
+            home
+            #endif
         }
+    }
+
+    private var home: some View {
+        HomeView(initialRoutes: SnakedokuApp.debugRoutes(), prologue: SnakedokuApp.debugPrologue(),
+                 settings: SnakedokuApp.debugSettings())
+            .environmentObject(progress)
+            .preferredColorScheme(.light)
     }
 
     /// Debug launch arguments for CI screenshots:
@@ -23,6 +35,7 @@ struct SnakedokuApp: App {
     ///   -memoryFrame N, -prologueScene N
     ///   -sewingTab threads|needles|buttons|thimbles|kitten, -wear id,id|all, -demoNewPiece id
     ///   -level N
+    ///   -eventLayout card|details (App Store In-App Event artwork, no UI)
     private static func makeProgress() -> ProgressStore {
         #if DEBUG
         let defaults = UserDefaults.standard
