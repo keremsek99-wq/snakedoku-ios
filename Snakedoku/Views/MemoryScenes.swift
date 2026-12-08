@@ -911,16 +911,18 @@ enum Memories {
         c.fill(Path(CGRect(x: 0, y: 0, width: 340, height: 200)),
                with: .linearGradient(Gradient(colors: [Color(hex: 0x8C6BA8), Color(hex: 0xF2C39B)]),
                                      startPoint: .zero, endPoint: CGPoint(x: 0, y: 200)))
-        Art.circle(c, 250, 186, 22, Color(hex: 0xF9D27A))
+        Art.circle(c, 262, 186, 22, Color(hex: 0xF9D27A))
         Art.fill(c, "M0 196c60-14 120-14 180-4s110 10 160-2v150H0z", Color(hex: 0x9DB4A0))
-        Art.fill(c, "M180 192h8l70 148H110z", Color(hex: 0xC9C1B2))
+        // The road runs off to the right of the fence, into the sunset.
+        Art.fill(c, "M256 192h8l76 148H190z", Color(hex: 0xC9C1B2))
         // The van, smaller and smaller down the road.
         let k = 0.34 - 0.16 * CGFloat(t)
         let wheels = 252 - 46 * CGFloat(t)
-        van(Art.place(c, 184 - 100 * k, wheels - 120 * k, k), open: false)
+        let roadX = 260 + (wheels - 196) * 0.03
+        van(Art.place(c, roadX - 100 * k, wheels - 120 * k, k), open: false)
         // Nine and Ada at the fence; Ada waves.
-        Art.nine(Art.place(c, -16, 118, 0.98))
-        let ada = Art.place(c, 118, 170, 0.68)
+        Art.nine(Art.place(c, -24, 118, 0.98))
+        let ada = Art.place(c, 96, 170, 0.68)
         Art.ada(ada)
         let wave = CGFloat(sin(t * .pi * 4)) * 10
         Art.stroke(ada, "M112 136L\(Int(134 + wave)) 92", Color(hex: 0xD98C8C), 12)
