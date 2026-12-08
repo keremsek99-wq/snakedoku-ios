@@ -582,21 +582,21 @@ enum Memories {
     static func bakeryOven(_ c: GraphicsContext, _ t: Double) {
         c.fill(Path(CGRect(x: 0, y: 0, width: 340, height: 340)), with: .color(Color(hex: 0xF3E1C6)))
         // Brick oven with a fire inside.
-        Art.fill(c, "M158 276V170c0-64 168-64 168 0v106z", Color(hex: 0xB65A3F))
-        Art.stroke(c, "M158 200h168M158 236h168M200 170v30M260 150v50M230 200v36M290 200v36M200 236v40M260 236v40",
+        Art.fill(c, "M150 276V176c0-58 150-58 150 0v100z", Color(hex: 0xB65A3F))
+        Art.stroke(c, "M150 204h150M150 238h150M190 176v28M240 150v54M215 204v34M270 204v34M190 238v38M250 238v38",
                    Color(hex: 0x9A4530), 2)
-        Art.fill(c, "M206 276v-46c0-36 72-36 72 0v46z", Color(hex: 0x2B1A14))
+        Art.fill(c, "M190 276v-42c0-32 64-32 64 0v42z", Color(hex: 0x2B1A14))
         let flicker = CGFloat(sin(t * .pi * 6)) * 3
-        Art.ellipse(c, 242, 264, 26, 10 + flicker, Color(hex: 0xF2A33A))
-        Art.ellipse(c, 242, 266, 14, 6, Color(hex: 0xF9D27A))
+        Art.ellipse(c, 222, 264, 24, 10 + flicker, Color(hex: 0xF2A33A))
+        Art.ellipse(c, 222, 266, 13, 6, Color(hex: 0xF9D27A))
         // Auntie with the peel; the loaf slides out as the frame plays.
         auntie(Art.place(c, -14, 118, 0.92))
-        Art.stroke(c, "M110 246L214 260", Theme.wood, 6)
-        let out = CGFloat(t) * 26
-        Art.ellipse(c, 226 - out, 262 + out * 0.1, 22, 6, Theme.wood)
-        loaf(c, 226 - out, 254 + out * 0.1, 0.9)
-        // Ada watching from the right.
-        Art.ada(Art.place(c, 250, 180, 0.55))
+        Art.stroke(c, "M110 246L196 260", Theme.wood, 6)
+        let out = CGFloat(t) * 24
+        Art.ellipse(c, 210 - out, 262 + out * 0.1, 20, 6, Theme.wood)
+        loaf(c, 210 - out, 254 + out * 0.1, 0.85)
+        // Ada beside the oven, watching.
+        Art.ada(Art.place(c, 262, 190, 0.5))
         // Counter with yesterday's loaves and a dusting of flour.
         c.fill(Path(CGRect(x: 0, y: 276, width: 340, height: 64)), with: .color(Color(hex: 0xA97452)))
         c.fill(Path(CGRect(x: 0, y: 272, width: 340, height: 10)), with: .color(Theme.wood))
@@ -774,18 +774,24 @@ enum Memories {
         }
         stringLights(c, t, CGPoint(x: -10, y: 70), CGPoint(x: 350, y: 70), sag: 50, count: 13,
                      colors: [Color(hex: 0xF9E08B), Color(hex: 0xE89F8C), Color(hex: 0xFFF3E0)])
-        // Wooden dance floor.
-        c.fill(Path(CGRect(x: 0, y: 270, width: 340, height: 70)), with: .color(Color(hex: 0xA97452)))
-        Art.stroke(c, "M0 292h340M0 316h340M60 270v22M150 270v22M240 270v22M100 292v24M200 292v24M300 292v24",
+        // Dance floor, seen past the edge of a guests' table.
+        c.fill(Path(CGRect(x: 0, y: 244, width: 340, height: 96)), with: .color(Color(hex: 0xA97452)))
+        Art.stroke(c, "M0 262h340M170 244L-60 340M170 244L60 340M170 244L170 340M170 244L280 340M170 244L400 340",
                    Color(hex: 0x8C5A3C), 2)
         // Nine and Grandpa sway towards each other.
         let sway = sin(t * .pi * 2) * 4
-        Art.nine(swaying(c, 48, 124, 0.98, 6 + sway))
-        Art.dede(swaying(c, 136, 120, 0.98, -6 + sway))
-        // Front of the floor hides where they stand.
-        c.fill(Path(CGRect(x: 0, y: 276, width: 340, height: 64)), with: .color(Color(hex: 0xA97452)))
-        Art.stroke(c, "M0 300h340M0 322h340M40 276v24M130 276v24M220 276v24M310 276v24M90 300v22M180 300v22M270 300v22",
-                   Color(hex: 0x8C5A3C), 2)
+        Art.nine(swaying(c, 48, 120, 0.98, 6 + sway))
+        Art.dede(swaying(c, 136, 116, 0.98, -6 + sway))
+        c.fill(Path(CGRect(x: 0, y: 280, width: 340, height: 60)), with: .color(Color(hex: 0xFBF7F0)))
+        Art.stroke(c, "M0 281h340", Color(hex: 0xE3DCCF), 3)
+        Art.stroke(c, "M0 300h340", rosePink, 6)
+        for x in [44.0, 92] {
+            c.fill(Path(CGRect(x: CGFloat(x) - 4, y: 254, width: 8, height: 28)), with: .color(Color(hex: 0xFFF3E0)))
+            var flame = c
+            flame.opacity = 0.75 + 0.25 * abs(sin(t * .pi * 4 + x))
+            Art.ellipse(flame, CGFloat(x), 248, 4, 7, Color(hex: 0xF9D27A))
+        }
+        teaGlass(c, 140, 250, 0.8)
         // Musical notes drifting up.
         for i in 0..<3 {
             let rise = CGFloat((Double(i) / 3 + t * 0.5).truncatingRemainder(dividingBy: 1))
@@ -797,7 +803,7 @@ enum Memories {
             Art.circle(note, x - 3, y, 3.5, Theme.thread)
             Art.circle(note, x + 7, y - 3, 3.5, Theme.thread)
         }
-        Art.kitten(Art.place(c, 234, 254, 0.42), withYarn: false, accessory: SewingBox.find("kitten.bowtie"))
+        Art.kitten(Art.place(c, 226, 222, 0.42), withYarn: false, accessory: SewingBox.find("kitten.bowtie"))
     }
 
 }
