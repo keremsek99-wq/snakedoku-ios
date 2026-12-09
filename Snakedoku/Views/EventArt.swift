@@ -41,17 +41,27 @@ enum EventArt {
         let moon = SewingBox.find("needle.moon")
         let crown = SewingBox.find("kitten.crown")
         if landscape {
-            // Box left of centre, Purl on the right with Düğüm below. The lower band stays quiet for the title.
-            let k = safe.height * 0.62 / 300
-            sewingBox(Art.place(c, safe.minX + safe.width * 0.08, safe.minY + safe.height * 0.12, k))
-            Art.purl(Art.place(c, safe.minX + safe.width * 0.60, safe.minY + safe.height * 0.08, k * 1.25), needle: moon)
-            Art.kitten(Art.place(c, safe.minX + safe.width * 0.63, safe.minY + safe.height * 0.38, k), withYarn: true, accessory: crown)
+            // The App Store puts a round button in the top-right corner and the title over the
+            // bottom third, so Purl's head sits right of centre and everything stays above 62 %.
+            let k = safe.height * 0.55 / 300
+            sewingBox(Art.place(c, safe.minX + safe.width * 0.06, safe.minY + safe.height * 0.06, k))
+            let s = k * 1.15
+            Art.purl(Art.place(c, safe.minX + safe.width * 0.80 - 180 * s, safe.minY + safe.height * 0.30 - 46 * s, s),
+                     needle: moon)
+            let kk = k * 0.85
+            Art.kitten(Art.place(c, safe.minX + safe.width * 0.70, safe.minY + safe.height * 0.62 - 160 * kk, kk),
+                       withYarn: true, accessory: crown)
         } else {
-            // Purl resting on the open box, Düğüm in front; the blurred bottom third stays quiet.
-            let k = safe.width * 0.84 / 400
-            Art.purl(Art.place(c, safe.minX + safe.width * 0.16, safe.minY + safe.height * 0.08, k * 1.2), needle: moon)
-            sewingBox(Art.place(c, safe.minX + safe.width * 0.08, safe.minY + safe.height * 0.30, k))
-            Art.kitten(Art.place(c, safe.minX + safe.width * 0.60, safe.minY + safe.height * 0.58, k * 0.8), withYarn: true, accessory: crown)
+            // The details page blurs the lower half under the text: Purl climbs out of the box and
+            // Düğüm sits on the lid, all above 52 %.
+            let s = safe.width * 0.84 / 400 * 1.1
+            Art.purl(Art.place(c, safe.minX + safe.width * 0.20, safe.minY + safe.height * 0.04, s), needle: moon)
+            let k = safe.width * 0.72 / 400
+            let boxTop = safe.minY + safe.height * 0.22
+            sewingBox(Art.place(c, safe.minX + (safe.width - 400 * k) / 2, boxTop, k))
+            let kk = safe.width * 0.21 / 170
+            Art.kitten(Art.place(c, safe.minX + safe.width * 0.68, boxTop + 6 * k - 160 * kk, kk),
+                       withYarn: false, accessory: crown)
         }
     }
 
