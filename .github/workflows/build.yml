@@ -181,6 +181,10 @@ jobs:
           shot 55-home1 7 -seedState sample -screen memory -level 240 -memoryFrame 0
           shot 56-home2 7 -seedState sample -screen memory -level 240 -memoryFrame 1
           shot 57-home3 7 -seedState sample -screen memory -level 240 -memoryFrame 2
+          # 1.2 ad pacing: the one-time "Remove ads" card under the quilt row.
+          shot 58-patch-offer 9 -seedState sample -screen patch -level 64 -noAdsOffer YES
+          shot 59-patch-offer-de 9 -seedState sample -screen patch -level 64 -noAdsOffer YES -AppleLanguages "(de)" -AppleLocale de_DE
+          shot 60-patch-offer-tr 9 -seedState sample -screen patch -level 64 -noAdsOffer YES -AppleLanguages "(tr)" -AppleLocale tr_TR
           # 1.1 localization: the busiest screens in every language.
           for lang in tr de fr es ja ko; do
             case $lang in

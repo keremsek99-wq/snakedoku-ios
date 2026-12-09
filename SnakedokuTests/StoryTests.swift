@@ -215,10 +215,21 @@ final class TutorialTests: XCTestCase {
 
 final class MonetizationTests: XCTestCase {
     func testInterstitialPolicy() {
-        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 10, noAds: false, secondsSinceLast: 600))
-        XCTAssertTrue(AdPolicy.interstitialAllowed(level: 11, noAds: false, secondsSinceLast: 120))
-        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 11, noAds: false, secondsSinceLast: 119))
-        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 50, noAds: true, secondsSinceLast: 600))
+        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 10, noAds: false, secondsSinceLast: 600, levelsSinceLast: 5))
+        XCTAssertTrue(AdPolicy.interstitialAllowed(level: 11, noAds: false, secondsSinceLast: 120, levelsSinceLast: 2))
+        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 11, noAds: false, secondsSinceLast: 119, levelsSinceLast: 2))
+        // Slow levels: two minutes pass within one level, but the second level is still owed.
+        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 40, noAds: false, secondsSinceLast: 600, levelsSinceLast: 1))
+        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 50, noAds: true, secondsSinceLast: 600, levelsSinceLast: 5))
+    }
+
+    func testInterstitialPreloadAndFreshness() {
+        XCTAssertFalse(AdPolicy.preloadsInterstitial(level: 9, noAds: false))
+        XCTAssertTrue(AdPolicy.preloadsInterstitial(level: 10, noAds: false))
+        XCTAssertFalse(AdPolicy.preloadsInterstitial(level: 30, noAds: true))
+        let loaded = Date(timeIntervalSince1970: 0)
+        XCTAssertTrue(AdPolicy.isFresh(loadedAt: loaded, now: loaded.addingTimeInterval(54 * 60)))
+        XCTAssertFalse(AdPolicy.isFresh(loadedAt: loaded, now: loaded.addingTimeInterval(55 * 60)))
     }
 
     func testLeaderboardScore() {

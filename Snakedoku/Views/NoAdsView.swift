@@ -2,6 +2,8 @@ import SwiftUI
 
 /// The one-time purchase that turns off ads between levels.
 struct NoAdsView: View {
+    /// Where the player came from, for the purchase funnel: patch, offer, settings.
+    var source = "settings"
     @ObservedObject var store = Store.shared
     @Environment(\.dismiss) var dismiss
 
@@ -94,7 +96,7 @@ struct NoAdsView: View {
         .frame(maxWidth: .infinity)
         .background(Theme.paper.ignoresSafeArea())
         .task { await store.refresh() }
-        .onAppear { Track.noAds("opened") }
+        .onAppear { Track.noAds("opened", source: source) }
     }
 
     private func point(_ symbol: String, _ text: LocalizedStringKey) -> some View {

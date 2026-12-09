@@ -144,7 +144,11 @@ struct GameView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
-        .onAppear(perform: prepare)
+        .onAppear {
+            ads.gameOnScreen = true
+            prepare()
+        }
+        .onDisappear { ads.gameOnScreen = false }
         .onChange(of: scenePhase) { _, phase in
             if phase != .active { saveRun() }
         }
@@ -360,9 +364,9 @@ struct GameView: View {
             reward()
             return
         }
-        ads.showRewarded { earned in
-            Track.rewardedAd(reward: kind, result: earned ? "earned" : "closed")
-            if earned { reward() }
+        ads.showRewarded { result in
+            Track.rewardedAd(reward: kind, result: result.rawValue)
+            if result == .earned { reward() }
         }
     }
 
@@ -372,6 +376,7 @@ struct GameView: View {
         guard !prepared else { return }
         prepared = true
         if !isDaily && levelNumber > 3 { ads.prepareIfNeeded() }
+        if !isDaily { ads.levelOpened(levelNumber, noAds: store.noAds) }
         switch session {
         case .levels:
             Track.levelStarted(levelNumber, tier: puzzle.tier.rawValue)
@@ -606,7 +611,16 @@ struct GameView: View {
         }
         playTune(startingIn: 0.05, spread: revealDuration)
         DispatchQueue.main.asyncAfter(deadline: .now() + revealDuration + 0.7) {
-            withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { showPatch = true }
+            let showCard = {
+                withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { showPatch = true }
+            }
+            // An interstitial comes here, before the patch card and its Next button, once
+            // the tune has played. Never after a chapter's last patch or a daily.
+            if case .levels = session, !Chapter.isLastPatch(levelNumber) {
+                ads.interstitialThen(level: levelNumber, noAds: store.noAds, showCard)
+            } else {
+                showCard()
+            }
         }
     }
 
@@ -633,15 +647,13 @@ struct GameView: View {
             }
             return
         }
-        let finished = levelNumber
-        ads.interstitialThen(level: finished, noAds: store.noAds) {
-            load(level: finished + 1)
-        }
+        load(level: levelNumber + 1)
     }
 
     private func load(level: Int) {
         guard let nextPuzzle = PackStore.shared.level(level) else { return }
         if level > 3 { ads.prepareIfNeeded() }
+        ads.levelOpened(level, noAds: store.noAds)
         levelNumber = level
         board = PathBoard(puzzle: nextPuzzle)
         spools = GameView.spoolsPerLevel
