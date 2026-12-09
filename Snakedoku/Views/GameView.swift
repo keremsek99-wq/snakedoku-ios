@@ -41,6 +41,14 @@ struct GameView: View {
     /// When no ad is available, Nine hands over one spare spool per level.
     @State private var spareSpoolUsed = false
     @State private var tangles = 0
+    /// Earlier lines, newest last, so Undo takes back a whole move: a drag, a cut,
+    /// a needle hint or a restart. Cleared when a level (re)starts from scratch.
+    @State private var history: [[Int]] = []
+    /// The line when the current touch began.
+    @State private var touchStartLine: [Int]? = nil
+    /// A touch that lands on the line (not on its end) cuts it only once the finger
+    /// moves on to another hole, so a brushed finger never wipes the line.
+    @State private var pendingCut: Int? = nil
 
     static let spoolsPerLevel = 3
     private let revealDuration = 1.6
@@ -217,10 +225,7 @@ struct GameView: View {
                   flashCell: flashCell, mood: mood, yarn: progress.yarn,
                   needle: progress.equipped(.needle), buttons: progress.equipped(.buttons), guide: guide,
                   onTouch: { cell, first in touch(cell, first: first) },
-                  onRelease: {
-                      tracking = false
-                      saveRun()
-                  })
+                  onRelease: release)
             .padding(.horizontal, 20)
             .overlay(alignment: .topTrailing) {
                 if kittenVisible {
@@ -238,7 +243,7 @@ struct GameView: View {
             RoundControl(label: "Undo", action: undo) {
                 Image(systemName: "arrow.uturn.backward").font(.system(size: 22, weight: .semibold))
             }
-            .disabled(locked || board.path.count <= 1)
+            .disabled(locked || (board.path.count <= 1 && history.isEmpty))
             RoundControl(label: "Needle hint, \(progress.data.needles) left",
                          badge: progress.data.needles > 0 ? "\(progress.data.needles)" : "+",
                          action: hint) {
@@ -297,6 +302,8 @@ struct GameView: View {
             }
             Button("Try again") {
                 Track.outOfSpools(level: levelNumber, choice: "retry")
+                // A fresh start: Undo must not bring the old line back with full spools.
+                history = []
                 board.reset()
                 spools = GameView.spoolsPerLevel
                 hintCells = []
@@ -439,8 +446,16 @@ struct GameView: View {
     private func touch(_ cell: Int, first: Bool) {
         guard !locked else { return }
         if first {
-            // A new touch starts on the line (cuts back to it) or right next to the head.
-            if board.contains(cell) || puzzle.canStep(from: board.head, to: cell) {
+            touchStartLine = board.path
+            pendingCut = nil
+            if board.contains(cell) && cell != board.head {
+                // Landing on the line does nothing yet; moving on from here cuts it.
+                tracking = true
+                pendingCut = cell
+                return
+            }
+            // Otherwise a touch starts at the head or right next to it.
+            if cell == board.head || puzzle.canStep(from: board.head, to: cell) {
                 tracking = true
             } else {
                 tracking = false
@@ -448,7 +463,27 @@ struct GameView: View {
             }
         }
         guard tracking else { return }
+        if let cut = pendingCut {
+            guard cell != cut else { return }
+            pendingCut = nil
+            board.move(to: cut)
+        }
         follow(to: cell)
+    }
+
+    private func release() {
+        tracking = false
+        pendingCut = nil
+        if let start = touchStartLine, start != board.path { remember(start) }
+        touchStartLine = nil
+        saveRun()
+    }
+
+    /// Keeps a line Undo can return to (the last 60 moves).
+    private func remember(_ line: [Int]) {
+        guard history.last != line else { return }
+        history.append(line)
+        if history.count > 60 { history.removeFirst(history.count - 60) }
     }
 
     /// Walks the head toward the finger one cell at a time, so fast drags don't skip cells.
@@ -547,13 +582,23 @@ struct GameView: View {
         }
     }
 
+    /// Takes back the last whole move. A line restored from an earlier session has no
+    /// history yet, so Undo then removes one hole at a time.
     private func undo() {
-        board.undo()
+        let before = board.path.count
+        if let previous = history.popLast() {
+            board.restore(previous)
+        } else {
+            board.undo()
+        }
+        Track.undo(level: isDaily ? nil : levelNumber, holes: board.path.count - before)
         hintCells = []
         saveRun()
     }
 
+    /// Restart can be undone like any other move.
     private func restart() {
+        remember(board.path)
         board.reset()
         hintCells = []
         saveRun()
@@ -568,6 +613,7 @@ struct GameView: View {
         }
         Track.needleUsed(level: isDaily ? nil : levelNumber)
         hintsUsed += 1
+        remember(board.path)
         let added = board.applyHint(steps: 3)
         hintCells = Set(added)
         Haptics.number()
@@ -656,6 +702,9 @@ struct GameView: View {
         ads.levelOpened(level, noAds: store.noAds)
         levelNumber = level
         board = PathBoard(puzzle: nextPuzzle)
+        history = []
+        touchStartLine = nil
+        pendingCut = nil
         spools = GameView.spoolsPerLevel
         spareSpoolUsed = false
         tangles = 0

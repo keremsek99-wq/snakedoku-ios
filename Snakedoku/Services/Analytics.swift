@@ -37,12 +37,13 @@ enum Analytics {
 /// Signal names and parameters in one place, so the dashboard queries stay stable.
 ///
 /// Budget: TelemetryDeck's free plan counts every event, so the chatty per-level
-/// events (start, finish, tangle, needle) go out only for the first 30 levels, where
-/// the onboarding funnel lives, and for every 10th level after that. Rare, decisive
+/// events (start, finish, tangle, needle, undo) go out for the first 100 levels, where
+/// the onboarding funnel and the early difficulty curve live, and for every 10th level
+/// after that. Rare, decisive
 /// events (out of spools, empty needle box, daily, chapter, purchase) always go out.
 @MainActor
 enum Track {
-    static let funnelLevels = 30
+    nonisolated static let funnelLevels = 100
 
     nonisolated static func sampled(_ level: Int) -> Bool {
         level <= funnelLevels || level % 10 == 0
@@ -68,6 +69,13 @@ enum Track {
     /// choice: ad, spare, retry
     static func outOfSpools(level: Int, choice: String) {
         Analytics.signal("Level.outOfSpools", ["level": "\(level)", "choice": choice])
+    }
+
+    /// holes: change in line length. Negative: Undo took back a drag or a hint;
+    /// positive: it brought back a line that was cut or restarted.
+    static func undo(level: Int?, holes: Int) {
+        guard let level, sampled(level) else { return }
+        Analytics.signal("Board.undo", ["level": "\(level)", "holes": "\(holes)"])
     }
 
     static func needleUsed(level: Int?) {

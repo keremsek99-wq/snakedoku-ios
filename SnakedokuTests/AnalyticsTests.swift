@@ -10,11 +10,11 @@ final class AnalyticsTests: XCTestCase {
         Track.levelStarted(1, tier: "intro")   // no-op, must not crash
     }
 
-    /// Per-level events: every level of the onboarding funnel, then one in ten.
+    /// Per-level events: every level up to 100, then one in ten.
     func testLevelSampling() {
-        XCTAssertTrue((1...30).allSatisfy(Track.sampled))
-        XCTAssertFalse(Track.sampled(31))
-        XCTAssertTrue(Track.sampled(40))
-        XCTAssertEqual((31...1000).filter(Track.sampled).count, 97)
+        XCTAssertTrue((1...100).allSatisfy(Track.sampled))
+        XCTAssertFalse(Track.sampled(101))
+        XCTAssertTrue(Track.sampled(110))
+        XCTAssertEqual((101...1000).filter(Track.sampled).count, 90)
     }
 }

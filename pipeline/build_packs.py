@@ -1,9 +1,16 @@
 """Builds the bundled level packs.
 
   python3 pipeline/build_packs.py            # writes Snakedoku/Resources/levels.json + daily.json
+  python3 pipeline/build_packs.py --order    # re-sorts the existing levels.json only (no regeneration)
 
 Endless ladder: 1,000 levels. Daily: one puzzle per calendar day, 2026-12-07 .. 2028-12-31.
 Weekday sets difficulty (Mon/Tue easy, Wed-Fri medium, Sat/Sun hard).
+
+Ladder order (since 1.2.1): every slot keeps the tier ladder_tier() gives it, so the
+board sizes keep their rhythm, but each tier's puzzles are handed out from easiest
+to hardest by solver effort ("nodes"). Before this, a few "easy" 6x6 boards needed
+five times the search of their neighbours (level 34) and 8x8 walls of 15-30k nodes
+sat at levels 71 and 77.
 """
 from __future__ import annotations
 
@@ -55,6 +62,25 @@ def encode(p, extra: dict) -> dict:
     }
 
 
+INTRO_LEVELS = 12
+
+
+def order_ladder(levels: list[dict]) -> list[dict]:
+    """Keeps each slot's tier but fills a tier's slots from its easiest puzzle to its
+    hardest. The intro levels stay as they are. Renumbers "n"."""
+    head, rest = levels[:INTRO_LEVELS], levels[INTRO_LEVELS:]
+    pools: dict[str, list[dict]] = {}
+    for lv in rest:
+        pools.setdefault(lv["tier"], []).append(lv)
+    for pool in pools.values():
+        pool.sort(key=lambda lv: lv["nodes"])
+    picks = {tier: iter(pool) for tier, pool in pools.items()}
+    ordered = [dict(lv) for lv in head] + [dict(next(picks[lv["tier"]])) for lv in rest]
+    for number, lv in enumerate(ordered, start=1):
+        lv["n"] = number
+    return ordered
+
+
 def make_level(level: int) -> dict:
     tier = ladder_tier(level)
     return encode(generate(level_seed(level), tier), {"n": level, "tier": tier})
@@ -68,8 +94,15 @@ def make_daily(ordinal: int) -> dict:
 
 def main() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
+    if "--order" in sys.argv:
+        path = OUT / "levels.json"
+        pack = json.loads(path.read_text())
+        pack["levels"] = order_ladder(pack["levels"])
+        path.write_text(json.dumps(pack, separators=(",", ":")) + "\n")
+        print(f"ordered {len(pack['levels'])} levels")
+        return
     with Pool() as pool:
-        levels = pool.map(make_level, range(1, LEVELS + 1), chunksize=8)
+        levels = order_ladder(pool.map(make_level, range(1, LEVELS + 1), chunksize=8))
         days = pool.map(make_daily, range(DAILY_FROM.toordinal(), DAILY_TO.toordinal() + 1), chunksize=8)
     (OUT / "levels.json").write_text(json.dumps({"version": 1, "levels": levels}, separators=(",", ":")) + "\n")
     (OUT / "daily.json").write_text(json.dumps({"version": 1, "days": days}, separators=(",", ":")) + "\n")
