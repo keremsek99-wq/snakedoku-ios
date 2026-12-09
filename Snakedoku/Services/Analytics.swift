@@ -96,9 +96,19 @@ enum Track {
         Analytics.signal("Ad.rewarded", ["reward": reward, "result": result])
     }
 
-    /// step: opened, bought, failed, restored, notFound
-    static func noAds(_ step: String) {
-        Analytics.signal("Purchase.noAds", ["step": step])
+    /// After a solved level, when the rules allow one. result: shown, unavailable (nothing
+    /// loaded). Sampled like the per-level events.
+    static func interstitial(level: Int, result: String) {
+        guard sampled(level) else { return }
+        Analytics.signal("Ad.interstitial", ["level": "\(level)", "result": result])
+    }
+
+    /// step: offered, opened, bought, failed, restored, notFound
+    /// source (opened only): patch, offer, settings
+    static func noAds(_ step: String, source: String? = nil) {
+        var parameters = ["step": step]
+        if let source { parameters["source"] = source }
+        Analytics.signal("Purchase.noAds", parameters)
     }
 
     static func collectionOpened(tab: String, owned: Int) {

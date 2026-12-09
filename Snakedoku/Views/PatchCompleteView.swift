@@ -16,6 +16,8 @@ struct PatchCompleteView: View {
     @ObservedObject var store = Store.shared
     @State var shareImage: Image? = nil
     @State var showNoAds = false
+    @State var noAdsSource = "patch"
+    @State var offerNoAds = false
     @State var offerReminder = false
     @Environment(\.requestReview) var requestReview
     @State var landed = false
@@ -112,11 +114,16 @@ struct PatchCompleteView: View {
                     }
                 } else {
                     strip.padding(.top, 16)
-                    if level >= AdPolicy.firstInterstitialLevel && !store.noAds {
-                        Button("Remove ads") { showNoAds = true }
-                            .font(Theme.ui(13, .bold))
-                            .foregroundStyle(Theme.quiet)
-                            .padding(.top, 10)
+                    if offerNoAds && !store.noAds {
+                        noAdsCard.padding(.top, 12)
+                    } else if level >= AdPolicy.firstInterstitialLevel && !store.noAds {
+                        Button("Remove ads") {
+                            noAdsSource = "patch"
+                            showNoAds = true
+                        }
+                        .font(Theme.ui(13, .bold))
+                        .foregroundStyle(Theme.quiet)
+                        .padding(.top, 10)
                     }
                 }
 
@@ -139,7 +146,7 @@ struct PatchCompleteView: View {
             .frame(width: geo.size.width)
         }
         .background(Theme.paper.ignoresSafeArea())
-        .sheet(isPresented: $showNoAds) { NoAdsView() }
+        .sheet(isPresented: $showNoAds) { NoAdsView(source: noAdsSource) }
         .onDisappear {
             // Pieces are announced on one screen only; a chapter's last patch hands them to the chapter screen.
             if !progress.newSewing.isEmpty && !holdsSewingForChapter { progress.newSewing = SewingUpdate() }
@@ -152,9 +159,47 @@ struct PatchCompleteView: View {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { requestReview() }
                 }
             }
+            // Once, right after the player's third interstitial; not when a new sewing
+            // piece already takes the space under the quilt row.
+            if !isDaily, !store.noAds, level >= AdPolicy.firstInterstitialLevel,
+               progress.newSewing.isEmpty, NoAdsOffer.isDue {
+                offerNoAds = true
+                NoAdsOffer.markOffered()
+                Track.noAds("offered")
+            }
             renderShareImage()
             withAnimation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.2)) { landed = true }
         }
+    }
+
+    /// The one-time "Remove ads" offer, in place of the small link.
+    private var noAdsCard: some View {
+        HStack(spacing: 12) {
+            ArtView.nine()
+                .frame(width: 44, height: 44)
+            VStack(alignment: .leading, spacing: 2) {
+                Text("Stitch without interruptions")
+                    .font(Theme.ui(14, .heavy))
+                    .foregroundStyle(Theme.ink)
+                    .fixedSize(horizontal: false, vertical: true)
+                Text("No ads between levels, ever.")
+                    .font(Theme.ui(12, .bold))
+                    .foregroundStyle(Theme.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 4)
+            Button("Remove ads") {
+                noAdsSource = "offer"
+                showNoAds = true
+            }
+            .font(Theme.ui(13, .heavy))
+            .foregroundStyle(Theme.sewn)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 14, style: .continuous).stroke(Theme.grid, lineWidth: 1.5))
+        .padding(.horizontal, 28)
     }
 
     /// Asked once, after the first daily patch: a soft question before iOS asks.

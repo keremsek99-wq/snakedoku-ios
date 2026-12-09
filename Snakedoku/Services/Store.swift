@@ -2,12 +2,56 @@ import Foundation
 import StoreKit
 
 /// When interstitials may show. Kept free of the ad SDK so it can be tested.
+///
+/// An interstitial comes after a solved level, before its patch card (never after the
+/// card's Next button), from level 11 on, at most once every two levels and two
+/// minutes. A rewarded ad the player chose to watch restarts the two minutes.
 enum AdPolicy {
     static let firstInterstitialLevel = 11
     static let interstitialGap: TimeInterval = 120
+    static let levelsBetweenInterstitials = 2
+    /// Google treats a loaded ad as expired after an hour; drop it a little earlier.
+    static let adLifetime: TimeInterval = 55 * 60
+    /// The patch screen offers "Remove ads" once, after this many interstitials.
+    static let noAdsOfferAfter = 3
 
-    static func interstitialAllowed(level: Int, noAds: Bool, secondsSinceLast: TimeInterval) -> Bool {
+    static func interstitialAllowed(level: Int, noAds: Bool, secondsSinceLast: TimeInterval,
+                                    levelsSinceLast: Int) -> Bool {
         !noAds && level >= firstInterstitialLevel && secondsSinceLast >= interstitialGap
+            && levelsSinceLast >= levelsBetweenInterstitials
+    }
+
+    /// Interstitials load only once the player is a level away from the first one.
+    static func preloadsInterstitial(level: Int, noAds: Bool) -> Bool {
+        !noAds && level >= firstInterstitialLevel - 1
+    }
+
+    static func isFresh(loadedAt: Date, now: Date = Date()) -> Bool {
+        now.timeIntervalSince(loadedAt) < adLifetime
+    }
+}
+
+/// The one-time "Remove ads" card on the patch screen, shown after the player's third
+/// interstitial (lifetime, on this device).
+enum NoAdsOffer {
+    private static let seenKey = "interstitialsSeen"
+    private static let offeredKey = "noAdsOffered"
+
+    static var interstitialsSeen: Int { UserDefaults.standard.integer(forKey: seenKey) }
+
+    static func countInterstitial() {
+        UserDefaults.standard.set(interstitialsSeen + 1, forKey: seenKey)
+    }
+
+    static var isDue: Bool {
+        #if DEBUG
+        if UserDefaults.standard.bool(forKey: "noAdsOffer") { return true }
+        #endif
+        return !UserDefaults.standard.bool(forKey: offeredKey) && interstitialsSeen >= AdPolicy.noAdsOfferAfter
+    }
+
+    static func markOffered() {
+        UserDefaults.standard.set(true, forKey: offeredKey)
     }
 }
 
