@@ -10,6 +10,17 @@
 	<string>$(ADMOB_REWARDED_UNIT)</string>
 	<key>PurlInterstitialUnit</key>
 	<string>$(ADMOB_INTERSTITIAL_UNIT)</string>
+	<key>CFBundleURLTypes</key>
+	<array>
+		<dict>
+			<key>CFBundleURLName</key>
+			<string>com.keremsekerci.snakedoku</string>
+			<key>CFBundleURLSchemes</key>
+			<array>
+				<string>purlyarn</string>
+			</array>
+		</dict>
+	</array>
 	<key>NSUserTrackingUsageDescription</key>
 	<string>Purl uses this to show ads that suit you better. If you say no, you still get ads, just less personal ones, and every puzzle stays free.</string>
 	<key>SKAdNetworkItems</key>
