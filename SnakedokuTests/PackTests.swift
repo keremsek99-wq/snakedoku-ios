@@ -39,6 +39,16 @@ final class PackTests: XCTestCase {
         }
     }
 
+    /// After the intro, each tier's puzzles get harder along the ladder, so no early
+    /// level is a wall (pipeline/build_packs.py order_ladder).
+    func testLadderRampsWithinEachTier() {
+        var last: [Tier: Int] = [:]
+        for puzzle in store.levels.dropFirst(12) {
+            XCTAssertGreaterThanOrEqual(puzzle.effort, last[puzzle.tier] ?? 0, puzzle.id)
+            last[puzzle.tier] = puzzle.effort
+        }
+    }
+
     func testLevelsBeyondLadderStillResolve() {
         XCTAssertNotNil(store.level(1))
         XCTAssertNotNil(store.level(1000))
