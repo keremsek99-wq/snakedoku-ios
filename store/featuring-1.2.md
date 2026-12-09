@@ -2,7 +2,7 @@
 
 Copy-paste source for App Store Connect (Featuring → Nominations, and In-App Events). Prepared 09.12.2026. Both need the Account Holder, Admin, App Manager or Marketing role.
 
-Varsayım: 1.2 goes live on 05.01.2027. That is at least three weeks after the nomination (Apple's guidance) and leaves two weeks of 1.1 data first. Replace the date if the release plan changes.
+1.2 (build 11) was submitted for review on 09.12.2026 with automatic release after approval, so the 05.01.2027 plan was dropped. Varsayım: 1.2 is live by 12.12.2026. The nomination now has less than Apple's recommended lead time, so its chances are lower.
 
 ## 1. Featuring nomination
 
@@ -13,8 +13,8 @@ Create it as a single nomination (drafts can be edited); a CSV import is submitt
 | Related app | Purl: Yarn Path Puzzle (6843124768) |
 | Nomination type | App Enhancements |
 | Nomination name | Purl 1.2: Nine's sewing box and the full family story (53/60) |
-| Publish date (start) | 05.01.2027 (Varsayım) |
-| Publish date (end) | 04.02.2027 |
+| Publish date (start) | 14.12.2026 |
+| Publish date (end) | 13.01.2027 |
 | Relevant countries or regions | USA, GBR, CAN, AUS, DEU, AUT, CHE, FRA, BEL, ESP, MEX, JPN, KOR, TUR |
 | Launch in certain markets first? | No |
 | Submit a new In-App Event for this nomination? | Yes (section 2) |
@@ -49,8 +49,9 @@ Add the In-App Event ID to "Related In-App Events" once the event in section 2 i
 | --- | --- |
 | Reference name (internal) | 1.2 launch – Nine's sewing box |
 | Badge | Major Update |
-| Event start | 1.2 release day, 10:00 local time (Varsayım: 05.01.2027) |
-| Event end | 31 days after the start, the maximum Apple allows |
+| Event publish | 12.12.2026, 10:00 (GMT+3) |
+| Event start | 14.12.2026, 10:00 (GMT+3) |
+| Event end | 13.01.2027, 10:00 (GMT+3) |
 | Publish start | Up to 14 days before the start, once 1.2 is approved |
 | Deep link | Leave empty: the app opens on the home screen, one tap from the sewing box |
 | General purpose | Appropriate for all users |
