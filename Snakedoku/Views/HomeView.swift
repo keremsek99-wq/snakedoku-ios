@@ -7,7 +7,23 @@ enum Route: Hashable {
     case scene(Int, DebugScene)
     case album
     case threads
+    case sewingBox
     case noAds
+}
+
+/// Links from outside the app, such as the App Store In-App Event's Open button.
+/// purlyarn://sewing-box opens Nine's sewing box.
+enum DeepLink {
+    static let scheme = "purlyarn"
+
+    static func route(for url: URL) -> Route? {
+        guard url.scheme?.lowercased() == scheme else { return nil }
+        switch url.host?.lowercased() {
+        case "sewing-box": return .sewingBox
+        case "album": return .album
+        default: return nil
+        }
+    }
 }
 
 /// Home is Nine's wall: this chapter's quilt and one big button to keep stitching.
@@ -141,6 +157,8 @@ struct HomeView: View {
                     AlbumView()
                 case .threads:
                     ThreadsView()
+                case .sewingBox:
+                    ThreadsView(tab: .needles)
                 case .noAds:
                     NoAdsView()
                         .toolbar(.hidden, for: .navigationBar)
@@ -157,6 +175,13 @@ struct HomeView: View {
         }
         .fullScreenCover(isPresented: $showPrologue) {
             PrologueView(onDone: finishPrologue)
+        }
+        .onOpenURL { url in
+            guard let route = DeepLink.route(for: url) else { return }
+            Analytics.signal("DeepLink.opened", ["target": url.host?.lowercased() ?? ""])
+            // A first-time player sees the prologue first; the link waits for next time.
+            guard progress.data.seenPrologue else { return }
+            routes = [route]
         }
         .onAppear {
             Reminders.reschedule(solvedToday: progress.result(for: todayKey) != nil)

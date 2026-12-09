@@ -285,3 +285,13 @@ final class EngagementTests: XCTestCase {
         XCTAssertEqual(AppLinks.appStore.absoluteString, "https://apps.apple.com/app/id6843124768")
     }
 }
+
+final class DeepLinkTests: XCTestCase {
+    func testEventLinkOpensSewingBox() {
+        XCTAssertEqual(DeepLink.route(for: URL(string: "purlyarn://sewing-box")!), .sewingBox)
+        XCTAssertEqual(DeepLink.route(for: URL(string: "PURLYARN://Sewing-Box")!), .sewingBox)
+        XCTAssertEqual(DeepLink.route(for: URL(string: "purlyarn://album")!), .album)
+        XCTAssertNil(DeepLink.route(for: URL(string: "purlyarn://unknown")!))
+        XCTAssertNil(DeepLink.route(for: URL(string: "https://example.com/sewing-box")!))
+    }
+}
