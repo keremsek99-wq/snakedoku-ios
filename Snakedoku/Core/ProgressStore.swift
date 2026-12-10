@@ -3,6 +3,11 @@ import Foundation
 struct DailyResult: Codable, Equatable {
     var seconds: Int
     var hints: Int
+    /// Stitched on a later day from the album (1.3): fills the month quilt, but
+    /// never counts toward the streak or the leaderboard.
+    var late: Bool? = nil
+
+    var isLate: Bool { late == true }
 }
 
 /// A level left half-stitched, so the app reopens where the player stopped.
@@ -42,6 +47,10 @@ struct ProgressData: Codable, Equatable {
     /// No Ads owners open needle boxes without an ad: the day of the last free box and how many that day.
     var freeBoxDay: String = ""
     var freeBoxes: Int = 0
+    /// The first tangle explains itself once (1.3).
+    var seenTangleTip: Bool = false
+    /// Needle pack transactions already delivered, so none is paid out twice (1.3).
+    var deliveredPurchases: Set<String> = []
 
     static let startingNeedles = 3
     static let needlesPerChapter = 3
@@ -72,6 +81,8 @@ struct ProgressData: Codable, Equatable {
         flawless = try c.decodeIfPresent(Set<Int>.self, forKey: .flawless) ?? []
         freeBoxDay = try c.decodeIfPresent(String.self, forKey: .freeBoxDay) ?? ""
         freeBoxes = try c.decodeIfPresent(Int.self, forKey: .freeBoxes) ?? 0
+        seenTangleTip = try c.decodeIfPresent(Bool.self, forKey: .seenTangleTip) ?? false
+        deliveredPurchases = try c.decodeIfPresent(Set<String>.self, forKey: .deliveredPurchases) ?? []
     }
 }
 
@@ -134,9 +145,10 @@ final class ProgressStore: ObservableObject {
         return completedChapter
     }
 
-    func recordDaily(key: String, seconds: Int, hints: Int) {
+    /// `late`: a missed day stitched from the album; it fills the month quilt only.
+    func recordDaily(key: String, seconds: Int, hints: Int, late: Bool = false) {
         if data.daily[key] == nil {
-            data.daily[key] = DailyResult(seconds: seconds, hints: hints)
+            data.daily[key] = DailyResult(seconds: seconds, hints: hints, late: late ? true : nil)
         }
         data.hintsUsed += hints
         save()
@@ -273,6 +285,22 @@ final class ProgressStore: ObservableObject {
         data.flawless.contains(level)
     }
 
+    /// A bought needle pack. False when this transaction was already delivered.
+    @discardableResult
+    func addPurchasedNeedles(_ count: Int, transaction id: String) -> Bool {
+        guard !data.deliveredPurchases.contains(id) else { return false }
+        data.deliveredPurchases.insert(id)
+        data.needles += max(0, count)
+        save()
+        return true
+    }
+
+    func markTangleTipSeen() {
+        guard !data.seenTangleTip else { return }
+        data.seenTangleTip = true
+        save()
+    }
+
     /// Purl's yarn: the chosen one if owned, terracotta otherwise.
     var yarn: Yarn {
         let chosen = Yarn.find(data.yarn)
@@ -304,14 +332,19 @@ final class ProgressStore: ObservableObject {
     }
 
     /// Consecutive solved days ending today, or ending yesterday if today is still open.
+    /// Days stitched late from the album don't count.
     func streak(today: Date = Date(), calendar: Calendar = PackStore.dailyCalendar) -> Int {
+        func onTime(_ day: Date) -> Bool {
+            guard let result = data.daily[PackStore.dayKey(day, calendar: calendar)] else { return false }
+            return !result.isLate
+        }
         var day = calendar.startOfDay(for: today)
-        if data.daily[PackStore.dayKey(day, calendar: calendar)] == nil {
+        if !onTime(day) {
             guard let yesterday = calendar.date(byAdding: .day, value: -1, to: day) else { return 0 }
             day = yesterday
         }
         var count = 0
-        while data.daily[PackStore.dayKey(day, calendar: calendar)] != nil {
+        while onTime(day) {
             count += 1
             guard let previous = calendar.date(byAdding: .day, value: -1, to: day) else { break }
             day = previous

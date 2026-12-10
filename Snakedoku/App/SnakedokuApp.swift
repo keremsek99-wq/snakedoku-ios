@@ -20,7 +20,8 @@ struct SnakedokuApp: App {
     /// Debug launch arguments for CI screenshots:
     ///   -seedState empty|sample
     ///   -screen home|prologue|settings|level|tangle|spools|needlebox|patch|chapter|memory|daily|dailydone|album|threads
-///   -spoolsLeft N (patch scene), -noAdsOwned YES
+///   -spoolsLeft N (patch scene), -noAdsOwned YES, -dailyDone YES (sample: today stitched)
+///   -screen latedaily|latedone (a missed day, 7 days back), needleshop
     ///   -memoryFrame N, -prologueScene N
     ///   -sewingTab threads|needles|buttons|thimbles|kitten, -wear id,id|all, -demoNewPiece id
     ///   -level N
@@ -42,6 +43,9 @@ struct SnakedokuApp: App {
                 if let day = calendar.date(byAdding: .day, value: -offset, to: Date()) {
                     data.daily[PackStore.dayKey(day)] = DailyResult(seconds: 70 + offset * 9, hints: 0)
                 }
+            }
+            if defaults.bool(forKey: "dailyDone") {
+                data.daily[PackStore.dayKey(Date())] = DailyResult(seconds: 94, hints: 0)
             }
             let store = ProgressStore(fileURL: nil, seed: data)
             // CI shots of the sewing box: -wear needle.moon,buttons.buoy,kitten.crown -demoNewPiece needle.brass
@@ -78,6 +82,9 @@ struct SnakedokuApp: App {
         case "memory": return [.scene(level, .memory)]
         case "midway": return [.scene(level, .midway)]
         case "dailydone": return [.dailyScene(PackStore.dayKey(Date()), .patch)]
+        case "latedaily": return [.daily(PackStore.dayKey(Date().addingTimeInterval(-7 * 86_400)))]
+        case "latedone": return [.dailyScene(PackStore.dayKey(Date().addingTimeInterval(-7 * 86_400)), .patch)]
+        case "needleshop": return [.needleShop]
         default: return []
         }
         #else

@@ -34,6 +34,10 @@ struct GameView: View {
     @State private var kittenVisible = false
     @State private var showNeedleBox = false
     @State private var showPatch = false
+    /// Most levels end with a small panel under the stitched board instead of the full card (1.3).
+    @State private var showCompactPatch = false
+    @State private var showTangleTip = false
+    @State private var showNoAds = false
     @State private var showChapter = false
     @State private var showMemory = false
     @State private var prepared = false
@@ -51,6 +55,8 @@ struct GameView: View {
     /// three gets a gold stitch in the quilt. Running out never stops play (1.2.2).
     static let spoolsPerLevel = 3
     private let revealDuration = 1.6
+    /// The daily day when this screen opened, so a puzzle finished after midnight UTC still counts.
+    @State private var openedDay = PackStore.dayKey(Date())
 
     init(session: Session, startLevel: Int = 1, debugScene: DebugScene? = nil) {
         self.session = session
@@ -73,6 +79,11 @@ struct GameView: View {
         return false
     }
     private var chapter: Chapter { Chapter(level: levelNumber) }
+    /// A missed day opened from the album: no streak, no leaderboard.
+    private var isLateDaily: Bool {
+        if case .daily(let key) = session { return key < openedDay }
+        return false
+    }
     /// No spool lost on this level.
     private var flawless: Bool { !isDaily && spools == GameView.spoolsPerLevel }
     private var locked: Bool {
@@ -95,7 +106,8 @@ struct GameView: View {
     }
 
     private var title: String {
-        isDaily ? String(localized: "Today's patch") : String(localized: "Level \(levelNumber)")
+        if isDaily { return isLateDaily ? String(localized: "Daily patch") : String(localized: "Today's patch") }
+        return String(localized: "Level \(levelNumber)")
     }
 
     private var ribbonTitle: String {
@@ -114,7 +126,11 @@ struct GameView: View {
                 Spacer(minLength: 12)
                 boardArea
                 Spacer(minLength: 12)
-                controls
+                if showCompactPatch {
+                    compactPatch
+                } else {
+                    controls
+                }
             }
 
             if showNeedleBox {
@@ -126,7 +142,7 @@ struct GameView: View {
             }
             if showPatch {
                 PatchCompleteView(session: session, level: levelNumber, design: design,
-                                  seconds: finalSeconds ?? 0, hints: hintsUsed, flawless: flawless,
+                                  seconds: finalSeconds ?? 0, hints: hintsUsed, flawless: flawless, late: isLateDaily,
                                   onNext: next, onDone: { dismiss() },
                                   onReplayTune: { playTune(startingIn: 0, spread: revealDuration) })
                     .transition(.move(edge: .bottom))
@@ -146,6 +162,7 @@ struct GameView: View {
             }
         }
         .toolbar(.hidden, for: .navigationBar)
+        .sheet(isPresented: $showNoAds) { NoAdsView(source: "patch") }
         .onAppear {
             ads.gameOnScreen = true
             prepare()
@@ -230,6 +247,39 @@ struct GameView: View {
                         .allowsHitTesting(false)
                 }
             }
+            .overlay(alignment: .top) {
+                if showTangleTip {
+                    tangleTip
+                        .padding(.horizontal, 28)
+                        .offset(y: -8)
+                        .transition(.opacity.combined(with: .move(edge: .top)))
+                }
+            }
+    }
+
+    /// Once, at the first tangle: what happened and why spools matter.
+    private var tangleTip: some View {
+        HStack(alignment: .top, spacing: 10) {
+            ArtView.kittenPeek(accessory: progress.equipped(.kitten))
+                .frame(width: 44, height: 34)
+            VStack(alignment: .leading, spacing: 3) {
+                Text("Purl got tangled")
+                    .font(Theme.ui(14, .heavy))
+                    .foregroundStyle(Theme.ink)
+                Text("No holes were left to go. The yarn winds back to the last button and Düğüm takes a spool. Keep all 3 for a gold stitch.")
+                    .font(Theme.ui(13, .regular))
+                    .foregroundStyle(Theme.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            Spacer(minLength: 0)
+            Button("OK") { withAnimation(.easeOut(duration: 0.2)) { showTangleTip = false } }
+                .font(Theme.ui(14, .heavy))
+                .foregroundStyle(Theme.sewn)
+        }
+        .padding(12)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.grid, lineWidth: 1.5))
+        .shadow(color: Theme.ink.opacity(0.12), radius: 8, y: 3)
     }
 
     private var controls: some View {
@@ -249,7 +299,62 @@ struct GameView: View {
             }
             .disabled(locked || board.path.count <= 1)
         }
+        .frame(maxWidth: .infinity)
+        .overlay(alignment: .trailing) {
+            // Düğüm naps beside the buttons, wearing the sewing box piece, and wakes at a tangle.
+            if !kittenVisible {
+                ArtView.kitten(asleep: true, withYarn: false, accessory: progress.equipped(.kitten))
+                    .frame(width: 56, height: 56)
+                    .padding(.trailing, 6)
+                    .offset(y: 6)
+                    .transition(.opacity)
+                    .allowsHitTesting(false)
+            }
+        }
         .padding(.bottom, 28)
+    }
+
+    /// The end of most levels: the stitched board stays in view with a small panel under it.
+    private var compactPatch: some View {
+        VStack(spacing: 10) {
+            Text("Patch stitched")
+                .font(Theme.title(26))
+                .foregroundStyle(Theme.ink)
+            if flawless {
+                Label("Flawless: all 3 spools. A gold stitch for the quilt.", systemImage: "sparkles")
+                    .font(Theme.ui(14, .heavy))
+                    .foregroundStyle(Theme.buttonDark)
+                    .multilineTextAlignment(.center)
+            } else {
+                Text("Finish with all 3 spools for a gold stitch.")
+                    .font(Theme.ui(13, .bold))
+                    .foregroundStyle(Theme.quiet)
+                    .multilineTextAlignment(.center)
+            }
+            HStack(spacing: 12) {
+                PatchShareButton(design: design,
+                                 kicker: String(localized: "Level \(levelNumber) · Patch \(Chapter.slot(of: levelNumber) + 1) of \(Chapter.size)").kicker,
+                                 line: chapter.title, text: compactShareText)
+                RoundControl(label: "Play this patch's tune", action: { playTune(startingIn: 0, spread: revealDuration) }) {
+                    Image(systemName: "music.note").font(.system(size: 20, weight: .semibold))
+                }
+                Button("Next level", action: next)
+                    .buttonStyle(PrimaryButtonStyle())
+            }
+            if levelNumber >= AdPolicy.firstInterstitialLevel && !store.noAds {
+                Button("Remove ads") { showNoAds = true }
+                    .font(Theme.ui(13, .bold))
+                    .foregroundStyle(Theme.quiet)
+            }
+        }
+        .padding(.horizontal, 24)
+        .padding(.bottom, 20)
+        .transition(.move(edge: .bottom).combined(with: .opacity))
+    }
+
+    private var compactShareText: String {
+        let tagline = String(localized: "One thread. Every hole. Buttons in order.")
+        return "\(String(localized: "Purl · Level \(levelNumber)")) · \(chapter.title)\n\(tagline)\n\(AppLinks.appStore.absoluteString)"
     }
 
     private var dimmer: some View {
@@ -302,6 +407,10 @@ struct GameView: View {
                         .foregroundStyle(Theme.quiet)
                 }
             }
+            NeedlePacksRow(onBought: {
+                withAnimation(.easeInOut(duration: 0.25)) { showNeedleBox = false }
+            })
+            .padding(.top, 4)
             Button("Not now") {
                 withAnimation(.easeInOut(duration: 0.25)) { showNeedleBox = false }
             }
@@ -363,6 +472,7 @@ struct GameView: View {
             spools = 2
             mood = .tangled
             kittenVisible = true
+            showTangleTip = !progress.data.seenTangleTip
         case .spools:
             // Out of spools: play goes on, the patch just won't get its gold stitch.
             if let demo = PathBoard.demoTangle(for: puzzle) {
@@ -400,6 +510,9 @@ struct GameView: View {
 
     private func touch(_ cell: Int, first: Bool) {
         guard !locked else { return }
+        if first && showTangleTip {
+            withAnimation(.easeOut(duration: 0.2)) { showTangleTip = false }
+        }
         if first {
             touchStartLine = board.path
             pendingCut = nil
@@ -522,6 +635,10 @@ struct GameView: View {
         Sound.shared.tangle()
         withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { kittenVisible = true }
         if !isDaily { spools = max(0, spools - 1) }
+        if !isDaily && !progress.data.seenTangleTip {
+            progress.markTangleTipSeen()
+            withAnimation(.easeOut(duration: 0.25).delay(0.3)) { showTangleTip = true }
+        }
         tangles += 1
         progress.recordTangle()
         Track.tangled(level: isDaily ? nil : levelNumber, spoolsLeft: spools)
@@ -590,9 +707,11 @@ struct GameView: View {
         Haptics.solved()
         switch session {
         case .daily(let key):
-            let firstToday = progress.result(for: key) == nil
-            progress.recordDaily(key: key, seconds: seconds, hints: hintsUsed)
-            if firstToday {
+            let firstTime = progress.result(for: key) == nil
+            progress.recordDaily(key: key, seconds: seconds, hints: hintsUsed, late: isLateDaily)
+            if firstTime && isLateDaily {
+                Track.dailyLate(seconds: seconds, needles: hintsUsed)
+            } else if firstTime {
                 GameCenter.shared.submitDaily(seconds: seconds, needles: hintsUsed)
                 Track.dailyCompleted(seconds: seconds, needles: hintsUsed, streak: progress.streak())
             }
@@ -609,9 +728,17 @@ struct GameView: View {
             withAnimation(.linear(duration: revealDuration)) { reveal = 1 }
         }
         playTune(startingIn: 0.05, spread: revealDuration)
-        DispatchQueue.main.asyncAfter(deadline: .now() + revealDuration + 0.7) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + revealDuration + 0.4) {
             let showCard = {
-                withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { showPatch = true }
+                // The full card for the daily, a chapter's last patch, a new sewing piece or the
+                // one-time No Ads offer; otherwise a small panel under the stitched board.
+                let full = isDaily || Chapter.isLastPatch(levelNumber) || !progress.newSewing.isEmpty
+                    || (!store.noAds && levelNumber >= AdPolicy.firstInterstitialLevel && NoAdsOffer.isDue)
+                if full {
+                    withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { showPatch = true }
+                } else {
+                    withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) { showCompactPatch = true }
+                }
             }
             // An interstitial comes here, before the patch card and its Next button, once
             // the tune has played. Never after a chapter's last patch or a daily.
@@ -638,6 +765,7 @@ struct GameView: View {
         if !isDaily, Chapter.isLastPatch(levelNumber), !showChapter, !showMemory {
             withAnimation(.easeInOut(duration: 0.35)) {
                 showPatch = false
+                showCompactPatch = false
                 if Memories.has(chapter) {
                     showMemory = true
                 } else {
@@ -668,8 +796,10 @@ struct GameView: View {
         mood = .normal
         kittenVisible = false
         startedAt = Date()
+        showTangleTip = false
         withAnimation(.easeInOut(duration: 0.3)) {
             showPatch = false
+            showCompactPatch = false
             showChapter = false
             showMemory = false
         }

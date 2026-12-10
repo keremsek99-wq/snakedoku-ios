@@ -147,6 +147,43 @@ final class ProgressUpgradeTests: XCTestCase {
         XCTAssertEqual(data.run?.spools, 0)
     }
 
+    func testLateDailiesFillTheQuiltButNotTheStreak() {
+        let calendar = PackStore.dailyCalendar
+        let today = calendar.date(from: DateComponents(year: 2026, month: 12, day: 20, hour: 12))!
+        func key(_ back: Int) -> String {
+            PackStore.dayKey(calendar.date(byAdding: .day, value: -back, to: today)!, calendar: calendar)
+        }
+        let store = ProgressStore(fileURL: nil, seed: ProgressData())
+        store.recordDaily(key: key(1), seconds: 60, hints: 0)
+        store.recordDaily(key: key(2), seconds: 60, hints: 0, late: true)
+        store.recordDaily(key: key(3), seconds: 60, hints: 0)
+        XCTAssertEqual(store.streak(today: today, calendar: calendar), 1)
+        XCTAssertTrue(store.result(for: key(2))?.isLate ?? false)
+        XCTAssertFalse(store.result(for: key(1))?.isLate ?? true)
+        // A late patch still counts as a stitched day of the month, never as a streak day.
+        let stats = SewingBox.stats(from: store.data, calendar: calendar)
+        XCTAssertEqual(stats.dailyCount, 3)
+        XCTAssertEqual(stats.bestStreak, 1)
+    }
+
+    func testNeedlePacksArriveOnce() {
+        var seed = ProgressData()
+        seed.needles = 0
+        let store = ProgressStore(fileURL: nil, seed: seed)
+        XCTAssertTrue(store.addPurchasedNeedles(NeedlePack.medium.needles, transaction: "2000000123"))
+        XCTAssertFalse(store.addPurchasedNeedles(NeedlePack.medium.needles, transaction: "2000000123"))
+        XCTAssertEqual(store.data.needles, 30)
+        XCTAssertEqual(NeedlePack.allCases.map(\.needles), [10, 30, 80])
+    }
+
+    func testOldDailyResultsAreOnTime() throws {
+        let old = #"{"daily": {"2026-12-08": {"seconds": 80, "hints": 1}}}"#
+        let data = try JSONDecoder().decode(ProgressData.self, from: Data(old.utf8))
+        XCTAssertEqual(data.daily["2026-12-08"]?.isLate, false)
+        XCTAssertFalse(data.seenTangleTip)
+        XCTAssertEqual(data.deliveredPurchases, [])
+    }
+
     func testSavedRunClearsWhenTheLevelIsSolved() {
         let store = ProgressStore(fileURL: nil, seed: ProgressData())
         store.saveRun(level: 1, path: [0, 1], spools: 3)

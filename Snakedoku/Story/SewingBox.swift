@@ -136,6 +136,10 @@ enum SewingBox {
     static func stats(from data: ProgressData, calendar: Calendar = PackStore.dailyCalendar) -> SewingStats {
         let days = Set(data.daily.keys.compactMap { PackStore.date(fromKey: $0, calendar: calendar) }
             .map { calendar.startOfDay(for: $0) })
+        // Missed days stitched later fill month quilts but never a streak (1.3).
+        let onTimeDays = Set(data.daily.filter { !$0.value.isLate }.keys
+            .compactMap { PackStore.date(fromKey: $0, calendar: calendar) }
+            .map { calendar.startOfDay(for: $0) })
         let months = monthCounts(days, calendar: calendar)
         let levelsDone = max(0, data.level - 1)
         return SewingStats(
@@ -144,7 +148,7 @@ enum SewingBox {
             noNeedleSolves: data.noNeedleSolves,
             tangles: data.tangles,
             dailyCount: days.count,
-            bestStreak: longestRun(days, calendar: calendar),
+            bestStreak: longestRun(onTimeDays, calendar: calendar),
             bestMonth: months.values.max() ?? 0,
             fullMonth: months.contains { month, count in
                 calendar.range(of: .day, in: .month, for: month)?.count == count

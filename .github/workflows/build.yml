@@ -192,6 +192,15 @@ jobs:
           shot 64-patch-plain 9 -seedState sample -screen patch -level 64 -spoolsLeft 1
           shot 65-patch-plain-de 9 -seedState sample -screen patch -level 64 -spoolsLeft 1 -AppleLanguages "(de)" -AppleLocale de_DE
           shot 66-noads-ja 7 -seedState sample -screen noads -AppleLanguages "(ja)" -AppleLocale ja_JP
+          # 1.3: daily card, missed days, tangle tip, compact end of level, needle packs, napping cat
+          shot 67-home-dailydone 6 -seedState sample -screen home -dailyDone YES
+          shot 68-album-late 6 -seedState sample -screen album -albumScroll daily
+          shot 69-late-daily 7 -seedState sample -screen latedaily
+          shot 70-late-done 9 -seedState sample -screen latedone
+          shot 71-needleshop 6 -seedState sample -screen needleshop
+          shot 72-home-tr 6 -seedState sample -screen home -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 73-patch-compact-tr 9 -seedState sample -screen patch -level 64 -spoolsLeft 1 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 74-tangle-de 7 -seedState sample -screen tangle -level 64 -AppleLanguages "(de)" -AppleLocale de_DE
           # 1.1 localization: the busiest screens in every language.
           for lang in tr de fr es ja ko; do
             case $lang in
@@ -211,6 +220,50 @@ jobs:
             shot "l10n-$lang-18-midway" 7 -seedState sample -screen midway -level 64 $L
             shot "l10n-$lang-19-settings" 6 -seedState sample -screen settings $L
           done
+
+      - name: Small-phone screenshots
+        if: success()
+        continue-on-error: true
+        run: |
+          set -euo pipefail
+          SMALL=$(xcrun simctl list devices available -j | python3 -c "
+          import json, sys
+          devices = json.load(sys.stdin)['devices']
+          for wanted in ('iPhone SE (3rd generation)', 'iPhone 13 mini', 'iPhone 12 mini', 'iPhone 16e'):
+              for runtime in sorted(devices, reverse=True):
+                  if 'iOS' not in runtime:
+                      continue
+                  for d in devices[runtime]:
+                      if d['name'] == wanted:
+                          print(d['udid'], d['name'].replace(' ', '_'))
+                          sys.exit(0)
+          sys.exit('no small iPhone simulator found')
+          ")
+          set -- $SMALL
+          UDID_S=$1; NAME_S=$2
+          echo "Small phone: $NAME_S"
+          xcrun simctl shutdown "$UDID" || true
+          xcrun simctl boot "$UDID_S" || true
+          xcrun simctl bootstatus "$UDID_S" -b
+          xcrun simctl status_bar "$UDID_S" override --time "9:41" --batteryState charged --batteryLevel 100 || true
+          xcrun simctl install "$UDID_S" build/Build/Products/Debug-iphonesimulator/Snakedoku.app
+          small() {
+            name=$1; wait=$2; shift 2
+            xcrun simctl launch "$UDID_S" com.keremsekerci.snakedoku "$@"
+            sleep "$wait"
+            xcrun simctl io "$UDID_S" screenshot "shots/small-$name.png"
+            xcrun simctl terminate "$UDID_S" com.keremsekerci.snakedoku || true
+            sleep 1
+          }
+          small 01-home 7 -seedState sample -screen home
+          small 02-level 7 -seedState sample -screen level -level 64
+          small 03-tangle 7 -seedState sample -screen tangle -level 64
+          small 05-patch 9 -seedState sample -screen patch -level 64
+          small 26-patch-newpiece 9 -seedState sample -screen patch -level 64 -demoNewPiece needle.brass
+          small 58-patch-offer-de 9 -seedState sample -screen patch -level 64 -noAdsOffer YES -AppleLanguages "(de)" -AppleLocale de_DE
+          small 11-dailydone 9 -seedState sample -screen dailydone
+          small 61-needlebox 7 -seedState sample -screen needlebox -level 64
+          small 15-threads 6 -seedState sample -screen threads
 
       - name: Publish screenshots to ci-screenshots branch
         if: success()

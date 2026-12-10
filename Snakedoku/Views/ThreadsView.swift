@@ -94,8 +94,17 @@ struct ThreadsView: View {
                     .id(t)
                 }
             }
-            .padding(.horizontal, 2)
+            .padding(.leading, 2)
+            .padding(.trailing, 30)
         }
+        // The right edge fades so the row reads as "more to the right" (1.3).
+        .mask(
+            HStack(spacing: 0) {
+                Color.black
+                LinearGradient(colors: [.black, .black.opacity(0)], startPoint: .leading, endPoint: .trailing)
+                    .frame(width: 30)
+            }
+        )
         // A tab opened from a deep link may sit past the right edge.
         .onAppear { reader.scrollTo(tab, anchor: .center) }
         }
@@ -396,6 +405,8 @@ struct MonthQuiltView: View {
     var gap: CGFloat = 4
     /// Owned thimbles, lined up on the quilt's corner (1.2).
     var thimbles: [SewingItem] = []
+    /// Opens a missed day's puzzle (album only, 1.3). Nil keeps the quilt a picture.
+    var onOpen: ((String) -> Void)? = nil
 
     private let letters = AppLocale.weekdayLetters()
 
@@ -432,8 +443,13 @@ struct MonthQuiltView: View {
                 .offset(x: cell * 0.18, y: cell * 0.34)
             }
         }
-        .accessibilityElement(children: .ignore)
+        .accessibilityElement(children: onOpen == nil ? .ignore : .contain)
         .accessibilityLabel("\(month.title()) quilt, \(month.stitched(in: results)) days stitched")
+    }
+
+    /// A past day with a puzzle in the pack that hasn't been stitched yet.
+    private func canOpen(_ key: String) -> Bool {
+        onOpen != nil && key < todayKey && results[key] == nil && PackStore.shared.daily(forKey: key) != nil
     }
 
     @ViewBuilder
@@ -446,6 +462,23 @@ struct MonthQuiltView: View {
                 PatchView(design: design)
                     .frame(width: cell, height: cell)
                     .clipShape(RoundedRectangle(cornerRadius: cell * 0.12, style: .continuous))
+            } else if canOpen(key), let onOpen {
+                Button { onOpen(key) } label: {
+                    RoundedRectangle(cornerRadius: cell * 0.12, style: .continuous)
+                        .fill(Theme.card)
+                        .overlay(
+                            RoundedRectangle(cornerRadius: cell * 0.12, style: .continuous)
+                                .stroke(Theme.hole, style: StrokeStyle(lineWidth: 1.2, dash: [4, 3]))
+                        )
+                        .overlay(
+                            Text("\(day)")
+                                .font(Theme.ui(max(8, cell * 0.3), .bold))
+                                .foregroundStyle(Theme.quiet)
+                        )
+                        .frame(width: cell, height: cell)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel(Text("Stitch \(PackStore.displayDay(key))"))
             } else {
                 RoundedRectangle(cornerRadius: cell * 0.12, style: .continuous)
                     .fill(key == todayKey ? Theme.blush : Theme.linen)

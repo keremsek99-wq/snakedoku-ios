@@ -55,8 +55,29 @@ enum NoAdsOffer {
     }
 }
 
+/// Needle packs (1.3): consumable purchases. Each transaction fills the needle box once.
+enum NeedlePack: String, CaseIterable, Identifiable {
+    case small = "com.keremsekerci.snakedoku.needles10"
+    case medium = "com.keremsekerci.snakedoku.needles30"
+    case large = "com.keremsekerci.snakedoku.needles80"
+
+    var id: String { rawValue }
+
+    var needles: Int {
+        switch self {
+        case .small: return 10
+        case .medium: return 30
+        case .large: return 80
+        }
+    }
+
+    /// Short name for signals: 10, 30, 80.
+    var signal: String { "\(needles)" }
+}
+
 /// The one-time "No Ads" purchase (StoreKit 2). Removes interstitials, and needle
 /// boxes open without an ad (three a day, then the optional ad as for everyone).
+/// Also sells needle packs, which are delivered to the ProgressStore once attached.
 @MainActor
 final class Store: ObservableObject {
     static let shared = Store()
@@ -65,6 +86,13 @@ final class Store: ObservableObject {
 
     @Published private(set) var noAds: Bool
     @Published private(set) var product: Product? = nil
+    /// Needle pack products by id, once the App Store answers.
+    @Published private(set) var needleProducts: [String: Product] = [:]
+    /// The pack being bought, for its button's spinner.
+    @Published private(set) var buyingPack: NeedlePack? = nil
+    /// Where bought needles go. Until it is attached, needle transactions stay
+    /// unfinished, so StoreKit hands them over again later.
+    private weak var progress: ProgressStore? = nil
     @Published private(set) var busy = false
     @Published var message: String? = nil
 
@@ -90,9 +118,33 @@ final class Store: ObservableObject {
         return String(localized: "Remove ads · \(price)")
     }
 
+    /// Connects the needle box and delivers any needle purchase that wasn't delivered yet.
+    func attach(_ progress: ProgressStore) {
+        guard self.progress !== progress else { return }
+        self.progress = progress
+        Task {
+            for await result in Transaction.unfinished {
+                await handle(result)
+            }
+        }
+    }
+
+    func price(of pack: NeedlePack) -> String? {
+        needleProducts[pack.rawValue]?.displayPrice
+    }
+
     func refresh() async {
-        if product == nil {
-            product = try? await Product.products(for: [Store.noAdsID]).first
+        if product == nil || needleProducts.isEmpty {
+            let ids = [Store.noAdsID] + NeedlePack.allCases.map(\.rawValue)
+            if let products = try? await Product.products(for: ids) {
+                for item in products {
+                    if item.id == Store.noAdsID {
+                        product = item
+                    } else {
+                        needleProducts[item.id] = item
+                    }
+                }
+            }
         }
         var owned = false
         for await result in Transaction.currentEntitlements {
@@ -129,6 +181,31 @@ final class Store: ObservableObject {
         }
     }
 
+    func buy(_ pack: NeedlePack) async {
+        message = nil
+        if needleProducts[pack.rawValue] == nil { await refresh() }
+        guard let item = needleProducts[pack.rawValue] else {
+            message = String(localized: "The App Store can't be reached right now. Try again in a moment.")
+            return
+        }
+        Track.needlePack("tapped", pack: pack.signal)
+        buyingPack = pack
+        defer { buyingPack = nil }
+        do {
+            switch try await item.purchase() {
+            case .success(let verification):
+                await handle(verification)
+            case .userCancelled, .pending:
+                break
+            @unknown default:
+                break
+            }
+        } catch {
+            Track.needlePack("failed", pack: pack.signal)
+            message = String(localized: "The purchase didn't go through. Nothing was charged.")
+        }
+    }
+
     func restore() async {
         message = nil
         busy = true
@@ -141,6 +218,19 @@ final class Store: ObservableObject {
 
     private func handle(_ result: VerificationResult<Transaction>) async {
         guard case .verified(let transaction) = result else { return }
+        if let pack = NeedlePack(rawValue: transaction.productID) {
+            // Refunded packs are not taken back: the needles may already be used.
+            guard transaction.revocationDate == nil else {
+                await transaction.finish()
+                return
+            }
+            guard let progress else { return }  // delivered after attach()
+            if progress.addPurchasedNeedles(pack.needles, transaction: String(transaction.id)) {
+                Track.needlePack("bought", pack: pack.signal)
+            }
+            await transaction.finish()
+            return
+        }
         if transaction.productID == Store.noAdsID {
             setOwned(transaction.revocationDate == nil)
             if transaction.revocationDate == nil && transaction.purchaseDate.timeIntervalSinceNow > -60 {

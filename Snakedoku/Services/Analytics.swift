@@ -89,6 +89,11 @@ enum Track {
         Analytics.signal("Needle.freeBox", ["left": "\(left)"])
     }
 
+    /// A missed day stitched later from the album (1.3).
+    static func dailyLate(seconds: Int, needles: Int) {
+        Analytics.signal("Daily.late", ["seconds": "\(seconds)", "needles": "\(needles)"])
+    }
+
     static func dailyCompleted(seconds: Int, needles: Int, streak: Int) {
         Analytics.signal("Daily.completed", ["seconds": "\(seconds)", "needles": "\(needles)", "streak": "\(streak)"])
     }
@@ -115,6 +120,11 @@ enum Track {
 
     /// step: offered, opened, bought, failed, restored, notFound
     /// source (opened only): patch, offer, settings
+    /// step: tapped, bought, failed; pack: 10, 30, 80.
+    static func needlePack(_ step: String, pack: String) {
+        Analytics.signal("Purchase.needles", ["step": step, "pack": pack])
+    }
+
     static func noAds(_ step: String, source: String? = nil) {
         var parameters = ["step": step]
         if let source { parameters["source"] = source }
