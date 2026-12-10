@@ -37,9 +37,18 @@ struct ProgressData: Codable, Equatable {
     var noNeedleSolves: Int = 0
     /// Times Purl got tangled (counted from 1.2 on).
     var tangles: Int = 0
+    /// Levels finished with all three spools (counted from 1.2.2 on): a gold stitch in the quilt.
+    var flawless: Set<Int> = []
+    /// No Ads owners open needle boxes without an ad: the day of the last free box and how many that day.
+    var freeBoxDay: String = ""
+    var freeBoxes: Int = 0
 
     static let startingNeedles = 3
     static let needlesPerChapter = 3
+    /// Needles in a fresh box, whether it comes from an ad or free with No Ads.
+    static let needlesPerBox = 2
+    /// Free boxes a No Ads owner can open per day (the daily puzzle's day, UTC).
+    static let freeBoxesPerDay = 3
 
     init() {}
 
@@ -60,6 +69,9 @@ struct ProgressData: Codable, Equatable {
         sewingBonus = try c.decodeIfPresent(Set<String>.self, forKey: .sewingBonus) ?? []
         noNeedleSolves = try c.decodeIfPresent(Int.self, forKey: .noNeedleSolves) ?? 0
         tangles = try c.decodeIfPresent(Int.self, forKey: .tangles) ?? 0
+        flawless = try c.decodeIfPresent(Set<Int>.self, forKey: .flawless) ?? []
+        freeBoxDay = try c.decodeIfPresent(String.self, forKey: .freeBoxDay) ?? ""
+        freeBoxes = try c.decodeIfPresent(Int.self, forKey: .freeBoxes) ?? 0
     }
 }
 
@@ -104,14 +116,16 @@ final class ProgressStore: ObservableObject {
     }
 
     /// Records a solved level. Finishing a chapter's last patch fills the needle box.
+    /// `flawless`: no spool was lost, so the patch gets a gold stitch (kept on later replays).
     /// Returns true when this solve completed a chapter for the first time.
     @discardableResult
-    func recordLevel(_ number: Int, hints: Int) -> Bool {
+    func recordLevel(_ number: Int, hints: Int, flawless: Bool = false) -> Bool {
         let firstTime = number >= data.level
         if firstTime { data.level = number + 1 }
         data.levelsSolved += 1
         data.hintsUsed += hints
         if firstTime && hints == 0 { data.noNeedleSolves += 1 }
+        if flawless { data.flawless.insert(number) }
         if data.run?.level == number { data.run = nil }
         let completedChapter = firstTime && Chapter.isLastPatch(number)
         if completedChapter { data.needles += ProgressData.needlesPerChapter }
@@ -232,6 +246,31 @@ final class ProgressStore: ObservableObject {
     func addNeedles(_ count: Int) {
         data.needles += max(0, count)
         save()
+    }
+
+    /// Free needle boxes a No Ads owner has left on the given day.
+    func freeBoxesLeft(today: String = PackStore.dayKey(Date())) -> Int {
+        guard data.freeBoxDay == today else { return ProgressData.freeBoxesPerDay }
+        return max(0, ProgressData.freeBoxesPerDay - data.freeBoxes)
+    }
+
+    /// No Ads owners: a fresh needle box without an ad, up to three a day.
+    /// False when today's free boxes are used up.
+    @discardableResult
+    func openFreeBox(today: String = PackStore.dayKey(Date())) -> Bool {
+        guard freeBoxesLeft(today: today) > 0 else { return false }
+        if data.freeBoxDay != today {
+            data.freeBoxDay = today
+            data.freeBoxes = 0
+        }
+        data.freeBoxes += 1
+        data.needles += ProgressData.needlesPerBox
+        save()
+        return true
+    }
+
+    func isFlawless(_ level: Int) -> Bool {
+        data.flawless.contains(level)
     }
 
     /// Purl's yarn: the chosen one if owned, terracotta otherwise.

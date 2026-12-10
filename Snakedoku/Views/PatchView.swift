@@ -111,14 +111,42 @@ struct PatchView: View {
     }
 }
 
+/// A patch finished with all three spools: a gold running stitch just inside its edge (1.2.2).
+struct GoldStitch: ViewModifier {
+    let on: Bool
+    let size: CGFloat
+    var radius: CGFloat = 0
+
+    func body(content: Content) -> some View {
+        content.overlay {
+            if on {
+                RoundedRectangle(cornerRadius: radius, style: .continuous)
+                    .inset(by: max(2, size * 0.07))
+                    .stroke(Theme.button, style: StrokeStyle(lineWidth: max(1.6, size * 0.05), lineCap: .round,
+                                                              dash: [max(3, size * 0.09), max(2.5, size * 0.07)]))
+                    .shadow(color: Theme.buttonDark.opacity(0.7), radius: 0.6)
+                    .allowsHitTesting(false)
+            }
+        }
+    }
+}
+
+extension View {
+    func goldStitch(_ on: Bool, size: CGFloat, radius: CGFloat = 0) -> some View {
+        modifier(GoldStitch(on: on, size: size, radius: radius))
+    }
+}
+
 /// A chapter's quilt: 4 x 6 slots, stitched patches in colour, the next slot
-/// marked, the rest plain linen.
+/// marked, the rest plain linen. Flawless patches carry a gold stitch.
 struct QuiltView: View {
     let chapter: Chapter
     /// The next level to play; levels below it are stitched.
     let nextLevel: Int
     var cell: CGFloat = 58
     var gap: CGFloat = 6
+    /// Levels finished with all three spools.
+    var flawless: Set<Int> = []
 
     var body: some View {
         VStack(spacing: gap) {
@@ -151,6 +179,7 @@ struct QuiltView: View {
                 .frame(width: cell, height: cell)
                 .clipShape(RoundedRectangle(cornerRadius: cell * 0.1, style: .continuous))
                 .overlay(RoundedRectangle(cornerRadius: cell * 0.1, style: .continuous).stroke(Theme.thread, lineWidth: 2))
+                .goldStitch(flawless.contains(level), size: cell, radius: cell * 0.1)
         } else if level == nextLevel {
             RoundedRectangle(cornerRadius: cell * 0.1, style: .continuous)
                 .fill(Theme.blush)

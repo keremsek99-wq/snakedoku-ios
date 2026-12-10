@@ -185,6 +185,13 @@ jobs:
           shot 58-patch-offer 9 -seedState sample -screen patch -level 64 -noAdsOffer YES
           shot 59-patch-offer-de 9 -seedState sample -screen patch -level 64 -noAdsOffer YES -AppleLanguages "(de)" -AppleLocale de_DE
           shot 60-patch-offer-tr 9 -seedState sample -screen patch -level 64 -noAdsOffer YES -AppleLanguages "(tr)" -AppleLocale tr_TR
+          # 1.2.2: needle box with and without No Ads, a patch that missed its gold stitch
+          shot 61-needlebox 7 -seedState sample -screen needlebox -level 64
+          shot 62-needlebox-noads 7 -seedState sample -screen needlebox -level 64 -noAdsOwned YES
+          shot 63-needlebox-noads-tr 7 -seedState sample -screen needlebox -level 64 -noAdsOwned YES -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 64-patch-plain 9 -seedState sample -screen patch -level 64 -spoolsLeft 1
+          shot 65-patch-plain-de 9 -seedState sample -screen patch -level 64 -spoolsLeft 1 -AppleLanguages "(de)" -AppleLocale de_DE
+          shot 66-noads-ja 7 -seedState sample -screen noads -AppleLanguages "(ja)" -AppleLocale ja_JP
           # 1.1 localization: the busiest screens in every language.
           for lang in tr de fr es ja ko; do
             case $lang in

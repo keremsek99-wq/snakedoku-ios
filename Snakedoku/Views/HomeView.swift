@@ -227,7 +227,7 @@ struct HomeView: View {
     }
 
     private var quilt: some View {
-        QuiltView(chapter: chapter, nextLevel: nextLevel)
+        QuiltView(chapter: chapter, nextLevel: nextLevel, flawless: progress.data.flawless)
             .overlay(alignment: .topTrailing) {
                 ArtView.purlPeek(yarn: progress.yarn, needle: progress.equipped(.needle))
                     .frame(width: 74, height: 60)
@@ -351,7 +351,8 @@ struct AlbumView: View {
                     .buttonStyle(.plain)
                 }
             }
-            QuiltView(chapter: chapter, nextLevel: progress.data.level, cell: 40, gap: 4)
+            QuiltView(chapter: chapter, nextLevel: progress.data.level, cell: 40, gap: 4,
+                      flawless: progress.data.flawless)
                 .frame(maxWidth: .infinity)
         }
         .padding(.top, 18)
@@ -525,7 +526,7 @@ struct HowToPlayView: View {
             rule("2", "Sew the buttons in order: 1, 2, 3…")
             rule("3", "Pass through every hole once and finish on the last button.")
             rule("—", "Dashed seams can't be crossed. Drag back over the yarn to undo.")
-            rule("!", "If Purl runs out of holes, the yarn tangles and a spool is used.")
+            rule("!", "If Purl runs out of holes, the yarn tangles and a spool is lost. Finish with all 3 for a gold stitch.")
             rule("✦", "Each finished level becomes a patch in Nine's quilt.")
             Spacer()
         }

@@ -31,12 +31,21 @@ jobs:
           python - <<'PY'
           import sys, json
           sys.path.insert(0, "pipeline")
-          from build_packs import make_level, make_daily
+          from build_packs import make_level, make_daily, INTRO_LEVELS
           import datetime as dt
           levels = json.load(open("Snakedoku/Resources/levels.json"))["levels"]
           days = json.load(open("Snakedoku/Resources/daily.json"))["days"]
+          # The ladder is reordered by difficulty after generation (build_packs.py --order):
+          # intro levels keep their place, the rest must exist somewhere in the pack.
+          def body(lv):
+              return json.dumps({k: v for k, v in lv.items() if k != "n"}, sort_keys=True)
+          bundled = {body(lv) for lv in levels}
           for n in (1, 13, 61, 250, 999):
-              assert make_level(n) == levels[n - 1], n
+              made = make_level(n)
+              if n <= INTRO_LEVELS:
+                  assert made == levels[n - 1], n
+              else:
+                  assert body(made) in bundled, n
           for i in (0, 100, 400):
               d = dt.date.fromisoformat(days[i]["date"])
               assert make_daily(d.toordinal()) == days[i], days[i]["date"]

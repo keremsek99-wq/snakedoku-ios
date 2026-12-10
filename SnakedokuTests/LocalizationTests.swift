@@ -53,8 +53,8 @@ final class LocalizationTests: XCTestCase {
     func testGlossaryNamesStayUntranslated() {
         for lang in languages {
             let strings = table(lang)
-            XCTAssertTrue(strings["Purl got tangled"]?.contains("Purl") ?? false, lang)
-            XCTAssertTrue(strings["Nine has a spare spool"]?.contains("Nine") ?? false, lang)
+            XCTAssertTrue(strings["Ads are off. Thank you for supporting Purl."]?.contains("Purl") ?? false, lang)
+            XCTAssertTrue(strings["New: Nine's sewing box"]?.contains("Nine") ?? false, lang)
         }
     }
 

@@ -8,6 +8,8 @@ struct PatchCompleteView: View {
     let design: PatchDesign
     let seconds: Int
     let hints: Int
+    /// Finished with all three spools: the patch gets a gold stitch (levels only).
+    var flawless = false
     let onNext: () -> Void
     let onDone: () -> Void
     let onReplayTune: () -> Void
@@ -113,7 +115,8 @@ struct PatchCompleteView: View {
                         .padding(.top, 10)
                     }
                 } else {
-                    strip.padding(.top, 16)
+                    spoolLine.padding(.top, 10)
+                    strip.padding(.top, 12)
                     if offerNoAds && !store.noAds {
                         noAdsCard.padding(.top, 12)
                     } else if level >= AdPolicy.firstInterstitialLevel && !store.noAds {
@@ -172,6 +175,24 @@ struct PatchCompleteView: View {
         }
     }
 
+    /// What the spools were for: a gold stitch, or how to earn one.
+    @ViewBuilder
+    private var spoolLine: some View {
+        if flawless {
+            Label("Flawless: all 3 spools. A gold stitch for the quilt.", systemImage: "sparkles")
+                .font(Theme.ui(14, .heavy))
+                .foregroundStyle(Theme.buttonDark)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 28)
+        } else {
+            Text("Finish with all 3 spools for a gold stitch.")
+                .font(Theme.ui(13, .bold))
+                .foregroundStyle(Theme.quiet)
+                .multilineTextAlignment(.center)
+                .padding(.horizontal, 28)
+        }
+    }
+
     /// The one-time "Remove ads" offer, in place of the small link.
     private var noAdsCard: some View {
         HStack(spacing: 12) {
@@ -182,7 +203,7 @@ struct PatchCompleteView: View {
                     .font(Theme.ui(14, .heavy))
                     .foregroundStyle(Theme.ink)
                     .fixedSize(horizontal: false, vertical: true)
-                Text("No ads between levels, ever.")
+                Text("No ads between levels. Free needle boxes.")
                     .font(Theme.ui(12, .bold))
                     .foregroundStyle(Theme.quiet)
                     .fixedSize(horizontal: false, vertical: true)
@@ -237,6 +258,7 @@ struct PatchCompleteView: View {
     private func patchCard(side: CGFloat) -> some View {
         PatchView(design: design, buttons: true)
             .frame(width: side, height: side)
+            .goldStitch(flawless, size: side)
             .padding(12)
             .background(Theme.thread, in: RoundedRectangle(cornerRadius: 18, style: .continuous))
             .overlay(
@@ -262,6 +284,7 @@ struct PatchCompleteView: View {
                     PatchView(design: patch)
                         .frame(width: 40, height: 40)
                         .clipShape(RoundedRectangle(cornerRadius: 5))
+                        .goldStitch(n == level ? flawless : progress.isFlawless(n), size: 40, radius: 5)
                         .overlay(RoundedRectangle(cornerRadius: 5).stroke(n == level ? Theme.yarn : .clear, lineWidth: 3))
                         .scaleEffect(n == level && !landed ? 1.6 : 1)
                         .zIndex(n == level ? 1 : 0)
@@ -371,7 +394,8 @@ struct ChapterCompleteView: View {
                     .foregroundStyle(Theme.ink)
                     .padding(.top, 4)
 
-                QuiltView(chapter: chapter, nextLevel: chapter.lastLevel + 1, cell: 46, gap: 5)
+                QuiltView(chapter: chapter, nextLevel: chapter.lastLevel + 1, cell: 46, gap: 5,
+                          flawless: progress.data.flawless)
                     .overlay(alignment: .top) {
                         ArtView.kitten(asleep: true, withYarn: false, accessory: progress.equipped(.kitten))
                             .frame(width: 96, height: 96)

@@ -55,8 +55,8 @@ enum NoAdsOffer {
     }
 }
 
-/// The one-time "No Ads" purchase (StoreKit 2). Removes interstitials; rewarded
-/// ads for spools and needles stay optional.
+/// The one-time "No Ads" purchase (StoreKit 2). Removes interstitials, and needle
+/// boxes open without an ad (three a day, then the optional ad as for everyone).
 @MainActor
 final class Store: ObservableObject {
     static let shared = Store()
@@ -71,7 +71,7 @@ final class Store: ObservableObject {
     private var updates: Task<Void, Never>? = nil
 
     init() {
-        noAds = UserDefaults.standard.bool(forKey: Store.ownedKey)
+        noAds = Store.debugOwned || UserDefaults.standard.bool(forKey: Store.ownedKey)
         updates = Task { [weak self] in
             for await result in Transaction.updates {
                 await self?.handle(result)
@@ -150,8 +150,18 @@ final class Store: ObservableObject {
         await transaction.finish()
     }
 
+    /// CI screenshots: `-noAdsOwned YES` shows an owner's screens even when the
+    /// simulator reaches the App Store sandbox and finds no purchase.
+    private static var debugOwned: Bool {
+        #if DEBUG
+        return ProcessInfo.processInfo.arguments.contains("-noAdsOwned")
+        #else
+        return false
+        #endif
+    }
+
     private func setOwned(_ owned: Bool) {
-        noAds = owned
+        noAds = owned || Store.debugOwned
         UserDefaults.standard.set(owned, forKey: Store.ownedKey)
     }
 }

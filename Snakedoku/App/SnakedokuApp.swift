@@ -19,7 +19,8 @@ struct SnakedokuApp: App {
 
     /// Debug launch arguments for CI screenshots:
     ///   -seedState empty|sample
-    ///   -screen home|prologue|settings|level|tangle|spools|patch|chapter|memory|daily|dailydone|album|threads
+    ///   -screen home|prologue|settings|level|tangle|spools|needlebox|patch|chapter|memory|daily|dailydone|album|threads
+///   -spoolsLeft N (patch scene), -noAdsOwned YES
     ///   -memoryFrame N, -prologueScene N
     ///   -sewingTab threads|needles|buttons|thimbles|kitten, -wear id,id|all, -demoNewPiece id
     ///   -level N
@@ -34,6 +35,8 @@ struct SnakedokuApp: App {
             data.level = 64
             data.levelsSolved = 63
             data.seenPrologue = true
+            // A few gold-stitched patches in the current quilt (chapter 3: levels 49–72).
+            data.flawless = [49, 50, 52, 53, 56, 58, 61, 62]
             let calendar = Calendar.current
             for offset in 1...6 {
                 if let day = calendar.date(byAdding: .day, value: -offset, to: Date()) {
@@ -66,6 +69,7 @@ struct SnakedokuApp: App {
         case "level": return [.level(level)]
         case "tangle": return [.scene(level, .tangle)]
         case "spools": return [.scene(level, .spools)]
+        case "needlebox": return [.scene(level, .needleBox)]
         case "patch": return [.scene(level, .patch)]
         case "chapter": return [.scene(level, .chapter)]
         case "album": return [.album]

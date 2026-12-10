@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The one-time purchase that turns off ads between levels.
+/// The one-time purchase that turns off ads between levels and opens needle boxes for free.
 struct NoAdsView: View {
     /// Where the player came from, for the purchase funnel: patch, offer, settings.
     var source = "settings"
@@ -34,7 +34,7 @@ struct NoAdsView: View {
 
             VStack(alignment: .leading, spacing: 14) {
                 point("xmark.rectangle", "No ads between levels, ever.")
-                point("hand.raised", "Fresh spools and needles stay optional. You choose when to watch.")
+                point("gift", "Needle boxes open without an ad, three a day.")
                 point("person.crop.circle.badge.checkmark", "Buy once. It stays with your Apple ID on all your devices.")
             }
             .padding(.horizontal, 32)
