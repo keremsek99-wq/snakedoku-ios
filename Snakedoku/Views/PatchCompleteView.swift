@@ -71,6 +71,9 @@ struct PatchCompleteView: View {
             let side = isDaily ? min(geo.size.width - 120, geo.size.height * 0.3, 250)
                                : min(geo.size.width - 100, geo.size.height * 0.4, 300)
             VStack(spacing: 0) {
+                // The middle scrolls on short screens; Share and Next always stay in view (1.3).
+                ScrollView(showsIndicators: false) {
+                VStack(spacing: 0) {
                 Text(kicker)
                     .font(Theme.ui(13, .heavy))
                     .tracking(1.4)
@@ -138,7 +141,11 @@ struct PatchCompleteView: View {
                         .transition(.opacity.combined(with: .move(edge: .bottom)))
                 }
 
-                Spacer(minLength: 12)
+                }
+                .frame(width: geo.size.width)
+                .padding(.bottom, 12)
+                }
+                .scrollBounceBehavior(.basedOnSize)
 
                 HStack(spacing: 12) {
                     shareButton
@@ -184,12 +191,14 @@ struct PatchCompleteView: View {
                 .font(Theme.ui(14, .heavy))
                 .foregroundStyle(Theme.buttonDark)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 28)
         } else {
             Text("Finish with all 3 spools for a gold stitch.")
                 .font(Theme.ui(13, .bold))
                 .foregroundStyle(Theme.quiet)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 28)
         }
     }

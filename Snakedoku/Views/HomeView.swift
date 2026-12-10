@@ -92,6 +92,7 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack(path: $routes) {
+            GeometryReader { geo in
             ScrollView {
                 VStack(spacing: 0) {
                     topBar
@@ -99,7 +100,7 @@ struct HomeView: View {
                         .padding(.horizontal, 24)
                         .padding(.top, 12)
                     header
-                    quilt
+                    quilt(cell: HomeView.quiltCell(for: geo.size.height))
                     if progress.sewingComplete {
                         // Signed under the quilt's right corner, like a finished piece.
                         NineSignature()
@@ -145,6 +146,7 @@ struct HomeView: View {
                     .padding(.top, 14)
                     .padding(.bottom, 24)
                 }
+            }
             }
             .background(Theme.paper.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
@@ -323,8 +325,16 @@ struct HomeView: View {
         .padding(.top, 18)
     }
 
-    private var quilt: some View {
-        QuiltView(chapter: chapter, nextLevel: nextLevel, flawless: progress.data.flawless)
+    /// Smaller quilt slots on shorter screens, so the Stitch button stays in view with the daily card.
+    static func quiltCell(for height: CGFloat) -> CGFloat {
+        if height >= 820 { return 58 }
+        if height >= 700 { return 50 }
+        return 40
+    }
+
+    private func quilt(cell: CGFloat) -> some View {
+        QuiltView(chapter: chapter, nextLevel: nextLevel, cell: cell, gap: cell * 0.1,
+                  flawless: progress.data.flawless)
             .overlay(alignment: .topTrailing) {
                 ArtView.purlPeek(yarn: progress.yarn, needle: progress.equipped(.needle))
                     .frame(width: 74, height: 60)
@@ -333,8 +343,8 @@ struct HomeView: View {
             .overlay(alignment: .bottomLeading) {
                 // Düğüm naps on the quilt's corner, wearing the sewing box piece (1.3).
                 ArtView.kitten(asleep: true, withYarn: true, accessory: progress.equipped(.kitten))
-                    .frame(width: 78, height: 78)
-                    .offset(x: -34, y: 22)
+                    .frame(width: cell * 1.35, height: cell * 1.35)
+                    .offset(x: -cell * 0.6, y: cell * 0.38)
                     .allowsHitTesting(false)
             }
             .padding(.top, 16)
