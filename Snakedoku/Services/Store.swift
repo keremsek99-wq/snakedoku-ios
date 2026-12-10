@@ -55,8 +55,8 @@ enum NoAdsOffer {
     }
 }
 
-/// The one-time "No Ads" purchase (StoreKit 2). Removes interstitials; rewarded
-/// ads for spools and needles stay optional.
+/// The one-time "No Ads" purchase (StoreKit 2). Removes interstitials, and needle
+/// boxes open without an ad (three a day, then the optional ad as for everyone).
 @MainActor
 final class Store: ObservableObject {
     static let shared = Store()

@@ -7,7 +7,7 @@ enum Session: Hashable {
 
 /// States CI opens straight into for screenshots.
 enum DebugScene: String, Hashable {
-    case tangle, spools, patch, chapter, memory, midway
+    case tangle, spools, needleBox, patch, chapter, memory, midway
 }
 
 struct GameView: View {
@@ -32,14 +32,11 @@ struct GameView: View {
     @State private var tracking = false
     @State private var mood: PurlMood = .normal
     @State private var kittenVisible = false
-    @State private var showOutOfSpools = false
     @State private var showNeedleBox = false
     @State private var showPatch = false
     @State private var showChapter = false
     @State private var showMemory = false
     @State private var prepared = false
-    /// When no ad is available, Nine hands over one spare spool per level.
-    @State private var spareSpoolUsed = false
     @State private var tangles = 0
     /// Earlier lines, newest last, so Undo takes back a whole move: a drag, a cut,
     /// a needle hint or a restart. Cleared when a level (re)starts from scratch.
@@ -50,6 +47,8 @@ struct GameView: View {
     /// moves on to another hole, so a brushed finger never wipes the line.
     @State private var pendingCut: Int? = nil
 
+    /// Spools are a score, not lives: a tangle costs one, and a level finished with all
+    /// three gets a gold stitch in the quilt. Running out never stops play (1.2.2).
     static let spoolsPerLevel = 3
     private let revealDuration = 1.6
 
@@ -74,8 +73,10 @@ struct GameView: View {
         return false
     }
     private var chapter: Chapter { Chapter(level: levelNumber) }
+    /// No spool lost on this level.
+    private var flawless: Bool { !isDaily && spools == GameView.spoolsPerLevel }
     private var locked: Bool {
-        solved || mood == .tangled || showOutOfSpools || showNeedleBox || showPatch || showChapter || showMemory
+        solved || mood == .tangled || showNeedleBox || showPatch || showChapter || showMemory
     }
 
     private var design: PatchDesign {
@@ -116,13 +117,6 @@ struct GameView: View {
                 controls
             }
 
-            if showOutOfSpools {
-                dimmer
-                OverlayCard {
-                    outOfSpools
-                }
-                .transition(.move(edge: .bottom))
-            }
             if showNeedleBox {
                 dimmer.onTapGesture { withAnimation { showNeedleBox = false } }
                 OverlayCard {
@@ -132,7 +126,7 @@ struct GameView: View {
             }
             if showPatch {
                 PatchCompleteView(session: session, level: levelNumber, design: design,
-                                  seconds: finalSeconds ?? 0, hints: hintsUsed,
+                                  seconds: finalSeconds ?? 0, hints: hintsUsed, flawless: flawless,
                                   onNext: next, onDone: { dismiss() },
                                   onReplayTune: { playTune(startingIn: 0, spread: revealDuration) })
                     .transition(.move(edge: .bottom))
@@ -262,63 +256,6 @@ struct GameView: View {
         Color.black.opacity(0.38).ignoresSafeArea().transition(.opacity)
     }
 
-    private var outOfSpools: some View {
-        VStack(spacing: 14) {
-            HStack(spacing: 4) {
-                ForEach(0..<GameView.spoolsPerLevel, id: \.self) { _ in SpoolIcon(full: false, size: 30) }
-            }
-            Text("Purl got tangled")
-                .font(Theme.title(28))
-                .foregroundStyle(Theme.ink)
-            Text("Düğüm got to the yarn and you're out of spools. Nine has a fresh one, and your stitches stay where they are.")
-                .font(Theme.ui(16, .regular))
-                .foregroundStyle(Theme.quiet)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-            if adReady {
-                Button {
-                    Track.outOfSpools(level: levelNumber, choice: "ad")
-                    watchAd(reward: "spool") { freshSpool() }
-                } label: {
-                    Label("Fresh spool · watch an ad", systemImage: "play.fill")
-                }
-                .buttonStyle(PrimaryButtonStyle(height: 60))
-            } else if !spareSpoolUsed {
-                // No ad to show (offline, no fill, or no consent): one spare spool per level.
-                Button {
-                    Track.outOfSpools(level: levelNumber, choice: "spare")
-                    spareSpoolUsed = true
-                    freshSpool()
-                } label: {
-                    Label("Nine has a spare spool", systemImage: "gift")
-                }
-                .buttonStyle(PrimaryButtonStyle(height: 60))
-            } else {
-                Button {} label: {
-                    Label("No ad right now", systemImage: "play.fill")
-                }
-                .buttonStyle(PrimaryButtonStyle(height: 60))
-                .disabled(true)
-            }
-            Button("Try again") {
-                Track.outOfSpools(level: levelNumber, choice: "retry")
-                // A fresh start: Undo must not bring the old line back with full spools.
-                history = []
-                board.reset()
-                spools = GameView.spoolsPerLevel
-                hintCells = []
-                withAnimation(.easeInOut(duration: 0.25)) { showOutOfSpools = false }
-                saveRun()
-            }
-            .buttonStyle(SecondaryButtonStyle())
-        }
-        .overlay(alignment: .topTrailing) {
-            ArtView.kittenPeek(accessory: progress.equipped(.kitten))
-                .frame(width: 96, height: 74)
-                .offset(x: 6, y: -92)
-        }
-    }
-
     private var needleBox: some View {
         VStack(spacing: 14) {
             NeedleIcon(size: 44)
@@ -331,20 +268,40 @@ struct GameView: View {
                 .foregroundStyle(Theme.quiet)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            Button {
-                watchAd(reward: "needles") {
-                    progress.addNeedles(2)
+            let freeLeft = progress.freeBoxesLeft()
+            if store.noAds && freeLeft > 0 {
+                // No Ads owners open the box without an ad, a few times a day.
+                Button {
+                    if progress.openFreeBox() { Track.freeNeedleBox(left: freeLeft - 1) }
                     withAnimation(.easeInOut(duration: 0.25)) { showNeedleBox = false }
+                } label: {
+                    Label("2 needles · free", systemImage: "gift")
                 }
-            } label: {
-                if adReady {
-                    Label("2 needles · watch an ad", systemImage: "play.fill")
-                } else {
-                    Label("Looking for an ad…", systemImage: "play.fill")
+                .buttonStyle(PrimaryButtonStyle(height: 60))
+                Text("Free boxes today: \(freeLeft) of \(ProgressData.freeBoxesPerDay)")
+                    .font(Theme.ui(13, .bold))
+                    .foregroundStyle(Theme.quiet)
+            } else {
+                Button {
+                    watchAd(reward: "needles") {
+                        progress.addNeedles(ProgressData.needlesPerBox)
+                        withAnimation(.easeInOut(duration: 0.25)) { showNeedleBox = false }
+                    }
+                } label: {
+                    if adReady {
+                        Label("2 needles · watch an ad", systemImage: "play.fill")
+                    } else {
+                        Label("Looking for an ad…", systemImage: "play.fill")
+                    }
+                }
+                .buttonStyle(PrimaryButtonStyle(height: 60))
+                .disabled(!adReady)
+                if store.noAds {
+                    Text("Free boxes are back tomorrow.")
+                        .font(Theme.ui(13, .bold))
+                        .foregroundStyle(Theme.quiet)
                 }
             }
-            .buttonStyle(PrimaryButtonStyle(height: 60))
-            .disabled(!adReady)
             Button("Not now") {
                 withAnimation(.easeInOut(duration: 0.25)) { showNeedleBox = false }
             }
@@ -357,12 +314,6 @@ struct GameView: View {
     /// A rewarded ad is ready (or ads are not configured, so the reward is free).
     private var adReady: Bool {
         ads.rewardedReady || !ads.configured || Ads.screenshotMode
-    }
-
-    private func freshSpool() {
-        spools = 1
-        withAnimation(.easeInOut(duration: 0.25)) { showOutOfSpools = false }
-        saveRun()
     }
 
     private func watchAd(reward kind: String, _ reward: @escaping () -> Void) {
@@ -390,7 +341,6 @@ struct GameView: View {
             if let run = progress.savedRun(for: levelNumber) {
                 board.restore(run.path)
                 spools = min(GameView.spoolsPerLevel, max(0, run.spools))
-                if spools == 0 { showOutOfSpools = true }
             }
         case .daily(let key):
             if let result = progress.result(for: key) {
@@ -414,15 +364,20 @@ struct GameView: View {
             mood = .tangled
             kittenVisible = true
         case .spools:
+            // Out of spools: play goes on, the patch just won't get its gold stitch.
             if let demo = PathBoard.demoTangle(for: puzzle) {
                 board = demo
                 board.rewindToLastButton()
             }
             spools = 0
-            showOutOfSpools = true
+        case .needleBox:
+            showNeedleBox = true
         case .patch:
             board.applyHint(steps: puzzle.cellCount)
             startedAt = Date().addingTimeInterval(-94)
+            if let raw = UserDefaults.standard.string(forKey: "spoolsLeft"), let left = Int(raw) {
+                spools = min(GameView.spoolsPerLevel, max(0, left))
+            }
             finish()
         case .midway:
             board.applyHint(steps: puzzle.solution.count * 11 / 20)
@@ -558,7 +513,7 @@ struct GameView: View {
     }
 
     /// Dead end: Düğüm paws at the yarn, a spool goes, and the yarn winds back
-    /// to the last button. The daily patch has no spools.
+    /// to the last button. Play goes on with no spools left. The daily patch has no spools.
     private func tangle() {
         guard !solved, mood != .tangled else { return }
         tracking = false
@@ -576,9 +531,6 @@ struct GameView: View {
             mood = .normal
             withAnimation(.easeIn(duration: 0.25)) { kittenVisible = false }
             saveRun()
-            if !isDaily && spools == 0 {
-                withAnimation(.easeInOut(duration: 0.3)) { showOutOfSpools = true }
-            }
         }
     }
 
@@ -645,8 +597,9 @@ struct GameView: View {
                 Track.dailyCompleted(seconds: seconds, needles: hintsUsed, streak: progress.streak())
             }
         case .levels:
-            Track.levelCompleted(levelNumber, seconds: seconds, needles: hintsUsed, tangles: tangles)
-            if progress.recordLevel(levelNumber, hints: hintsUsed) {
+            Track.levelCompleted(levelNumber, seconds: seconds, needles: hintsUsed, tangles: tangles,
+                                 flawless: flawless)
+            if progress.recordLevel(levelNumber, hints: hintsUsed, flawless: flawless) {
                 Track.chapterCompleted(chapter.number)
             }
         }
@@ -706,7 +659,6 @@ struct GameView: View {
         touchStartLine = nil
         pendingCut = nil
         spools = GameView.spoolsPerLevel
-        spareSpoolUsed = false
         tangles = 0
         Track.levelStarted(level, tier: nextPuzzle.tier.rawValue)
         finalSeconds = nil
@@ -744,7 +696,7 @@ struct ThreadBar: View {
     }
 }
 
-/// Bottom card used for the out-of-spools and needle-box moments.
+/// Bottom card used for the needle-box moment.
 struct OverlayCard<Content: View>: View {
     @ViewBuilder let content: Content
 

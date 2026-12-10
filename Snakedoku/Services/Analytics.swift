@@ -54,21 +54,18 @@ enum Track {
         Analytics.signal("Level.started", ["level": "\(level)", "tier": tier])
     }
 
-    static func levelCompleted(_ level: Int, seconds: Int, needles: Int, tangles: Int) {
+    /// flawless: finished with all three spools (gold stitch).
+    static func levelCompleted(_ level: Int, seconds: Int, needles: Int, tangles: Int, flawless: Bool) {
         guard sampled(level) else { return }
         Analytics.signal("Level.completed", ["level": "\(level)", "seconds": "\(seconds)",
-                                             "needles": "\(needles)", "tangles": "\(tangles)"])
+                                             "needles": "\(needles)", "tangles": "\(tangles)",
+                                             "flawless": flawless ? "yes" : "no"])
     }
 
     /// Daily tangles are left out; the daily's needle count travels with Daily.completed.
     static func tangled(level: Int?, spoolsLeft: Int) {
         guard let level, sampled(level) else { return }
         Analytics.signal("Level.tangled", ["level": "\(level)", "spoolsLeft": "\(spoolsLeft)"])
-    }
-
-    /// choice: ad, spare, retry
-    static func outOfSpools(level: Int, choice: String) {
-        Analytics.signal("Level.outOfSpools", ["level": "\(level)", "choice": choice])
     }
 
     /// holes: change in line length. Negative: Undo took back a drag or a hint;
@@ -85,6 +82,11 @@ enum Track {
 
     static func needleBoxEmpty(level: Int?) {
         Analytics.signal("Needle.boxEmpty", ["level": level.map(String.init) ?? "daily"])
+    }
+
+    /// A No Ads owner opened a needle box without an ad. left: free boxes still open today.
+    static func freeNeedleBox(left: Int) {
+        Analytics.signal("Needle.freeBox", ["left": "\(left)"])
     }
 
     static func dailyCompleted(seconds: Int, needles: Int, streak: Int) {

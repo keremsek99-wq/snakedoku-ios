@@ -3244,53 +3244,6 @@
         }
       }
     },
-    "Düğüm got to the yarn and you're out of spools. Nine has a fresh one, and your stitches stay where they are.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Düğüm got to the yarn and you're out of spools. Nine has a fresh one, and your stitches stay where they are."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Düğüm ipe saldırdı, makaran bitti. Nine'de yenisi var; dikişlerin yerinde duruyor."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Düğüm hat sich das Garn geschnappt, und deine Spulen sind leer. Nine hat eine neue, und deine Stiche bleiben, wo sie sind."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Düğüm s'est jeté sur la laine et vous n'avez plus de bobines. Nine en a une neuve, et vos points restent en place."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Düğüm se lanzó al hilo y te quedaste sin carretes. Nine tiene uno nuevo y tus puntadas siguen en su sitio."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Düğüm⁠が毛糸にじゃれて、糸巻きがなくなりました。Nine⁠が新しいのを持っています。縫い目はそのまま残ります。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Düğüm⁠이 털실을 건드려서 실타래가 다 떨어졌어요. Nine⁠에게 새것이 있고, 꿰맨 자리는 그대로예요."
-          }
-        }
-      }
-    },
     "Each finished level becomes a patch in Nine's quilt.": {
       "extractionState": "manual",
       "localizations": {
@@ -3804,100 +3757,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "꽃무늬 골무"
-          }
-        }
-      }
-    },
-    "Fresh spool · watch an ad": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fresh spool · watch an ad"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yeni makara · reklam izle"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neue Spule · Werbung ansehen"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nouvelle bobine · regarder une pub"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Carrete nuevo · ver un anuncio"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新しい糸巻き・広告を見る"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "새 실타래 · 광고 보기"
-          }
-        }
-      }
-    },
-    "Fresh spools and needles stay optional. You choose when to watch.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Fresh spools and needles stay optional. You choose when to watch."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Yeni makara ve iğneler isteğe bağlı kalır. Ne zaman izleyeceğine sen karar verirsin."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Neue Spulen und Nadeln bleiben optional. Du entscheidest, wann du schaust."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Les nouvelles bobines et aiguilles restent facultatives. Vous choisissez quand regarder."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Los carretes y agujas nuevos siguen siendo opcionales. Tú decides cuándo ver."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "新しい糸巻きと針はこれまでどおり任意です。広告を見るタイミングはご自身で選べます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "새 실타래와 바늘은 계속 선택 사항이에요. 언제 볼지는 직접 정해요."
           }
         }
       }
@@ -4603,53 +4462,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "해 질 녘의 아이스크림, 물 위를 나는 갈매기."
-          }
-        }
-      }
-    },
-    "If Purl runs out of holes, the yarn tangles and a spool is used.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "If Purl runs out of holes, the yarn tangles and a spool is used."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Purl'ün gidecek deliği kalmazsa ip dolaşır ve bir makara harcanır."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Hat Purl keine Löcher mehr, verheddert sich das Garn und eine Spule wird verbraucht."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si Purl n'a plus de trous, la laine s'emmêle et une bobine est utilisée."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Si Purl se queda sin agujeros, el hilo se enreda y se gasta un carrete."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Purl⁠の行き場がなくなると毛糸がからまり、糸巻きを1つ使います。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Purl⁠이 갈 구멍이 없으면 털실이 엉키고 실타래 하나를 써요."
           }
         }
       }
@@ -6158,53 +5970,6 @@
         }
       }
     },
-    "Nine has a spare spool": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nine has a spare spool"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nine'de yedek makara var"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nine hat eine Ersatzspule"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nine a une bobine de rechange"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nine tiene un carrete de repuesto"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nine⁠の予備の糸巻き"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nine⁠의 여분 실타래"
-          }
-        }
-      }
-    },
     "Nine has knitted Ada a scarf; Düğüm gets one too.": {
       "extractionState": "manual",
       "localizations": {
@@ -6671,53 +6436,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "아니요"
-          }
-        }
-      }
-    },
-    "No ad right now": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "No ad right now"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Şu an reklam yok"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Gerade keine Werbung"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pas de pub pour l'instant"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Ahora no hay anuncios"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "今は広告がありません"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "지금은 광고가 없어요"
           }
         }
       }
@@ -7940,53 +7658,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "개인정보 처리방침"
-          }
-        }
-      }
-    },
-    "Purl got tangled": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Purl got tangled"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Purl dolaştı"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Purl hat sich verheddert"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Purl s'est emmêlé"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Purl se enredó"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Purl⁠がからまりました"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Purl⁠이 엉켰어요"
           }
         }
       }
@@ -10576,53 +10247,6 @@
         }
       }
     },
-    "Try again": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Try again"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Tekrar dene"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Nochmal versuchen"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Réessayer"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Reintentar"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "もう一度"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "다시 하기"
-          }
-        }
-      }
-    },
     "Turn on notifications for Purl in iOS Settings to get the daily reminder.": {
       "extractionState": "manual",
       "localizations": {
@@ -11183,6 +10807,382 @@
           "stringUnit": {
             "state": "translated",
             "value": "개인정보 선택"
+          }
+        }
+      }
+    },
+    "2 needles · free": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 needles · free"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 iğne · ücretsiz"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 Nadeln · gratis"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 aiguilles · gratuit"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "2 agujas · gratis"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "針2本・無料"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "바늘 2개 · 무료"
+          }
+        }
+      }
+    },
+    "Free boxes today: %lld of %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free boxes today: %lld of %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bugünkü ücretsiz kutu: %lld/%lld"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gratis-Dosen heute: %lld von %lld"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Boîtes gratuites aujourd'hui : %lld sur %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cajas gratis hoy: %lld de %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "今日の無料の箱：%lld/%lld"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "오늘 무료 바늘함: %lld/%lld"
+          }
+        }
+      }
+    },
+    "Free boxes are back tomorrow.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Free boxes are back tomorrow."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ücretsiz kutular yarın yenilenir."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Morgen gibt es wieder Gratis-Dosen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les boîtes gratuites reviennent demain."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las cajas gratis vuelven mañana."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無料の箱は明日また開けられます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "무료 바늘함은 내일 다시 열려요."
+          }
+        }
+      }
+    },
+    "Flawless: all 3 spools. A gold stitch for the quilt.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Flawless: all 3 spools. A gold stitch for the quilt."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kusursuz: 3 makara da duruyor. Yorgana altın dikiş."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Makellos: alle 3 Spulen. Ein Goldstich für den Quilt."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parfait : les 3 bobines. Un point doré pour la courtepointe."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impecable: los 3 carretes. Una puntada dorada para la colcha."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パーフェクト：糸巻き3つとも無事。キルトに金のステッチ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "완벽해요: 실타래 3개 그대로. 퀼트에 금빛 바늘땀."
+          }
+        }
+      }
+    },
+    "Finish with all 3 spools for a gold stitch.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Finish with all 3 spools for a gold stitch."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altın dikiş için seviyeyi 3 makarayla bitir."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schaff es mit allen 3 Spulen für einen Goldstich."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminez avec les 3 bobines pour un point doré."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Termina con los 3 carretes para una puntada dorada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "糸巻きを3つ残してクリアすると金のステッチ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실타래 3개를 다 지키면 금빛 바늘땀을 받아요."
+          }
+        }
+      }
+    },
+    "No ads between levels. Free needle boxes.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No ads between levels. Free needle boxes."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Seviyeler arasında reklam yok. Ücretsiz iğne kutuları."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Keine Werbung zwischen Levels. Gratis-Nadeldosen."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pas de pub entre les niveaux. Boîtes à aiguilles gratuites."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sin anuncios entre niveles. Cajas de agujas gratis."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "レベルの合間に広告なし。針箱は無料。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "레벨 사이 광고 없음. 바늘함은 무료."
+          }
+        }
+      }
+    },
+    "Needle boxes open without an ad, three a day.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Needle boxes open without an ad, three a day."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İğne kutuları reklamsız açılır, günde üç tane."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nadeldosen öffnen sich ohne Werbung, drei pro Tag."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Les boîtes à aiguilles s'ouvrent sans pub, trois par jour."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Las cajas de agujas se abren sin anuncios, tres al día."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "針箱は広告なしで開けられます（1日3回）。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "바늘함을 광고 없이 열어요. 하루 세 번."
+          }
+        }
+      }
+    },
+    "If Purl runs out of holes, the yarn tangles and a spool is lost. Finish with all 3 for a gold stitch.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "If Purl runs out of holes, the yarn tangles and a spool is lost. Finish with all 3 for a gold stitch."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purl'ün gidecek deliği kalmazsa ip dolaşır ve bir makara gider. 3 makarayla bitirirsen altın dikiş kazanırsın."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hat Purl keine Löcher mehr, verheddert sich das Garn und eine Spule geht verloren. Mit allen 3 Spulen gibt es einen Goldstich."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si Purl n'a plus de trous, la laine s'emmêle et une bobine est perdue. Terminez avec les 3 pour un point doré."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Si Purl se queda sin agujeros, el hilo se enreda y se pierde un carrete. Termina con los 3 para una puntada dorada."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purl⁠の行き場がなくなると毛糸がからまり、糸巻きを1つ失います。3つとも残してクリアすると金のステッチ。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Purl⁠이 갈 구멍이 없으면 털실이 엉키고 실타래 하나를 잃어요. 3개를 다 지키면 금빛 바늘땀을 받아요."
           }
         }
       }

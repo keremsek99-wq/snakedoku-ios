@@ -110,6 +110,43 @@ final class ProgressUpgradeTests: XCTestCase {
         XCTAssertFalse(store.recordLevel(24, hints: 0))
     }
 
+    func testFlawlessLevelsKeepTheirGoldStitch() {
+        let store = ProgressStore(fileURL: nil, seed: ProgressData())
+        store.recordLevel(1, hints: 0, flawless: true)
+        store.recordLevel(2, hints: 1)
+        XCTAssertTrue(store.isFlawless(1))
+        XCTAssertFalse(store.isFlawless(2))
+        // A later, messier replay doesn't take the stitch away.
+        store.recordLevel(1, hints: 2, flawless: false)
+        XCTAssertTrue(store.isFlawless(1))
+    }
+
+    func testFreeNeedleBoxesStopAtThreeADay() {
+        var seed = ProgressData()
+        seed.needles = 0
+        let store = ProgressStore(fileURL: nil, seed: seed)
+        XCTAssertEqual(store.freeBoxesLeft(today: "2026-12-10"), ProgressData.freeBoxesPerDay)
+        for _ in 0..<ProgressData.freeBoxesPerDay {
+            XCTAssertTrue(store.openFreeBox(today: "2026-12-10"))
+        }
+        XCTAssertFalse(store.openFreeBox(today: "2026-12-10"))
+        XCTAssertEqual(store.freeBoxesLeft(today: "2026-12-10"), 0)
+        XCTAssertEqual(store.data.needles, ProgressData.freeBoxesPerDay * ProgressData.needlesPerBox)
+        // A new day opens three more.
+        XCTAssertEqual(store.freeBoxesLeft(today: "2026-12-11"), ProgressData.freeBoxesPerDay)
+        XCTAssertTrue(store.openFreeBox(today: "2026-12-11"))
+        XCTAssertEqual(store.freeBoxesLeft(today: "2026-12-11"), ProgressData.freeBoxesPerDay - 1)
+    }
+
+    func testProgressFromBefore122StillLoads() throws {
+        let old = #"{"level": 30, "needles": 4, "run": {"level": 30, "path": [0, 1], "spools": 0}}"#
+        let data = try JSONDecoder().decode(ProgressData.self, from: Data(old.utf8))
+        XCTAssertEqual(data.level, 30)
+        XCTAssertEqual(data.flawless, [])
+        XCTAssertEqual(data.freeBoxes, 0)
+        XCTAssertEqual(data.run?.spools, 0)
+    }
+
     func testSavedRunClearsWhenTheLevelIsSolved() {
         let store = ProgressStore(fileURL: nil, seed: ProgressData())
         store.saveRun(level: 1, path: [0, 1], spools: 3)
