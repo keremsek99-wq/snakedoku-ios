@@ -23,6 +23,7 @@ enum AppLinks {
     static let terms = URL(string: "https://keremsek99-wq.github.io/snakedoku-ios/terms.html")!
     static let support = URL(string: "https://keremsek99-wq.github.io/snakedoku-ios/support.html")!
     static let appStore = URL(string: "https://apps.apple.com/app/id6843124768")!
+    static let writeReview = URL(string: "https://apps.apple.com/app/id6843124768?action=write-review")!
 }
 
 enum AppSettings {

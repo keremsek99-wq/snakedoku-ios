@@ -118,6 +118,8 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     private func startIfAllowed() {
         guard !started, ConsentInformation.shared.canRequestAds else { return }
         started = true
+        // A cozy game for every age: only G-rated ads (1.3). Costs some fill, keeps the tone.
+        MobileAds.shared.requestConfiguration.maxAdContentRating = .general
         MobileAds.shared.start()
         Task {
             await loadRewarded()

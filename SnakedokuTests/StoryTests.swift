@@ -333,17 +333,63 @@ final class EngagementTests: XCTestCase {
         return c
     }
 
-    func testReminderDates() {
+    func testReminderPlanCountsFromTheLastVisit() {
         let morning = calendar.date(from: DateComponents(year: 2026, month: 12, day: 8, hour: 8))!
-        let first = Reminders.fireDates(solvedToday: false, now: morning, calendar: calendar)
-        XCTAssertEqual(first.count, 7)
-        XCTAssertEqual(calendar.component(.day, from: first[0]), 8)
-        XCTAssertEqual(calendar.component(.hour, from: first[0]), 10)
-        let solved = Reminders.fireDates(solvedToday: true, now: morning, calendar: calendar)
-        XCTAssertEqual(solved.count, 6)
-        XCTAssertEqual(calendar.component(.day, from: solved[0]), 9)
-        let evening = calendar.date(from: DateComponents(year: 2026, month: 12, day: 8, hour: 21))!
-        XCTAssertEqual(calendar.component(.day, from: Reminders.fireDates(solvedToday: false, now: evening, calendar: calendar)[0]), 9)
+        let open = Reminders.plan(Reminders.Context(), now: morning, hour: 19, calendar: calendar)
+        XCTAssertEqual(open.map(\.kind), [.daily, .daily, .cat, .quilt, .chapter, .last])
+        XCTAssertEqual(open.map { calendar.component(.day, from: $0.date) }, [8, 9, 10, 11, 13, 15])
+        XCTAssertTrue(open.allSatisfy { calendar.component(.hour, from: $0.date) == 19 })
+
+        var solved = Reminders.Context()
+        solved.solvedToday = true
+        solved.patchesToMemory = 3
+        let after = Reminders.plan(solved, now: morning, hour: 19, calendar: calendar)
+        XCTAssertEqual(after.map(\.kind), [.daily, .cat, .chapter, .quilt, .last])
+        XCTAssertEqual(calendar.component(.day, from: after[0].date), 9)
+    }
+
+    func testStreakNudgeComesBeforeThePatchCloses() {
+        var risky = Reminders.Context()
+        risky.streak = 3
+        // Istanbul: the patch closes at 03:00, so the nudge moves to 20:00 the same evening.
+        let istanbul = calendar.date(from: DateComponents(year: 2026, month: 12, day: 8, hour: 8))!
+        let first = Reminders.plan(risky, now: istanbul, hour: 19, calendar: calendar)[0]
+        XCTAssertEqual(first.kind, .streak)
+        XCTAssertEqual(calendar.component(.hour, from: first.date), 20)
+        XCTAssertEqual(calendar.component(.day, from: first.date), 8)
+        // Los Angeles: the patch closes at 16:00, so the nudge comes at 13:00.
+        var la = Calendar(identifier: .gregorian)
+        la.timeZone = TimeZone(identifier: "America/Los_Angeles")!
+        let laMorning = la.date(from: DateComponents(year: 2026, month: 12, day: 8, hour: 8))!
+        let laFirst = Reminders.plan(risky, now: laMorning, hour: 19, calendar: la)[0]
+        XCTAssertEqual(laFirst.kind, .streak)
+        XCTAssertEqual(la.component(.hour, from: laFirst.date), 13)
+        XCTAssertLessThan(laFirst.date, Reminders.dailyReset(after: laMorning))
+    }
+
+    func testReviewAfterAnEarlyGoldStitch() {
+        UserDefaults.standard.removeObject(forKey: ReviewMoments.levelKey)
+        defer { UserDefaults.standard.removeObject(forKey: ReviewMoments.levelKey) }
+        XCTAssertFalse(ReviewMoments.shouldAskAfterLevel(5, flawless: true))
+        XCTAssertFalse(ReviewMoments.shouldAskAfterLevel(9, flawless: false))
+        XCTAssertTrue(ReviewMoments.shouldAskAfterLevel(9, flawless: true))
+        XCTAssertFalse(ReviewMoments.shouldAskAfterLevel(12, flawless: true))
+    }
+
+    func testReminderHourFollowsThePlayer() {
+        XCTAssertEqual(Reminders.preferredHour([]), 19)
+        XCTAssertEqual(Reminders.preferredHour([8, 8, 8]), 9)
+        XCTAssertEqual(Reminders.preferredHour([23, 22]), 21)
+        XCTAssertEqual(Reminders.preferredHour([10, 20, 12]), 12)
+    }
+
+    func testReminderCopyNamesTheMemory() {
+        var context = Reminders.Context()
+        context.patchesToMemory = 1
+        context.chapterTitle = "Grandpa's boat"
+        let text = Reminders.copy(.chapter, context, closes: Date())
+        XCTAssertFalse(text.title.isEmpty)
+        XCTAssertTrue(text.body.contains("Grandpa's boat"))
     }
 
     func testBlinkOnlyWhileIdle() {
