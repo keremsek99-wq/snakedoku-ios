@@ -354,6 +354,31 @@ enum Art {
             c.fill(crown, with: .color(item.main))
             c.stroke(crown, with: .color(item.accent), style: StrokeStyle(lineWidth: 2 * s, dash: [3 * s, 2 * s]))
             circle(c, h.x, h.y - 2 * s, 2.5 * s, item.accent)
+        case "kitten.cap":
+            // A checked detective cap with a peak front and back and a bow on top (1.3).
+            ellipse(c, h.x - 21 * s, h.y + 5 * s, 9 * s, 3.5 * s, item.accent)
+            ellipse(c, h.x + 21 * s, h.y + 5 * s, 9 * s, 3.5 * s, item.accent)
+            var dome = Path()
+            dome.move(to: CGPoint(x: h.x - 19 * s, y: h.y + 6 * s))
+            dome.addCurve(to: CGPoint(x: h.x + 19 * s, y: h.y + 6 * s),
+                          control1: CGPoint(x: h.x - 19 * s, y: h.y - 20 * s),
+                          control2: CGPoint(x: h.x + 19 * s, y: h.y - 20 * s))
+            dome.closeSubpath()
+            c.fill(dome, with: .color(item.main))
+            var checks = Path()
+            for k in [-9.0, 0.0, 9.0] {
+                let x = h.x + CGFloat(k) * s
+                checks.move(to: CGPoint(x: x, y: h.y + 6 * s))
+                checks.addLine(to: CGPoint(x: x, y: h.y - 12 * s))
+            }
+            checks.move(to: CGPoint(x: h.x - 19 * s, y: h.y - 2 * s))
+            checks.addLine(to: CGPoint(x: h.x + 19 * s, y: h.y - 2 * s))
+            var clipped = c
+            clipped.clip(to: dome)
+            clipped.stroke(checks, with: .color(item.accent.opacity(0.75)), lineWidth: 1.6 * s)
+            c.stroke(dome, with: .color(item.accent), lineWidth: 1.8 * s)
+            circle(c, h.x - 3.5 * s, h.y - 13 * s, 3 * s, item.accent)
+            circle(c, h.x + 3.5 * s, h.y - 13 * s, 3 * s, item.accent)
         default:
             break
         }

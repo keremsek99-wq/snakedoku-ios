@@ -29,7 +29,8 @@ struct SnakedokuApp: App {
 ///   -spoolsLeft N (patch scene), -noAdsOwned YES, -dailyDone YES (sample: today stitched)
 ///   -screen latedaily|latedone (a missed day, 7 days back), needleshop
     ///   -memoryFrame N, -prologueScene N
-    ///   -sewingTab threads|needles|buttons|thimbles|kitten, -wear id,id|all, -demoNewPiece id
+    ///   -sewingTab threads|needles|buttons|thimbles|kitten|pins, -wear id,id|all, -demoNewPiece id
+    ///   -pins id,id|all|secrets, -demoBadge id, -screen pins, -exportBadgeArt YES
     ///   -level N
     private static func makeProgress() -> ProgressStore {
         #if DEBUG
@@ -62,6 +63,19 @@ struct SnakedokuApp: App {
             if let id = defaults.string(forKey: "demoNewPiece"), let item = SewingBox.find(id) {
                 store.newSewing = SewingUpdate(items: [item], bonusNeedles: 0)
             }
+            // Pincushion shots: -pins id,id|all|secrets (owned), -demoBadge id (the note on top).
+            if let pins = defaults.string(forKey: "pins") {
+                let ids: [String]
+                switch pins {
+                case "all": ids = Badges.all.map(\.id)
+                case "secrets": ids = Badges.secrets.map(\.id)
+                default: ids = pins.split(separator: ",").map(String.init)
+                }
+                store.debugPins(ids)
+            }
+            if let id = defaults.string(forKey: "demoBadge"), let badge = Badges.find(id) {
+                store.newBadges = [badge]
+            }
             return store
         default:
             break
@@ -91,6 +105,7 @@ struct SnakedokuApp: App {
         case "latedaily": return [.daily(PackStore.dayKey(Date().addingTimeInterval(-7 * 86_400)))]
         case "latedone": return [.dailyScene(PackStore.dayKey(Date().addingTimeInterval(-7 * 86_400)), .patch)]
         case "needleshop": return [.needleShop]
+        case "pins": return [.pins]
         default: return []
         }
         #else

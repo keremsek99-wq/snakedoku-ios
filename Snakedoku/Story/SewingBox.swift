@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// Nine's sewing box (1.2): 28 collectibles earned by playing. No money, no chance:
+/// Nine's sewing box (1.2): 28 collectibles earned by playing (plus 1.3's detective cap from the pincushion). No money, no chance:
 /// every item has one fixed condition, checked by a pure function over the player's
 /// progress, so the same progress always gives the same box.
 enum SewingSlot: String, CaseIterable, Codable {
@@ -20,6 +20,8 @@ struct SewingStats: Equatable {
     var bestStreak = 0
     var bestMonth = 0
     var fullMonth = false
+    /// Secret pins found (1.3).
+    var secretPins = 0
 }
 
 enum SewingRule: Hashable {
@@ -32,6 +34,8 @@ enum SewingRule: Hashable {
     case dailiesInMonth(Int)
     case fullMonth
     case firstTangle
+    /// Every secret pin in Nine's pincushion (1.3).
+    case secretPins(Int)
 
     func isMet(by s: SewingStats) -> Bool {
         guard let (have, need) = progress(s) else { return true }
@@ -50,6 +54,7 @@ enum SewingRule: Hashable {
         case .dailiesInMonth(let n): return (min(s.bestMonth, n), n)
         case .fullMonth: return (s.fullMonth ? 1 : 0, 1)
         case .firstTangle: return (min(s.tangles, 1), 1)
+        case .secretPins(let n): return (min(s.secretPins, n), n)
         }
     }
 }
@@ -112,9 +117,21 @@ enum SewingBox {
         SewingItem(id: "kitten.crown", slot: .kitten, name: "Knitted crown", rule: .levels(500), mainHex: 0xD9A441, accentHex: 0xC8553D),
     ]
 
-    static func find(_ id: String) -> SewingItem? { all.first { $0.id == id } }
+    /// The pincushion's reward (1.3): outside the 28, so the box's sets and Nine's signature
+    /// stay as they were; shown in Düğüm's row.
+    static let detectiveCap = SewingItem(id: "kitten.cap", slot: .kitten, name: "Detective cap",
+                                         rule: .secretPins(Badges.secretCount), mainHex: 0xA67C52, accentHex: 0x5E4630)
 
+    /// The 28 pieces plus the pincushion's reward.
+    static let everything: [SewingItem] = all + [detectiveCap]
+
+    static func find(_ id: String) -> SewingItem? { everything.first { $0.id == id } }
+
+    /// The 28 pieces of a slot (sets and their bonus are counted on these).
     static func items(in slot: SewingSlot) -> [SewingItem] { all.filter { $0.slot == slot } }
+
+    /// What the box shows in a slot's row.
+    static func shown(in slot: SewingSlot) -> [SewingItem] { everything.filter { $0.slot == slot } }
 
     /// The item worn when nothing is chosen; the kitten wears nothing by default.
     static func defaultItem(for slot: SewingSlot) -> SewingItem? {
@@ -123,7 +140,7 @@ enum SewingBox {
 
     /// Every item whose condition the stats meet.
     static func earned(by stats: SewingStats) -> Set<String> {
-        Set(all.filter { $0.rule.isMet(by: stats) }.map(\.id))
+        Set(everything.filter { $0.rule.isMet(by: stats) }.map(\.id))
     }
 
     /// Slots whose every item is owned.
@@ -152,7 +169,8 @@ enum SewingBox {
             bestMonth: months.values.max() ?? 0,
             fullMonth: months.contains { month, count in
                 calendar.range(of: .day, in: .month, for: month)?.count == count
-            }
+            },
+            secretPins: Badges.secretsFound(in: data.badges)
         )
     }
 

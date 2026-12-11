@@ -10,6 +10,7 @@ enum Route: Hashable {
     case sewingBox
     case noAds
     case needleShop
+    case pins
 }
 
 /// Links from outside the app, such as the App Store In-App Event's Open button.
@@ -21,6 +22,7 @@ enum DeepLink {
         guard url.scheme?.lowercased() == scheme else { return nil }
         switch url.host?.lowercased() {
         case "sewing-box": return .sewingBox
+        case "pins": return .pins
         case "album": return .album
         default: return nil
         }
@@ -34,6 +36,7 @@ struct HomeView: View {
     @State private var showSettings = false
     @State private var showPrologue: Bool
     @State private var checkedPrologue = false
+    @State private var kittenAwake = false
 
     init(initialRoutes: [Route] = [], prologue: Bool = false, settings: Bool = false) {
         _routes = State(initialValue: initialRoutes)
@@ -128,7 +131,9 @@ struct HomeView: View {
                         }
                         .buttonStyle(SecondaryButtonStyle())
                         Button {
-                            routes.append(.threads)
+                            // New pins and nothing new in the box: straight to the pincushion.
+                            let pinsFirst = !progress.unseenBadges.isEmpty && progress.unseenSewing.isEmpty
+                            routes.append(pinsFirst ? .pins : .threads)
                         } label: {
                             HStack(spacing: 8) {
                                 SpoolIcon(full: true, size: 22, yarn: progress.yarn)
@@ -137,6 +142,9 @@ struct HomeView: View {
                                 if !progress.unseenSewing.isEmpty && progress.waitingInBox.isEmpty {
                                     Circle().fill(Theme.rose).frame(width: 9, height: 9)
                                         .accessibilityLabel(Text("\(progress.unseenSewing.count) new pieces"))
+                                } else if !progress.unseenBadges.isEmpty {
+                                    Circle().fill(Theme.rose).frame(width: 9, height: 9)
+                                        .accessibilityLabel(Text("\(progress.unseenBadges.count) new pins"))
                                 }
                             }
                         }
@@ -171,9 +179,12 @@ struct HomeView: View {
                         .toolbar(.hidden, for: .navigationBar)
                 case .needleShop:
                     NeedleShopView()
+                case .pins:
+                    ThreadsView(tab: .pins)
                 }
             }
         }
+        .badgeToasts(progress)
         .tint(Theme.yarnDark)
         .sheet(isPresented: $showSettings) {
             SettingsView(onReplayStory: {
@@ -197,6 +208,10 @@ struct HomeView: View {
         }
         .onAppear {
             Store.shared.attach(progress)
+            GameCenter.shared.attach(progress)
+            #if DEBUG
+            BadgeArtExport.runIfAsked()
+            #endif
             Reminders.recordVisit()
             if progress.data.seenPrologue { Reminders.prepareQuiet(progress) }
             Reminders.reschedule(progress)
@@ -206,6 +221,16 @@ struct HomeView: View {
             guard !checkedPrologue else { return }
             checkedPrologue = true
             if !progress.data.seenPrologue && routes.isEmpty { showPrologue = true }
+        }
+    }
+
+    private func petKitten() {
+        guard !kittenAwake else { return }
+        Haptics.step()
+        withAnimation(.spring(response: 0.25, dampingFraction: 0.5)) { kittenAwake = true }
+        progress.petKitten()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            withAnimation(.easeInOut(duration: 0.3)) { kittenAwake = false }
         }
     }
 
@@ -354,10 +379,15 @@ struct HomeView: View {
             }
             .overlay(alignment: .bottomLeading) {
                 // Düğüm naps on the quilt's corner, wearing the sewing box piece (1.3).
-                ArtView.kitten(asleep: true, withYarn: true, accessory: progress.equipped(.kitten))
-                    .frame(width: cell * 1.35, height: cell * 1.35)
-                    .offset(x: -cell * 0.6, y: cell * 0.38)
-                    .allowsHitTesting(false)
+                // A tap wakes him for a moment.
+                Button(action: petKitten) {
+                    ArtView.kitten(asleep: !kittenAwake, withYarn: true, accessory: progress.equipped(.kitten))
+                        .frame(width: cell * 1.35, height: cell * 1.35)
+                        .rotationEffect(.degrees(kittenAwake ? -7 : 0), anchor: .bottom)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Düğüm, napping")
+                .offset(x: -cell * 0.6, y: cell * 0.38)
             }
             .padding(.top, 16)
     }
@@ -614,6 +644,8 @@ struct SettingsView: View {
                 }
                 Section("Game Center") {
                     Button("Today's leaderboard") { GameCenter.shared.showDailyBoard() }
+                    Button("All leaderboards") { GameCenter.shared.showLeaderboards() }
+                    Button("Pins") { GameCenter.shared.showAchievements() }
                 }
                 Section {
                     Link("Privacy policy", destination: AppLinks.privacy)

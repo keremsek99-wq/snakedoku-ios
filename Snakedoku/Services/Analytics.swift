@@ -146,4 +146,14 @@ enum Track {
     static func reminderAnswered(accepted: Bool) {
         Analytics.signal("Reminder.answered", ["accepted": accepted ? "true" : "false"])
     }
+
+    /// A pin found while playing (1.3).
+    static func badgeEarned(_ id: String) {
+        Analytics.signal("Badge.earned", ["badge": id, "secret": Badges.find(id)?.isSecret == true ? "true" : "false"])
+    }
+
+    /// Pins an earlier version's progress already earned, found at launch.
+    static func badgesBackfilled(_ count: Int) {
+        Analytics.signal("Badge.backfilled", ["count": "\(count)"])
+    }
 }

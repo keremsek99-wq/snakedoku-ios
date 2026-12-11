@@ -26,8 +26,9 @@ final class LocalizationTests: XCTestCase {
     /// Chapter titles, yarn names and story captions are looked up by key at run time,
     /// so the compiler can't catch a missing one.
     func testRuntimeKeysAreTranslated() {
-        let keys = Chapter.story + Yarn.all.map(\.name) + SewingBox.all.map(\.name)
+        let keys = Chapter.story + Yarn.all.map(\.name) + SewingBox.everything.map(\.name)
             + PrologueScenes.captions + Memories.captions.values.flatMap { $0 }
+            + Badges.all.flatMap { [$0.title, $0.detail] + ($0.hint.map { [$0] } ?? []) }
         for lang in languages {
             let strings = table(lang)
             for key in keys {

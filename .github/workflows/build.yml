@@ -205,6 +205,25 @@ jobs:
           shot 75-patch-reminder 9 -seedState sample -screen patch -level 5 -reminderAsk YES
           shot 76-patch-reminder-tr 9 -seedState sample -screen patch -level 5 -reminderAsk YES -AppleLanguages "(tr)" -AppleLocale tr_TR
           shot 77-settings-tr 5 -seedState sample -screen settings -AppleLanguages "(tr)" -AppleLocale tr_TR
+          # 1.3 pins: Nine's pincushion, the note when a pin is found, the detective cap.
+          shot 78-pins 6 -seedState sample -screen pins
+          shot 79-pins-some-tr 6 -seedState sample -screen pins -pins night_owl,cat_nap,show_off,levels_100,lightning -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 80-pins-all 6 -seedState sample -screen pins -pins all
+          shot 81-toast-home 4 -seedState sample -screen home -demoBadge night_owl
+          shot 82-toast-level-tr 5 -seedState sample -screen level -level 64 -demoBadge lightning -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 83-kitten-cap 6 -seedState sample -screen threads -sewingTab kitten -pins secrets -wear kitten.cap
+          shot 84-pins-ja 6 -seedState sample -screen pins -pins first_gold,night_owl -AppleLanguages "(ja)" -AppleLocale ja_JP
+          shot 85-pins-de 6 -seedState sample -screen pins -pins first_gold,night_owl -AppleLanguages "(de)" -AppleLocale de_DE
+          shot 86-settings 5 -seedState sample -screen settings
+          # Achievement pictures (1024 x 1024) for App Store Connect.
+          xcrun simctl launch "$UDID" com.keremsekerci.snakedoku -seedState sample -exportBadgeArt YES
+          sleep 12
+          APPDATA=$(xcrun simctl get_app_container "$UDID" com.keremsekerci.snakedoku data)
+          mkdir -p shots/badge-art
+          cp "$APPDATA"/Documents/badge-art/*.jpg shots/badge-art/ || echo "no badge art"
+          ls shots/badge-art | wc -l
+          xcrun simctl terminate "$UDID" com.keremsekerci.snakedoku || true
+          sleep 1
           # 1.1 localization: the busiest screens in every language.
           for lang in tr de fr es ja ko; do
             case $lang in
@@ -268,6 +287,8 @@ jobs:
           small 11-dailydone 9 -seedState sample -screen dailydone
           small 61-needlebox 7 -seedState sample -screen needlebox -level 64
           small 15-threads 6 -seedState sample -screen threads
+          small 78-pins 6 -seedState sample -screen pins -pins night_owl,cat_nap,levels_100
+          small 81-toast-level 5 -seedState sample -screen level -level 64 -demoBadge patience
 
       - name: Publish screenshots to ci-screenshots branch
         if: success()
