@@ -198,7 +198,7 @@ final class ProgressStore: ObservableObject {
             // Starting items are never news.
             let starters = Set(SewingBox.all.filter { $0.rule == .start }.map(\.id))
             data.sewingSeen.formUnion(fresh.intersection(starters))
-            update.items = SewingBox.all.filter { fresh.contains($0.id) && !starters.contains($0.id) }
+            update.items = SewingBox.everything.filter { fresh.contains($0.id) && !starters.contains($0.id) }
         }
         for slot in SewingBox.completeSlots(owned: data.sewing) where !data.sewingBonus.contains(slot.rawValue) {
             data.sewingBonus.insert(slot.rawValue)
