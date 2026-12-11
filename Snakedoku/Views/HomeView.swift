@@ -9,6 +9,7 @@ enum Route: Hashable {
     case threads
     case sewingBox
     case noAds
+    case needleShop
 }
 
 /// Links from outside the app, such as the App Store In-App Event's Open button.
@@ -91,11 +92,15 @@ struct HomeView: View {
 
     var body: some View {
         NavigationStack(path: $routes) {
+            GeometryReader { geo in
             ScrollView {
                 VStack(spacing: 0) {
                     topBar
+                    dailyCard
+                        .padding(.horizontal, 24)
+                        .padding(.top, 12)
                     header
-                    quilt
+                    quilt(cell: HomeView.quiltCell(for: geo.size.height))
                     if progress.sewingComplete {
                         // Signed under the quilt's right corner, like a finished piece.
                         NineSignature()
@@ -128,7 +133,8 @@ struct HomeView: View {
                             HStack(spacing: 8) {
                                 SpoolIcon(full: true, size: 22, yarn: progress.yarn)
                                 Text("Sewing box")
-                                if !progress.unseenSewing.isEmpty {
+                                // The waiting card already says it; one signal at a time.
+                                if !progress.unseenSewing.isEmpty && progress.waitingInBox.isEmpty {
                                     Circle().fill(Theme.rose).frame(width: 9, height: 9)
                                         .accessibilityLabel(Text("\(progress.unseenSewing.count) new pieces"))
                                 }
@@ -140,6 +146,7 @@ struct HomeView: View {
                     .padding(.top, 14)
                     .padding(.bottom, 24)
                 }
+            }
             }
             .background(Theme.paper.ignoresSafeArea())
             .toolbar(.hidden, for: .navigationBar)
@@ -162,6 +169,8 @@ struct HomeView: View {
                 case .noAds:
                     NoAdsView()
                         .toolbar(.hidden, for: .navigationBar)
+                case .needleShop:
+                    NeedleShopView()
                 }
             }
         }
@@ -184,6 +193,7 @@ struct HomeView: View {
             routes = [route]
         }
         .onAppear {
+            Store.shared.attach(progress)
             Reminders.reschedule(solvedToday: progress.result(for: todayKey) != nil)
             if progress.data.seenPrologue { GameCenter.shared.authenticate() }
             if progress.data.level > 3 { Ads.shared.prepareIfNeeded() }
@@ -201,14 +211,103 @@ struct HomeView: View {
                 .font(Theme.title(30))
                 .foregroundStyle(Theme.yarnDark)
             Spacer()
-            TopBarButton(symbol: "calendar",
-                         label: progress.result(for: todayKey) == nil ? "Today's patch, not stitched yet" : "Today's patch, stitched",
-                         dot: progress.result(for: todayKey) == nil) {
-                routes.append(.daily(todayKey))
-            }
+            // The daily patch moved to its own card under the title (1.3).
+            Color.clear.frame(width: 44, height: 44)
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
+    }
+
+    /// Today's patch, the streak and when the next one comes (1.3). Replaces the calendar icon.
+    private var dailyCard: some View {
+        let result = progress.result(for: todayKey)
+        let streak = progress.streak()
+        let tier = PackStore.shared.daily(forKey: todayKey)?.tier.label ?? ""
+        return Button {
+            routes.append(.daily(todayKey))
+        } label: {
+            HStack(spacing: 12) {
+                Group {
+                    if result != nil, let design = PatchDesign.forDay(todayKey) {
+                        PatchView(design: design)
+                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                    } else {
+                        RoundedRectangle(cornerRadius: 8, style: .continuous)
+                            .fill(Theme.blush)
+                            .overlay(
+                                RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                    .stroke(Theme.yarn, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
+                            )
+                            .overlay(Image(systemName: "calendar").foregroundStyle(Theme.yarnDark))
+                    }
+                }
+                .frame(width: 46, height: 46)
+                VStack(alignment: .leading, spacing: 2) {
+                    Text(String(localized: "Today's patch").kicker)
+                        .font(Theme.ui(11, .heavy))
+                        .tracking(1.2)
+                        .foregroundStyle(Theme.quiet)
+                    if let result {
+                        Text("Stitched in \(clock(result.seconds))")
+                            .font(Theme.ui(16, .heavy))
+                            .foregroundStyle(Theme.ink)
+                    } else {
+                        Text(tier)
+                            .font(Theme.ui(16, .heavy))
+                            .foregroundStyle(Theme.ink)
+                    }
+                    HStack(spacing: 4) {
+                        if streak > 0 {
+                            Label("\(streak)-day streak", systemImage: "flame.fill")
+                                .foregroundStyle(Theme.yarnDark)
+                        } else if result == nil {
+                            Text("A new puzzle every day")
+                                .foregroundStyle(Theme.quiet)
+                        }
+                        if result != nil {
+                            if streak > 0 {
+                                Text(verbatim: "·").foregroundStyle(Theme.quiet)
+                            }
+                            Text("New patch at \(nextDailyTime)")
+                                .foregroundStyle(Theme.quiet)
+                        }
+                    }
+                    .font(Theme.ui(12, .bold))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+                }
+                Spacer(minLength: 4)
+                if result != nil {
+                    Image(systemName: "checkmark.seal.fill")
+                        .font(.system(size: 22))
+                        .foregroundStyle(Theme.sewn)
+                } else {
+                    Text("Play")
+                        .font(Theme.ui(14, .heavy))
+                        .foregroundStyle(.white)
+                        .padding(.horizontal, 14)
+                        .padding(.vertical, 8)
+                        .background(Theme.yarn, in: Capsule())
+                }
+            }
+            .padding(12)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+            .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.grid, lineWidth: 1.5))
+        }
+        .buttonStyle(.plain)
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Local time of the next daily patch (midnight UTC).
+    private var nextDailyTime: String {
+        let calendar = PackStore.dailyCalendar
+        let start = calendar.startOfDay(for: Date())
+        let next = calendar.date(byAdding: .day, value: 1, to: start) ?? start
+        return next.formatted(Date.FormatStyle(date: .omitted, time: .shortened).locale(AppLocale.current))
+    }
+
+    private func clock(_ seconds: Int) -> String {
+        String(format: "%d:%02d", seconds / 60, seconds % 60)
     }
 
     private var header: some View {
@@ -226,12 +325,27 @@ struct HomeView: View {
         .padding(.top, 18)
     }
 
-    private var quilt: some View {
-        QuiltView(chapter: chapter, nextLevel: nextLevel, flawless: progress.data.flawless)
+    /// Smaller quilt slots on shorter screens, so the Stitch button stays in view with the daily card.
+    static func quiltCell(for height: CGFloat) -> CGFloat {
+        if height >= 820 { return 58 }
+        if height >= 700 { return 50 }
+        return 40
+    }
+
+    private func quilt(cell: CGFloat) -> some View {
+        QuiltView(chapter: chapter, nextLevel: nextLevel, cell: cell, gap: cell * 0.1,
+                  flawless: progress.data.flawless)
             .overlay(alignment: .topTrailing) {
                 ArtView.purlPeek(yarn: progress.yarn, needle: progress.equipped(.needle))
                     .frame(width: 74, height: 60)
                     .offset(x: 26, y: -40)
+            }
+            .overlay(alignment: .bottomLeading) {
+                // Düğüm naps on the quilt's corner, wearing the sewing box piece (1.3).
+                ArtView.kitten(asleep: true, withYarn: true, accessory: progress.equipped(.kitten))
+                    .frame(width: cell * 1.35, height: cell * 1.35)
+                    .offset(x: -cell * 0.6, y: cell * 0.38)
+                    .allowsHitTesting(false)
             }
             .padding(.top, 16)
     }
@@ -271,6 +385,8 @@ struct AlbumView: View {
     @Environment(\.dismiss) private var dismiss
     @State private var memory: Chapter? = nil
     @State private var monthImages: [String: Image] = [:]
+    /// A missed day picked from a month quilt (1.3).
+    @State private var lateDay: String? = nil
 
     private var todayKey: String { PackStore.dayKey(Date()) }
 
@@ -297,6 +413,11 @@ struct AlbumView: View {
 
                 sectionTitle("Daily quilts")
                     .id("daily")
+                Text("Tap a missed day to stitch it. Late patches fill the quilt but not your streak.")
+                    .font(Theme.ui(14, .regular))
+                    .foregroundStyle(Theme.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+                    .padding(.top, 4)
                 ForEach(MonthQuilt.months(with: progress.data.daily)) { month in
                     monthRow(month)
                 }
@@ -317,6 +438,9 @@ struct AlbumView: View {
         .toolbar(.hidden, for: .navigationBar)
         .fullScreenCover(item: $memory) { chapter in
             MemoryView(chapter: chapter, onDone: { memory = nil })
+        }
+        .navigationDestination(item: $lateDay) { key in
+            GameView(session: .daily(key: key))
         }
         .onAppear(perform: renderMonthImages)
     }
@@ -381,7 +505,8 @@ struct AlbumView: View {
                 }
             }
             MonthQuiltView(month: month, results: progress.data.daily, todayKey: todayKey, cell: 38, gap: 4,
-                           thimbles: todayKey.hasPrefix(month.id) ? SewingBox.items(in: .thimble).filter(progress.owns) : [])
+                           thimbles: todayKey.hasPrefix(month.id) ? SewingBox.items(in: .thimble).filter(progress.owns) : [],
+                           onOpen: { lateDay = $0 })
                 .frame(maxWidth: .infinity)
         }
         .padding(.top, 18)
@@ -454,6 +579,9 @@ struct SettingsView: View {
                         Label("Ads are off", systemImage: "checkmark.seal.fill")
                     } else {
                         Button(store.removeAdsTitle) { showNoAds = true }
+                    }
+                    NavigationLink("Buy needles") {
+                        NeedleShopView()
                     }
                     Button("Restore purchase") { Task { await store.restore() } }
                     Button("Privacy choices") {

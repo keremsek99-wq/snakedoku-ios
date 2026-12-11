@@ -10,13 +10,14 @@ struct PatchCompleteView: View {
     let hints: Int
     /// Finished with all three spools: the patch gets a gold stitch (levels only).
     var flawless = false
+    /// A missed day stitched later from the album: no leaderboard, no streak (1.3).
+    var late = false
     let onNext: () -> Void
     let onDone: () -> Void
     let onReplayTune: () -> Void
 
     @EnvironmentObject var progress: ProgressStore
     @ObservedObject var store = Store.shared
-    @State var shareImage: Image? = nil
     @State var showNoAds = false
     @State var noAdsSource = "patch"
     @State var offerNoAds = false
@@ -36,7 +37,8 @@ struct PatchCompleteView: View {
 
     private var kicker: String {
         if case .daily(let key) = session {
-            return String(localized: "Today's patch · \(PackStore.displayDay(key, wide: false))").kicker
+            let day = PackStore.displayDay(key, wide: false)
+            return (late ? String(localized: "Daily patch · \(day)") : String(localized: "Today's patch · \(day)")).kicker
         }
         return String(localized: "Level \(level) · Patch \(Chapter.slot(of: level) + 1) of \(Chapter.size)").kicker
     }
@@ -69,6 +71,9 @@ struct PatchCompleteView: View {
             let side = isDaily ? min(geo.size.width - 120, geo.size.height * 0.3, 250)
                                : min(geo.size.width - 100, geo.size.height * 0.4, 300)
             VStack(spacing: 0) {
+                // The middle scrolls on short screens; Share and Next always stay in view (1.3).
+                ScrollView(showsIndicators: false) {
+                VStack(spacing: 0) {
                 Text(kicker)
                     .font(Theme.ui(13, .heavy))
                     .tracking(1.4)
@@ -103,7 +108,7 @@ struct PatchCompleteView: View {
                         .padding(.top, 10)
                     if offerReminder {
                         reminderCard.padding(.top, 10)
-                    } else {
+                    } else if !late {
                         Button {
                             GameCenter.shared.showDailyBoard()
                         } label: {
@@ -136,7 +141,11 @@ struct PatchCompleteView: View {
                         .transition(.opacity.combined(with: .move(edge: .bottom)))
                 }
 
-                Spacer(minLength: 12)
+                }
+                .frame(width: geo.size.width)
+                .padding(.bottom, 12)
+                }
+                .scrollBounceBehavior(.basedOnSize)
 
                 HStack(spacing: 12) {
                     shareButton
@@ -155,7 +164,7 @@ struct PatchCompleteView: View {
             if !progress.newSewing.isEmpty && !holdsSewingForChapter { progress.newSewing = SewingUpdate() }
         }
         .onAppear {
-            if isDaily {
+            if isDaily && !late {
                 offerReminder = !Reminders.wasAsked && !Reminders.isOn && !Ads.screenshotMode
                 Reminders.reschedule(solvedToday: true)
                 if !Ads.screenshotMode, ReviewMoments.shouldAskAfterStreak(progress.streak()) {
@@ -170,7 +179,6 @@ struct PatchCompleteView: View {
                 NoAdsOffer.markOffered()
                 Track.noAds("offered")
             }
-            renderShareImage()
             withAnimation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.2)) { landed = true }
         }
     }
@@ -183,12 +191,14 @@ struct PatchCompleteView: View {
                 .font(Theme.ui(14, .heavy))
                 .foregroundStyle(Theme.buttonDark)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 28)
         } else {
             Text("Finish with all 3 spools for a gold stitch.")
                 .font(Theme.ui(13, .bold))
                 .foregroundStyle(Theme.quiet)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 28)
         }
     }
@@ -304,39 +314,56 @@ struct PatchCompleteView: View {
     private var shareText: String {
         let tagline = String(localized: "One thread. Every hole. Buttons in order.")
         let link = AppLinks.appStore.absoluteString
-        if isDaily {
-            return "\(String(localized: "Purl · today's patch"))\n\(time) · \(hintText)\n\(tagline)\n\(link)"
+        if case .daily(let key) = session {
+            let title = late ? "Purl · \(PackStore.displayDay(key))" : String(localized: "Purl · today's patch")
+            return "\(title)\n\(time) · \(hintText)\n\(tagline)\n\(link)"
         }
         return "\(String(localized: "Purl · Level \(level)")) · \(chapter.title)\n\(tagline)\n\(link)"
     }
 
-    @ViewBuilder
     private var shareButton: some View {
+        PatchShareButton(design: design, kicker: kicker,
+                         line: isDaily ? "\(time) · \(hintText) · \(monthLine)" : chapter.title,
+                         text: shareText)
+    }
+}
+
+/// Shares a patch as a picture with a line of text; the picture is drawn when the button appears.
+struct PatchShareButton: View {
+    let design: PatchDesign
+    let kicker: String
+    let line: String
+    let text: String
+    @State private var image: Image? = nil
+
+    var body: some View {
         let label = Image(systemName: "square.and.arrow.up")
             .font(.system(size: 20, weight: .semibold))
             .foregroundStyle(Theme.ink)
             .frame(width: 64, height: 64)
             .background(Theme.card, in: RoundedRectangle(cornerRadius: 20, style: .continuous))
             .overlay(RoundedRectangle(cornerRadius: 20, style: .continuous).stroke(Theme.grid, lineWidth: 2))
-        if let shareImage {
-            ShareLink(item: shareImage, subject: Text("Purl"), message: Text(shareText),
-                      preview: SharePreview("Purl patch", image: shareImage)) {
-                label
+        Group {
+            if let image {
+                ShareLink(item: image, subject: Text("Purl"), message: Text(text),
+                          preview: SharePreview("Purl patch", image: image)) {
+                    label
+                }
+            } else {
+                ShareLink(item: text) { label }
             }
-            .accessibilityLabel("Share patch")
-        } else {
-            ShareLink(item: shareText) { label }
-                .accessibilityLabel("Share patch")
         }
+        .accessibilityLabel("Share patch")
+        .onAppear(perform: render)
     }
 
     @MainActor
-    private func renderShareImage() {
-        let card = ShareCard(design: design, kicker: kicker, line: isDaily ? "\(time) · \(hintText) · \(monthLine)" : chapter.title)
-        let renderer = ImageRenderer(content: card)
+    private func render() {
+        guard image == nil else { return }
+        let renderer = ImageRenderer(content: ShareCard(design: design, kicker: kicker, line: line))
         renderer.scale = 3
-        if let image = renderer.uiImage {
-            shareImage = Image(uiImage: image)
+        if let picture = renderer.uiImage {
+            image = Image(uiImage: picture)
         }
     }
 }

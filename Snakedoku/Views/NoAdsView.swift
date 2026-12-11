@@ -112,3 +112,132 @@ struct NoAdsView: View {
         }
     }
 }
+
+/// The three needle packs side by side (1.3). Consumable purchases from Store.
+struct NeedlePacksRow: View {
+    /// Called once a pack's needles are in the box.
+    var onBought: () -> Void = {}
+    @ObservedObject private var store = Store.shared
+    @EnvironmentObject private var progress: ProgressStore
+
+    var body: some View {
+        VStack(spacing: 8) {
+            Text("Or buy needles")
+                .font(Theme.ui(12, .heavy))
+                .foregroundStyle(Theme.quiet)
+            HStack(spacing: 8) {
+                ForEach(NeedlePack.allCases) { pack in
+                    packButton(pack)
+                }
+            }
+            if let message = store.message {
+                Text(message)
+                    .font(Theme.ui(12, .regular))
+                    .foregroundStyle(Theme.quiet)
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+        .task { await store.refresh() }
+    }
+
+    private func packButton(_ pack: NeedlePack) -> some View {
+        let price = store.price(of: pack) ?? NeedlePacksRow.screenshotPrice(pack)
+        return Button {
+            Task {
+                let before = progress.data.needles
+                await store.buy(pack)
+                if progress.data.needles > before { onBought() }
+            }
+        } label: {
+            VStack(spacing: 3) {
+                HStack(spacing: 4) {
+                    NeedleIcon(size: 18)
+                    Text("\(pack.needles)")
+                        .font(Theme.ui(18, .heavy).monospacedDigit())
+                        .foregroundStyle(Theme.ink)
+                }
+                if store.buyingPack == pack {
+                    ProgressView().controlSize(.small)
+                } else {
+                    Text(price ?? "…")
+                        .font(Theme.ui(13, .bold))
+                        .foregroundStyle(Theme.quiet)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.7)
+                }
+            }
+            .frame(maxWidth: .infinity)
+            .padding(.vertical, 10)
+            .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+            .overlay(
+                RoundedRectangle(cornerRadius: 14, style: .continuous)
+                    .stroke(pack == .large ? Theme.button : Theme.grid, lineWidth: pack == .large ? 2.5 : 1.5)
+            )
+            .overlay(alignment: .top) {
+                if pack == .large {
+                    Text("Best value")
+                        .font(Theme.ui(10, .heavy))
+                        .foregroundStyle(Theme.buttonText)
+                        .padding(.horizontal, 6)
+                        .padding(.vertical, 2)
+                        .background(Theme.button, in: Capsule())
+                        .offset(y: -9)
+                }
+            }
+        }
+        .buttonStyle(.plain)
+        .disabled(store.buyingPack != nil || price == nil)
+        .accessibilityLabel(Text("\(pack.needles) needles"))
+        .accessibilityValue(Text(price ?? ""))
+    }
+}
+
+extension NeedlePacksRow {
+    /// CI screenshots (and the App Review screenshot) show the US prices when the
+    /// sandbox has no products yet. Release builds never do.
+    static func screenshotPrice(_ pack: NeedlePack) -> String? {
+        #if DEBUG
+        guard Ads.screenshotMode else { return nil }
+        switch pack {
+        case .small: return "$0.99"
+        case .medium: return "$1.99"
+        case .large: return "$3.99"
+        }
+        #else
+        return nil
+        #endif
+    }
+}
+
+/// Settings › Buy needles: the needle count and the packs.
+struct NeedleShopView: View {
+    @EnvironmentObject private var progress: ProgressStore
+
+    var body: some View {
+        VStack(spacing: 14) {
+            NeedleIcon(size: 48)
+                .padding(.top, 24)
+            Text("Needles in the box")
+                .font(Theme.ui(15, .bold))
+                .foregroundStyle(Theme.quiet)
+            Text("\(progress.data.needles)")
+                .font(Theme.title(40).monospacedDigit())
+                .foregroundStyle(Theme.ink)
+            Text("A needle stitches the next three holes for you. Purl can open a fresh box.")
+                .font(Theme.ui(15, .regular))
+                .foregroundStyle(Theme.quiet)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 12)
+            NeedlePacksRow()
+                .padding(.top, 10)
+            Spacer()
+        }
+        .padding(.horizontal, 24)
+        .frame(maxWidth: .infinity)
+        .background(Theme.paper.ignoresSafeArea())
+        .navigationTitle(Text("Buy needles"))
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
