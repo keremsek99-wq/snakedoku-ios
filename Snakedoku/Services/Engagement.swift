@@ -282,6 +282,15 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
 enum ReviewMoments {
     static let chapterKey = "reviewAskedChapter"
     static let streakKey = "reviewAskedStreak"
+    static let levelKey = "reviewAskedLevel"
+
+    /// Early, before most players reach a chapter's end (1.3): the first gold
+    /// stitch from level 8 on. iOS still decides whether the prompt shows.
+    static func shouldAskAfterLevel(_ level: Int, flawless: Bool) -> Bool {
+        guard level >= 8, flawless, !UserDefaults.standard.bool(forKey: levelKey) else { return false }
+        UserDefaults.standard.set(true, forKey: levelKey)
+        return true
+    }
 
     static func shouldAskAfterChapter(_ number: Int) -> Bool {
         guard number >= 1, !UserDefaults.standard.bool(forKey: chapterKey) else { return false }

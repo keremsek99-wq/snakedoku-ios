@@ -1,4 +1,5 @@
 import SwiftUI
+import StoreKit
 
 enum Session: Hashable {
     case daily(key: String)
@@ -40,6 +41,7 @@ struct GameView: View {
     @State private var showNoAds = false
     /// Level 5's panel asks once whether Purl may remind about tomorrow's patch (1.3).
     @State private var askReminder = false
+    @Environment(\.requestReview) private var requestReview
     @State private var showChapter = false
     @State private var showMemory = false
     @State private var prepared = false
@@ -775,6 +777,9 @@ struct GameView: View {
                     askReminder = levelNumber == 5 && !Reminders.wasAsked && !Reminders.isOff
                         && (!Ads.screenshotMode || UserDefaults.standard.bool(forKey: "reminderAsk"))
                     withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) { showCompactPatch = true }
+                    if !Ads.screenshotMode, ReviewMoments.shouldAskAfterLevel(levelNumber, flawless: flawless) {
+                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { requestReview() }
+                    }
                 }
             }
             // An interstitial comes here, before the patch card and its Next button, once

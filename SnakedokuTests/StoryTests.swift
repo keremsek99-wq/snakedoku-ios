@@ -367,6 +367,15 @@ final class EngagementTests: XCTestCase {
         XCTAssertLessThan(laFirst.date, Reminders.dailyReset(after: laMorning))
     }
 
+    func testReviewAfterAnEarlyGoldStitch() {
+        UserDefaults.standard.removeObject(forKey: ReviewMoments.levelKey)
+        defer { UserDefaults.standard.removeObject(forKey: ReviewMoments.levelKey) }
+        XCTAssertFalse(ReviewMoments.shouldAskAfterLevel(5, flawless: true))
+        XCTAssertFalse(ReviewMoments.shouldAskAfterLevel(9, flawless: false))
+        XCTAssertTrue(ReviewMoments.shouldAskAfterLevel(9, flawless: true))
+        XCTAssertFalse(ReviewMoments.shouldAskAfterLevel(12, flawless: true))
+    }
+
     func testReminderHourFollowsThePlayer() {
         XCTAssertEqual(Reminders.preferredHour([]), 19)
         XCTAssertEqual(Reminders.preferredHour([8, 8, 8]), 9)

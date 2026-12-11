@@ -594,6 +594,7 @@ struct SettingsView: View {
                         HowToPlayView(showsClose: false)
                     }
                     Button("Watch the story again", action: onReplayStory)
+                    Link("Rate Purl on the App Store", destination: AppLinks.writeReview)
                     LabeledContent("Needles in the box", value: "\(progress.data.needles)")
                     LabeledContent("Patches stitched", value: "\(progress.data.levelsSolved)")
                 }
