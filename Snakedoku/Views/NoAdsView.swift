@@ -142,7 +142,7 @@ struct NeedlePacksRow: View {
     }
 
     private func packButton(_ pack: NeedlePack) -> some View {
-        let price = store.price(of: pack)
+        let price = store.price(of: pack) ?? NeedlePacksRow.screenshotPrice(pack)
         return Button {
             Task {
                 let before = progress.data.needles
@@ -190,6 +190,23 @@ struct NeedlePacksRow: View {
         .disabled(store.buyingPack != nil || price == nil)
         .accessibilityLabel(Text("\(pack.needles) needles"))
         .accessibilityValue(Text(price ?? ""))
+    }
+}
+
+extension NeedlePacksRow {
+    /// CI screenshots (and the App Review screenshot) show the US prices when the
+    /// sandbox has no products yet. Release builds never do.
+    static func screenshotPrice(_ pack: NeedlePack) -> String? {
+        #if DEBUG
+        guard Ads.screenshotMode else { return nil }
+        switch pack {
+        case .small: return "$0.99"
+        case .medium: return "$1.99"
+        case .large: return "$3.99"
+        }
+        #else
+        return nil
+        #endif
     }
 }
 
