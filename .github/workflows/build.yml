@@ -215,6 +215,19 @@ jobs:
           shot 84-pins-ja 6 -seedState sample -screen pins -pins first_gold,night_owl -AppleLanguages "(ja)" -AppleLocale ja_JP
           shot 85-pins-de 6 -seedState sample -screen pins -pins first_gold,night_owl -AppleLanguages "(de)" -AppleLocale de_DE
           shot 86-settings 5 -seedState sample -screen settings
+          # Store screenshots: the dress-up and pins screens in every language.
+          shot 87-kitten-cap-tr 6 -seedState sample -screen threads -sewingTab kitten -pins secrets -wear kitten.cap -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 88-pins-tr 6 -seedState sample -screen pins -pins night_owl,cat_nap,show_off,levels_100,lightning -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 87-kitten-cap-de 6 -seedState sample -screen threads -sewingTab kitten -pins secrets -wear kitten.cap -AppleLanguages "(de)" -AppleLocale de_DE
+          shot 88-pins-de 6 -seedState sample -screen pins -pins night_owl,cat_nap,show_off,levels_100,lightning -AppleLanguages "(de)" -AppleLocale de_DE
+          shot 87-kitten-cap-fr 6 -seedState sample -screen threads -sewingTab kitten -pins secrets -wear kitten.cap -AppleLanguages "(fr)" -AppleLocale fr_FR
+          shot 88-pins-fr 6 -seedState sample -screen pins -pins night_owl,cat_nap,show_off,levels_100,lightning -AppleLanguages "(fr)" -AppleLocale fr_FR
+          shot 87-kitten-cap-es 6 -seedState sample -screen threads -sewingTab kitten -pins secrets -wear kitten.cap -AppleLanguages "(es)" -AppleLocale es_ES
+          shot 88-pins-es 6 -seedState sample -screen pins -pins night_owl,cat_nap,show_off,levels_100,lightning -AppleLanguages "(es)" -AppleLocale es_ES
+          shot 87-kitten-cap-ja 6 -seedState sample -screen threads -sewingTab kitten -pins secrets -wear kitten.cap -AppleLanguages "(ja)" -AppleLocale ja_JP
+          shot 88-pins-ja 6 -seedState sample -screen pins -pins night_owl,cat_nap,show_off,levels_100,lightning -AppleLanguages "(ja)" -AppleLocale ja_JP
+          shot 87-kitten-cap-ko 6 -seedState sample -screen threads -sewingTab kitten -pins secrets -wear kitten.cap -AppleLanguages "(ko)" -AppleLocale ko_KR
+          shot 88-pins-ko 6 -seedState sample -screen pins -pins night_owl,cat_nap,show_off,levels_100,lightning -AppleLanguages "(ko)" -AppleLocale ko_KR
           # Achievement pictures (1024 x 1024) for App Store Connect.
           xcrun simctl launch "$UDID" com.keremsekerci.snakedoku -seedState sample -exportBadgeArt YES
           sleep 12

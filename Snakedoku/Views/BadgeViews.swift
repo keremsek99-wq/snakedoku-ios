@@ -298,6 +298,12 @@ struct BadgeToastHost: ViewModifier {
                 }
             }
             .onReceive(progress.$newBadges) { queue in
+                // CI screenshots show a note only when one is asked for (-demoBadge),
+                // not for pins the sample progress happens to earn.
+                if Ads.screenshotMode && UserDefaults.standard.string(forKey: "demoBadge") == nil {
+                    if !queue.isEmpty { progress.newBadges.removeAll() }
+                    return
+                }
                 guard showing == nil, let next = queue.first else { return }
                 show(next)
             }
