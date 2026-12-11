@@ -34,7 +34,9 @@ struct ThreadsView: View {
                     }
                     .font(Theme.ui(14, .heavy))
                     .foregroundStyle(Theme.quiet)
-                    .frame(width: 44, height: 44)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .frame(minWidth: 44, minHeight: 44)
                 }
                 .padding(.top, 8)
 

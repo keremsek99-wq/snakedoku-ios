@@ -36,8 +36,10 @@ enum PinArt {
             let fill = state == .earned ? badge.color : lockedHead
             let edge = state == .earned ? rim(badge.hex) : Color(hex: 0xBFB29E)
             let shape = headPath(badge.head, center: head)
+            // Rim first, then the fill over it: only the outer edge shows, so the
+            // flower's overlapping petals read as one shape.
+            c.stroke(shape, with: .color(edge), style: StrokeStyle(lineWidth: 6, lineJoin: .round))
             c.fill(shape, with: .color(fill))
-            c.stroke(shape, with: .color(edge), style: StrokeStyle(lineWidth: 3, lineJoin: .round))
             Art.ellipse(c, head.x - 11, head.y - 13, 8, 5, .white.opacity(state == .earned ? 0.35 : 0.25))
             let ink: Color = state == .earned ? (badge.isLight ? Theme.ink : .white) : Theme.quiet.opacity(0.45)
             glyph(c, badge.glyph, center: head, ink: ink)
@@ -56,7 +58,7 @@ enum PinArt {
                 path.addEllipse(in: CGRect(x: x - 14, y: y - 14, width: 28, height: 28))
             }
             path.addEllipse(in: CGRect(x: p.x - 22, y: p.y - 22, width: 44, height: 44))
-            return path.union(Path())
+            return path
         case .star:
             var path = Path()
             for k in 0..<10 {
