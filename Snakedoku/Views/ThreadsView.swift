@@ -23,11 +23,18 @@ struct ThreadsView: View {
                         .font(Theme.title(26))
                         .foregroundStyle(Theme.ink)
                     Spacer()
-                    Text("\(ownedCount)/\(SewingBox.all.count)")
-                        .font(Theme.ui(14, .heavy))
-                        .foregroundStyle(Theme.quiet)
-                        .frame(width: 44, height: 44)
-                        .accessibilityLabel(Text("\(ownedCount) of \(SewingBox.all.count) pieces"))
+                    Group {
+                        if tab == .pins {
+                            Text("\(pinCount)/\(Badges.all.count)")
+                                .accessibilityLabel(Text("\(pinCount) of \(Badges.all.count) pins"))
+                        } else {
+                            Text("\(ownedCount)/\(SewingBox.all.count)")
+                                .accessibilityLabel(Text("\(ownedCount) of \(SewingBox.all.count) pieces"))
+                        }
+                    }
+                    .font(Theme.ui(14, .heavy))
+                    .foregroundStyle(Theme.quiet)
+                    .frame(width: 44, height: 44)
                 }
                 .padding(.top, 8)
 
@@ -39,21 +46,34 @@ struct ThreadsView: View {
                     .font(Theme.ui(17, .heavy))
                     .foregroundStyle(Theme.ink)
                     .padding(.top, 6)
-                Text(tab == .threads ? "Finish a chapter quilt to earn a new yarn." as LocalizedStringKey
-                     : "Earn pieces by playing. Tap one to wear it.")
+                Text(subtitle)
                     .font(Theme.ui(14, .regular))
                     .foregroundStyle(Theme.quiet)
                     .multilineTextAlignment(.center)
                     .padding(.top, 2)
 
                 LazyVGrid(columns: columns, spacing: 12) {
-                    if let slot = tab.slot {
-                        ForEach(SewingBox.items(in: slot)) { item in cell(item) }
+                    if tab == .pins {
+                        let stats = Badges.stats(from: progress.data)
+                        ForEach(Badges.all) { badge in
+                            BadgeCell(badge: badge, earned: progress.hasBadge(badge.id), stats: stats)
+                        }
+                    } else if let slot = tab.slot {
+                        ForEach(SewingBox.shown(in: slot)) { item in cell(item) }
                     } else {
                         ForEach(Yarn.all) { yarn in cell(yarn) }
                     }
                 }
                 .padding(.top, 22)
+                if tab == .pins {
+                    Button {
+                        GameCenter.shared.showAchievements()
+                    } label: {
+                        Label("See pins in Game Center", systemImage: "gamecontroller")
+                    }
+                    .buttonStyle(SecondaryButtonStyle())
+                    .padding(.top, 20)
+                }
             }
             .padding(.horizontal, 20)
             .padding(.bottom, 30)
@@ -61,12 +81,28 @@ struct ThreadsView: View {
         .background(Theme.paper.ignoresSafeArea())
         .toolbar(.hidden, for: .navigationBar)
         .onAppear {
-            Track.collectionOpened(tab: tab.rawValue, owned: ownedCount)
+            Track.collectionOpened(tab: tab.rawValue, owned: tab == .pins ? pinCount : ownedCount)
             progress.markSewingSeen()
+            if tab == .pins { progress.markBadgesSeen() }
+        }
+        .onChange(of: tab) { _, now in
+            if now == .pins {
+                Track.collectionOpened(tab: now.rawValue, owned: pinCount)
+                progress.markBadgesSeen()
+            }
         }
     }
 
     private var ownedCount: Int { SewingBox.all.filter { progress.owns($0) }.count }
+    private var pinCount: Int { progress.data.badges.count }
+
+    private var subtitle: LocalizedStringKey {
+        switch tab {
+        case .threads: return "Finish a chapter quilt to earn a new yarn."
+        case .pins: return "Earn pins by playing. Secret pins stay wrapped until you find them."
+        default: return "Earn pieces by playing. Tap one to wear it."
+        }
+    }
 
     // MARK: Tabs
 
@@ -80,7 +116,12 @@ struct ThreadsView: View {
                         tab = t
                         withAnimation(.easeInOut(duration: 0.25)) { reader.scrollTo(t, anchor: .center) }
                     } label: {
-                        Text(t.title)
+                        HStack(spacing: 5) {
+                            Text(t.title)
+                            if t == .pins && tab != .pins && !progress.unseenBadges.isEmpty {
+                                Circle().fill(Theme.rose).frame(width: 7, height: 7)
+                            }
+                        }
                             .font(Theme.ui(14, .heavy))
                             .lineLimit(1)
                             .padding(.horizontal, 14)
@@ -121,12 +162,16 @@ struct ThreadsView: View {
             ThimbleShelf(owned: { progress.owns($0) })
         case .kitten:
             ArtView.kitten(asleep: false, withYarn: true, accessory: progress.equipped(.kitten))
+        case .pins:
+            PincushionView(earned: progress.data.badges)
         }
     }
 
     private var previewTitle: String {
         switch tab {
         case .threads: return progress.yarn.displayName
+        case .pins:
+            return String(localized: "\(pinCount) of \(Badges.all.count) pins")
         case .thimbles:
             let n = SewingBox.items(in: .thimble).filter { progress.owns($0) }.count
             return String(localized: "\(n) of \(SewingBox.items(in: .thimble).count) pieces")
@@ -247,7 +292,7 @@ struct ThreadsView: View {
 }
 
 enum SewingTab: String, CaseIterable, Identifiable {
-    case threads, needles, buttons, thimbles, kitten
+    case threads, needles, buttons, thimbles, kitten, pins
     var id: String { rawValue }
 
     var title: LocalizedStringKey {
@@ -257,6 +302,7 @@ enum SewingTab: String, CaseIterable, Identifiable {
         case .buttons: return "Buttons"
         case .thimbles: return "Thimbles"
         case .kitten: return "Düğüm"
+        case .pins: return "Pins"
         }
     }
 
@@ -267,6 +313,7 @@ enum SewingTab: String, CaseIterable, Identifiable {
         case .buttons: return .buttons
         case .thimbles: return .thimble
         case .kitten: return .kitten
+        case .pins: return nil
         }
     }
 
@@ -293,6 +340,7 @@ extension SewingRule {
         case .dailiesInMonth(let n): return String(localized: "\(n) daily patches in one month")
         case .fullMonth: return String(localized: "Every daily patch of a month")
         case .firstTangle: return String(localized: "Get tangled once")
+        case .secretPins: return String(localized: "Find every secret pin")
         }
     }
 }

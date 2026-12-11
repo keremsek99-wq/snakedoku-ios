@@ -46,6 +46,11 @@ struct GameView: View {
     @State private var showMemory = false
     @State private var prepared = false
     @State private var tangles = 0
+    /// Holes taken back with Undo on this board, and whether it tangled one hole short (secret pins).
+    @State private var undoneHoles = 0
+    @State private var tangledAtLastHole = false
+    /// Düğüm opens his eyes for a moment when tapped.
+    @State private var kittenAwake = false
     /// Earlier lines, newest last, so Undo takes back a whole move: a drag, a cut,
     /// a needle hint or a restart. Cleared when a level (re)starts from scratch.
     @State private var history: [[Int]] = []
@@ -148,7 +153,7 @@ struct GameView: View {
                 PatchCompleteView(session: session, level: levelNumber, design: design,
                                   seconds: finalSeconds ?? 0, hints: hintsUsed, flawless: flawless, late: isLateDaily,
                                   onNext: next, onDone: { dismiss() },
-                                  onReplayTune: { playTune(startingIn: 0, spread: revealDuration) })
+                                  onReplayTune: replayTune)
                     .transition(.move(edge: .bottom))
             }
             if showMemory {
@@ -307,12 +312,16 @@ struct GameView: View {
         .overlay(alignment: .trailing) {
             // Düğüm naps beside the buttons, wearing the sewing box piece, and wakes at a tangle.
             if !kittenVisible {
-                ArtView.kitten(asleep: true, withYarn: false, accessory: progress.equipped(.kitten))
-                    .frame(width: 56, height: 56)
-                    .padding(.trailing, 6)
-                    .offset(y: 6)
-                    .transition(.opacity)
-                    .allowsHitTesting(false)
+                Button(action: petKitten) {
+                    ArtView.kitten(asleep: !kittenAwake, withYarn: false, accessory: progress.equipped(.kitten))
+                        .frame(width: 56, height: 56)
+                        .rotationEffect(.degrees(kittenAwake ? -7 : 0), anchor: .bottom)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Düğüm, napping")
+                .padding(.trailing, 6)
+                .offset(y: 6)
+                .transition(.opacity)
             }
         }
         .padding(.bottom, 28)
@@ -339,7 +348,7 @@ struct GameView: View {
                 PatchShareButton(design: design,
                                  kicker: String(localized: "Level \(levelNumber) · Patch \(Chapter.slot(of: levelNumber) + 1) of \(Chapter.size)").kicker,
                                  line: chapter.title, text: compactShareText)
-                RoundControl(label: "Play this patch's tune", action: { playTune(startingIn: 0, spread: revealDuration) }) {
+                RoundControl(label: "Play this patch's tune", action: replayTune) {
                     Image(systemName: "music.note").font(.system(size: 20, weight: .semibold))
                 }
                 Button("Next level", action: next)
@@ -672,6 +681,7 @@ struct GameView: View {
         Sound.shared.tangle()
         withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { kittenVisible = true }
         if !isDaily { spools = max(0, spools - 1) }
+        if board.path.count == puzzle.solution.count - 1 { tangledAtLastHole = true }
         if !isDaily && !progress.data.seenTangleTip {
             progress.markTangleTipSeen()
             withAnimation(.easeOut(duration: 0.25).delay(0.3)) { showTangleTip = true }
@@ -698,6 +708,8 @@ struct GameView: View {
             board.undo()
         }
         Track.undo(level: isDaily ? nil : levelNumber, holes: board.path.count - before)
+        undoneHoles += max(0, before - board.path.count)
+        if undoneHoles >= Badges.undoHoles { progress.award(Badges.regret) }
         hintCells = []
         saveRun()
     }
@@ -742,6 +754,11 @@ struct GameView: View {
         tracking = false
         mood = .happy
         Haptics.solved()
+        let firstSolve: Bool
+        switch session {
+        case .daily(let key): firstSolve = progress.result(for: key) == nil
+        case .levels: firstSolve = levelNumber >= progress.data.level
+        }
         switch session {
         case .daily(let key):
             let firstTime = progress.result(for: key) == nil
@@ -759,6 +776,16 @@ struct GameView: View {
                 Track.chapterCompleted(chapter.number)
             }
         }
+        GameCenter.shared.levelFinished(rows: puzzle.rows, cols: puzzle.cols, seconds: seconds,
+                                        needles: hintsUsed, firstTime: firstSolve)
+        // Moments that find a pin: the hour, the clock, a big board done fast, a near miss.
+        // (Not in CI screenshot runs, whose clock is whatever the runner's is.)
+        var todaysDaily: String? = nil
+        if case .daily(let key) = session, !isLateDaily { todaysDaily = key }
+        let moments = Ads.screenshotMode ? [] : Badges.moments(
+            rows: puzzle.rows, cols: puzzle.cols, seconds: seconds, needles: hintsUsed,
+            firstTime: firstSolve, tangledAtLastHole: tangledAtLastHole, dailyKey: todaysDaily)
+        for id in moments { progress.award(id) }
         // The line turns into fabric from tail to head while the patch's tune plays.
         reveal = 0
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.05) {
@@ -789,6 +816,23 @@ struct GameView: View {
             } else {
                 showCard()
             }
+        }
+    }
+
+    /// The tune button on a finished patch (20 replays find a secret pin).
+    private func replayTune() {
+        progress.countTunePlay()
+        playTune(startingIn: 0, spread: revealDuration)
+    }
+
+    /// A tap on the napping Düğüm: he opens his eyes and settles again (10 taps find a secret pin).
+    private func petKitten() {
+        guard !kittenAwake else { return }
+        Haptics.step()
+        withAnimation(.spring(response: 0.25, dampingFraction: 0.5)) { kittenAwake = true }
+        progress.petKitten()
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
+            withAnimation(.easeInOut(duration: 0.3)) { kittenAwake = false }
         }
     }
 
@@ -830,6 +874,8 @@ struct GameView: View {
         pendingCut = nil
         spools = GameView.spoolsPerLevel
         tangles = 0
+        undoneHoles = 0
+        tangledAtLastHole = false
         Track.levelStarted(level, tier: nextPuzzle.tier.rawValue)
         finalSeconds = nil
         hintsUsed = 0

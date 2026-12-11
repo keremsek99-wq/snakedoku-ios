@@ -335,6 +335,7 @@ struct PatchShareButton: View {
     let kicker: String
     let line: String
     let text: String
+    @EnvironmentObject private var progress: ProgressStore
     @State private var image: Image? = nil
 
     var body: some View {
@@ -355,6 +356,8 @@ struct PatchShareButton: View {
             }
         }
         .accessibilityLabel("Share patch")
+        // Opening the share sheet finds a secret pin.
+        .simultaneousGesture(TapGesture().onEnded { progress.award(Badges.showOff) })
         .onAppear(perform: render)
     }
 

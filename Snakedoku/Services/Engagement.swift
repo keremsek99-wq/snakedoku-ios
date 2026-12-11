@@ -239,6 +239,8 @@ enum Reminders {
 extension Notification.Name {
     /// A reminder was tapped: open today's patch.
     static let purlOpenDaily = Notification.Name("purl.openDaily")
+    /// A pin was earned: Game Center catches up.
+    static let purlBadgesChanged = Notification.Name("purl.badgesChanged")
 }
 
 /// Receives reminder taps. A tap that cold-launches the app is kept until home asks for it.

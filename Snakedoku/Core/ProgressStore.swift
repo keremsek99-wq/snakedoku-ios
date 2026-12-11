@@ -51,6 +51,15 @@ struct ProgressData: Codable, Equatable {
     var seenTangleTip: Bool = false
     /// Needle pack transactions already delivered, so none is paid out twice (1.3).
     var deliveredPurchases: Set<String> = []
+    /// Nine's pincushion (1.3): ids of earned pins, and those already seen.
+    var badges: Set<String> = []
+    var badgesSeen: Set<String> = []
+    /// Taps on the napping Düğüm and replays of a patch's tune (for two secret pins).
+    var kittenPets: Int = 0
+    var tunePlays: Int = 0
+    /// The weekly leaderboard's week (its Monday's day key) and first-time solves in it.
+    var weekKey: String = ""
+    var weekLevels: Int = 0
 
     static let startingNeedles = 3
     static let needlesPerChapter = 3
@@ -83,6 +92,12 @@ struct ProgressData: Codable, Equatable {
         freeBoxes = try c.decodeIfPresent(Int.self, forKey: .freeBoxes) ?? 0
         seenTangleTip = try c.decodeIfPresent(Bool.self, forKey: .seenTangleTip) ?? false
         deliveredPurchases = try c.decodeIfPresent(Set<String>.self, forKey: .deliveredPurchases) ?? []
+        badges = try c.decodeIfPresent(Set<String>.self, forKey: .badges) ?? []
+        badgesSeen = try c.decodeIfPresent(Set<String>.self, forKey: .badgesSeen) ?? []
+        kittenPets = try c.decodeIfPresent(Int.self, forKey: .kittenPets) ?? 0
+        tunePlays = try c.decodeIfPresent(Int.self, forKey: .tunePlays) ?? 0
+        weekKey = try c.decodeIfPresent(String.self, forKey: .weekKey) ?? ""
+        weekLevels = try c.decodeIfPresent(Int.self, forKey: .weekLevels) ?? 0
     }
 }
 
@@ -100,6 +115,8 @@ final class ProgressStore: ObservableObject {
     @Published var newSewing = SewingUpdate()
     /// Pieces an earlier version's progress earned, found at launch; one note on the home screen.
     @Published var waitingInBox = SewingUpdate()
+    /// Pins earned while playing, shown one by one as a small note at the top (1.3).
+    @Published var newBadges: [Badge] = []
     private let fileURL: URL?
 
     init(fileURL: URL? = ProgressStore.defaultURL(), seed: ProgressData? = nil) {
@@ -115,6 +132,7 @@ final class ProgressStore: ObservableObject {
         }
         // Players coming from 1.0/1.1 get what their progress already earned.
         // Shown as one "waiting in the box" note, not as a card per item.
+        // Pins their progress already earned wait in the pincushion with a "new" dot.
         waitingInBox = refreshSewing(announce: false)
     }
 
@@ -132,7 +150,10 @@ final class ProgressStore: ObservableObject {
     @discardableResult
     func recordLevel(_ number: Int, hints: Int, flawless: Bool = false) -> Bool {
         let firstTime = number >= data.level
-        if firstTime { data.level = number + 1 }
+        if firstTime {
+            data.level = number + 1
+            countWeekLevel()
+        }
         data.levelsSolved += 1
         data.hintsUsed += hints
         if firstTime && hints == 0 { data.noNeedleSolves += 1 }
@@ -167,6 +188,8 @@ final class ProgressStore: ObservableObject {
     /// With `announce`, new items also go to `newSewing` for the reward card.
     @discardableResult
     func refreshSewing(announce: Bool = true) -> SewingUpdate {
+        // Pins first: finding every secret pin earns a sewing box piece.
+        refreshBadges(announce: announce)
         let earned = SewingBox.earned(by: SewingBox.stats(from: data))
         let fresh = earned.subtracting(data.sewing)
         var update = SewingUpdate()
@@ -217,14 +240,113 @@ final class ProgressStore: ObservableObject {
             data.equipped[slot.rawValue] = nil
         }
         save()
+        // Dressing everyone up is a secret pin.
+        refreshSewing()
     }
 
     /// Earned items not yet seen in the box.
     var unseenSewing: [SewingItem] {
-        SewingBox.all.filter { data.sewing.contains($0.id) && !data.sewingSeen.contains($0.id) }
+        SewingBox.everything.filter { data.sewing.contains($0.id) && !data.sewingSeen.contains($0.id) }
+    }
+
+    // MARK: Pincushion (1.3)
+
+    /// Adds every pin the totals now earn. With `announce`, new pins also queue a note.
+    /// Returns the new pins.
+    @discardableResult
+    func refreshBadges(announce: Bool = true) -> [Badge] {
+        let fresh = Badges.earned(by: Badges.stats(from: data)).subtracting(data.badges)
+        guard !fresh.isEmpty else { return [] }
+        let found = Badges.all.filter { fresh.contains($0.id) }
+        data.badges.formUnion(fresh)
+        save()
+        badgesChanged(found, announce: announce)
+        return found
+    }
+
+    /// A pin earned by a moment in play. False when it was already earned.
+    @discardableResult
+    func award(_ id: String) -> Bool {
+        guard let badge = Badges.find(id), badge.rule == .event, !data.badges.contains(id) else { return false }
+        data.badges.insert(id)
+        save()
+        badgesChanged([badge], announce: true)
+        refreshSewing()
+        return true
+    }
+
+    func hasBadge(_ id: String) -> Bool { data.badges.contains(id) }
+
+    var unseenBadges: [Badge] {
+        Badges.all.filter { data.badges.contains($0.id) && !data.badgesSeen.contains($0.id) }
+    }
+
+    func markBadgesSeen() {
+        guard !data.badges.isSubset(of: data.badgesSeen) else { return }
+        data.badgesSeen.formUnion(data.badges)
+        save()
+    }
+
+    /// The player tapped the napping Düğüm.
+    func petKitten() {
+        data.kittenPets += 1
+        save()
+        if data.kittenPets <= Badges.kittenPetsNeeded { refreshSewing() }
+    }
+
+    /// The player replayed a finished patch's tune.
+    func countTunePlay() {
+        data.tunePlays += 1
+        save()
+        if data.tunePlays <= Badges.tunePlaysNeeded { refreshSewing() }
+    }
+
+    private func badgesChanged(_ found: [Badge], announce: Bool) {
+        if announce { newBadges += found }
+        NotificationCenter.default.post(name: .purlBadgesChanged, object: nil)
+        let ids = found.map(\.id)
+        Task { @MainActor in
+            if announce {
+                for id in ids { Track.badgeEarned(id) }
+            } else {
+                Track.badgesBackfilled(ids.count)
+            }
+        }
+    }
+
+    // MARK: Weekly leaderboard
+
+    /// First-time solves this week (weeks start Monday 00:00 UTC, like the leaderboard).
+    func weekLevels(now: Date = Date()) -> Int {
+        data.weekKey == ProgressStore.weekKey(for: now) ? data.weekLevels : 0
+    }
+
+    private func countWeekLevel(now: Date = Date()) {
+        let key = ProgressStore.weekKey(for: now)
+        if data.weekKey != key {
+            data.weekKey = key
+            data.weekLevels = 0
+        }
+        data.weekLevels += 1
+    }
+
+    /// The day key of the Monday (UTC) that starts the week holding `date`.
+    static func weekKey(for date: Date) -> String {
+        var calendar = PackStore.dailyCalendar
+        calendar.firstWeekday = 2
+        let start = calendar.dateInterval(of: .weekOfYear, for: date)?.start ?? calendar.startOfDay(for: date)
+        return PackStore.dayKey(start, calendar: calendar)
     }
 
     #if DEBUG
+    /// Screenshots only: owns the given pins (seen, so no dot), then whatever they unlock.
+    func debugPins(_ ids: [String]) {
+        let valid = ids.filter { Badges.find($0) != nil }
+        data.badges.formUnion(valid)
+        data.badgesSeen.formUnion(valid)
+        refreshSewing(announce: false)
+    }
+
     /// Screenshots only: owns and wears the given items.
     func debugWear(_ ids: [String]) {
         for id in ids {
