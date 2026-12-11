@@ -38,6 +38,8 @@ struct GameView: View {
     @State private var showCompactPatch = false
     @State private var showTangleTip = false
     @State private var showNoAds = false
+    /// Level 5's panel asks once whether Purl may remind about tomorrow's patch (1.3).
+    @State private var askReminder = false
     @State private var showChapter = false
     @State private var showMemory = false
     @State private var prepared = false
@@ -341,7 +343,9 @@ struct GameView: View {
                 Button("Next level", action: next)
                     .buttonStyle(PrimaryButtonStyle())
             }
-            if levelNumber >= AdPolicy.firstInterstitialLevel && !store.noAds {
+            if askReminder {
+                reminderAsk
+            } else if levelNumber >= AdPolicy.firstInterstitialLevel && !store.noAds {
                 Button("Remove ads") { showNoAds = true }
                     .font(Theme.ui(13, .bold))
                     .foregroundStyle(Theme.quiet)
@@ -350,6 +354,37 @@ struct GameView: View {
         .padding(.horizontal, 24)
         .padding(.bottom, 20)
         .transition(.move(edge: .bottom).combined(with: .opacity))
+    }
+
+    /// The soft question before iOS asks, the same one the first daily patch asks.
+    private var reminderAsk: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "bell")
+                .foregroundStyle(Theme.yarnDark)
+            Text("Remind me when tomorrow's patch is ready?")
+                .font(Theme.ui(13, .bold))
+                .foregroundStyle(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            Button("Yes") {
+                Track.reminderAnswered(accepted: true)
+                Reminders.enable(progress) { _ in
+                    withAnimation { askReminder = false }
+                }
+            }
+            .font(Theme.ui(13, .heavy))
+            .foregroundStyle(Theme.sewn)
+            Button("No") {
+                Track.reminderAnswered(accepted: false)
+                Reminders.markAsked()
+                withAnimation { askReminder = false }
+            }
+            .font(Theme.ui(13, .bold))
+            .foregroundStyle(Theme.quiet)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
     }
 
     private var compactShareText: String {
@@ -737,6 +772,8 @@ struct GameView: View {
                 if full {
                     withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { showPatch = true }
                 } else {
+                    askReminder = levelNumber == 5 && !Reminders.wasAsked && !Reminders.isOff
+                        && (!Ads.screenshotMode || UserDefaults.standard.bool(forKey: "reminderAsk"))
                     withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) { showCompactPatch = true }
                 }
             }
@@ -797,6 +834,7 @@ struct GameView: View {
         kittenVisible = false
         startedAt = Date()
         showTangleTip = false
+        askReminder = false
         withAnimation(.easeInOut(duration: 0.3)) {
             showPatch = false
             showCompactPatch = false

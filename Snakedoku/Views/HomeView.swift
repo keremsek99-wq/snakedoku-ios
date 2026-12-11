@@ -192,15 +192,27 @@ struct HomeView: View {
             guard progress.data.seenPrologue else { return }
             routes = [route]
         }
+        .onReceive(NotificationCenter.default.publisher(for: .purlOpenDaily)) { _ in
+            openDailyFromReminder()
+        }
         .onAppear {
             Store.shared.attach(progress)
-            Reminders.reschedule(solvedToday: progress.result(for: todayKey) != nil)
+            Reminders.recordVisit()
+            if progress.data.seenPrologue { Reminders.prepareQuiet(progress) }
+            Reminders.reschedule(progress)
+            openDailyFromReminder()
             if progress.data.seenPrologue { GameCenter.shared.authenticate() }
             if progress.data.level > 3 { Ads.shared.prepareIfNeeded() }
             guard !checkedPrologue else { return }
             checkedPrologue = true
             if !progress.data.seenPrologue && routes.isEmpty { showPrologue = true }
         }
+    }
+
+    /// A tapped reminder opens today's patch (not before the prologue).
+    private func openDailyFromReminder() {
+        guard progress.data.seenPrologue, NotificationRouter.shared.takePendingDaily() else { return }
+        routes = [.daily(todayKey)]
     }
 
     private var topBar: some View {
@@ -534,6 +546,8 @@ struct SettingsView: View {
     @State var showTrackingInfo = false
     @State var reminderOn = Reminders.isOn
     @State var showReminderDenied = false
+    /// Reminders are on but quiet (Notification Center only), so offer banners.
+    @State var remindersQuiet = false
     @Environment(\.dismiss) var dismiss
     @AppStorage(AppSettings.soundKey) var soundOn = true
     @AppStorage(AppSettings.hapticsKey) var hapticsOn = true
@@ -554,8 +568,7 @@ struct SettingsView: View {
                     Toggle("Daily patch reminder", isOn: $reminderOn)
                         .onChange(of: reminderOn) { _, on in
                             if on && !Reminders.isOn {
-                                let solved = progress.result(for: PackStore.dayKey(Date())) != nil
-                                Reminders.enable(solvedToday: solved) { granted in
+                                Reminders.enable(progress) { granted in
                                     if !granted {
                                         reminderOn = false
                                         showReminderDenied = true
@@ -563,8 +576,18 @@ struct SettingsView: View {
                                 }
                             } else if !on && Reminders.isOn {
                                 Reminders.disable()
+                                remindersQuiet = false
                             }
                         }
+                    if reminderOn && remindersQuiet {
+                        Button("Show reminders as banners") {
+                            Reminders.enable(progress) { granted in
+                                if granted { remindersQuiet = false }
+                            }
+                        }
+                    }
+                } footer: {
+                    Text("Purl reminds you around the time you usually play, and goes quiet after a week away.")
                 }
                 Section {
                     NavigationLink("How to play") {
@@ -603,6 +626,7 @@ struct SettingsView: View {
             .scrollContentBackground(.hidden)
             .background(Theme.paper)
             .sheet(isPresented: $showNoAds) { NoAdsView() }
+            .onAppear { Reminders.checkQuiet { remindersQuiet = $0 } }
             .alert("Notifications are off for Purl", isPresented: $showReminderDenied) {
                 Button("Open iOS Settings") {
                     if let url = URL(string: UIApplication.openSettingsURLString) {

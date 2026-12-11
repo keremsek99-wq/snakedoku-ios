@@ -3,9 +3,11 @@ import SwiftUI
 @main
 struct SnakedokuApp: App {
     @StateObject private var progress = SnakedokuApp.makeProgress()
+    @Environment(\.scenePhase) private var scenePhase
 
     init() {
         Analytics.start()
+        NotificationRouter.shared.install()
     }
 
     var body: some Scene {
@@ -14,6 +16,10 @@ struct SnakedokuApp: App {
                      settings: SnakedokuApp.debugSettings())
                 .environmentObject(progress)
                 .preferredColorScheme(.light)
+                .onChange(of: scenePhase) { _, phase in
+                    // Reminders always count from the last visit.
+                    if phase == .background { Reminders.reschedule(progress) }
+                }
         }
     }
 

@@ -165,8 +165,9 @@ struct PatchCompleteView: View {
         }
         .onAppear {
             if isDaily && !late {
-                offerReminder = !Reminders.wasAsked && !Reminders.isOn && !Ads.screenshotMode
-                Reminders.reschedule(solvedToday: true)
+                // Quiet reminders may already be on; this asks for banners once.
+                offerReminder = !Reminders.wasAsked && !Reminders.isOff && !Ads.screenshotMode
+                Reminders.reschedule(progress)
                 if !Ads.screenshotMode, ReviewMoments.shouldAskAfterStreak(progress.streak()) {
                     DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { requestReview() }
                 }
@@ -245,7 +246,7 @@ struct PatchCompleteView: View {
             Spacer(minLength: 4)
             Button("Yes") {
                 Track.reminderAnswered(accepted: true)
-                Reminders.enable(solvedToday: true) { _ in
+                Reminders.enable(progress) { _ in
                     withAnimation { offerReminder = false }
                 }
             }
