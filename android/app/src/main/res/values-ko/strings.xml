@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Snakedoku/Localizable.xcstrings. Do not edit by hand. -->
+<resources>
+    <string name="s_598054dc5c" formatted="true">%s 퀼트</string>
+    <string name="s_ff95bba859" formatted="true">%s 퀼트, %d⁠일 완성</string>
+    <string name="s_99421a2ede" formatted="true">%s 퀼트, 조각 %d/%d⁠개 완성</string>
+    <string name="s_263bf8f89e" formatted="true">%s · 데일리 조각 %d⁠개</string>
+    <string name="s_94218cabd7" formatted="true">%s · 조각 %d/%d</string>
+    <string name="s_f4decd896a" formatted="true">%s, %d⁠장을 끝내면 받아요</string>
+    <string name="s_425cbe5552" formatted="true">%s, 사용 중</string>
+    <string name="s_64e61a24ee" formatted="true">데일리 조각 %d⁠개</string>
+    <string name="s_bab8527004" formatted="true">한 달에 데일리 조각 %d⁠개</string>
+    <string name="s_9454b74a32" formatted="true">바늘 없이 레벨 %d⁠개</string>
+    <string name="s_978c6710d3" formatted="true">바늘 %d⁠개</string>
+    <string name="s_cf0a881fd2" formatted="true">새 아이템 %d⁠개</string>
+    <string name="s_559dfb2593" formatted="true">%d/%d⁠일</string>
+    <string name="s_0ffe0d8a52" formatted="true">이번 달 %d/%d⁠일</string>
+    <string name="s_84681bc5a9" formatted="true">구멍 %d/%d⁠개 꿰맴</string>
+    <string name="s_9406a3d9cf" formatted="true">조각 %d/%d</string>
+    <string name="s_c9bd68e38b" formatted="true">%d/%d⁠개</string>
+    <string name="s_d893621041" formatted="true">실타래 %d/%d⁠개 남음</string>
+    <string name="s_3e2004256c" formatted="true">아이템 %d⁠개가 기다리고 있어요</string>
+    <string name="s_acc20d3a8b" formatted="true">%d⁠일 연속</string>
+    <string name="s_e5222f6b84" formatted="true">바늘 +%d⁠개</string>
+    <string name="s_6a74592196" formatted="true">바늘 +%d⁠개 · 세트 완성</string>
+    <string name="s_a95e4ec132" formatted="false">바늘 1개</string>
+    <string name="s_a3759f5d74" formatted="false">바늘 2개 · 광고 보기</string>
+    <string name="s_b1cee9d7f8" formatted="false">추억</string>
+    <string name="s_d145de20d0" formatted="true">%d⁠번째에 추억이 있어요</string>
+    <string name="s_dcb446155c" formatted="false">바늘 하나가 다음 구멍 세 개를 대신 꿰매 줘요. Purl⁠이 새 바늘함을 열 수 있어요.</string>
+    <string name="s_7c40d1aab0" formatted="false">새 아기</string>
+    <string name="s_13bd318fbc" formatted="false">사진이 도착했어요. 이모에게 아기가 생겼어요.</string>
+    <string name="s_14f705eac7" formatted="false">우편함에 이모가 보낸 엽서가 도착했어요.</string>
+    <string name="s_3a9bc9e891" formatted="false">폭풍우 치는 밤, Nine⁠의 거실. 안락의자 위에 퀼트가 놓여 있어요.</string>
+    <string name="s_6e26d44066" formatted="false">여름 해변의 줄무늬 파라솔.</string>
+    <string name="s_2bd63f3e10" formatted="false">Ada⁠와 이모가 단추 모양 쿠키를 구워요.</string>
+    <string name="s_9087c82c24" formatted="false">Ada⁠와 할아버지가 마당에서 눈사람을 만들어요.</string>
+    <string name="s_421b6c0117" formatted="false">Ada⁠와 Nine⁠이 담요를 소포로 보내요.</string>
+    <string name="s_b92813a006" formatted="false">할아버지가 그늘에서 쉬는 동안 Ada⁠가 모래성을 쌓아요.</string>
+    <string name="s_1f004d2ccf" formatted="false">Ada⁠가 이모에게 보낼 답장 엽서를 그려요.</string>
+    <string name="s_ed3b75a86b" formatted="false">Ada⁠가 부엌 식탁에서 차와 시미트를 먹어요.</string>
+    <string name="s_3705c173f9" formatted="false">광고 및 구매</string>
+    <string name="s_278d96ac07" formatted="false">광고 꺼짐</string>
+    <string name="s_28d5f89232" formatted="false">이 기기에서는 광고가 꺼져 있어요.</string>
+    <string name="s_a5cbffc71c" formatted="false">광고가 꺼졌어요. Purl⁠을 응원해 주셔서 고마워요.</string>
+    <string name="s_dfb4c9a14b" formatted="false">앨범</string>
+    <string name="s_1e4658869b" formatted="false">이모가 아기와 함께 돌아왔어요. Ada⁠가 달려가요.</string>
+    <string name="s_3582102fdc" formatted="false">이모가 장미 아치 아래에서 결혼해요. Ada⁠가 꽃잎을 뿌려요.</string>
+    <string name="s_6fbe613c64" formatted="false">이모가 오븐에서 갓 구운 빵을 꺼내고 Ada⁠가 지켜봐요.</string>
+    <string name="s_1ce8c59940" formatted="false">이모의 빵집</string>
+    <string name="s_69304e17c5" formatted="true">가을 퀼트 %d</string>
+    <string name="s_b52b36b726" formatted="false">뒤로</string>
+    <string name="s_c9d99e49b4" formatted="true">보드 %d×%d, 구멍 %d/%d⁠개 꿰맴</string>
+    <string name="s_5a1a0c9127" formatted="false">나비넥타이</string>
+    <string name="s_2676e4ec58" formatted="false">이모의 집이 상자로 가득해요. Ada⁠는 상자 하나에 숨었어요.</string>
+    <string name="s_f4386929e5" formatted="false">황동 바늘</string>
+    <string name="s_29abe25a48" formatted="false">부표</string>
+    <string name="s_503d46db37" formatted="false">단추</string>
+    <string name="s_9de2846ec8" formatted="false">한 번만 구매하면 Apple 계정의 모든 기기에 적용돼요.</string>
+    <string name="s_05c0f16fb3" formatted="true">%d⁠장</string>
+    <string name="s_4a42cbc2de" formatted="true">%d⁠장 완성</string>
+    <string name="s_150c0c7e52" formatted="true">%d⁠장 · %d/%d</string>
+    <string name="s_9514c73226" formatted="false">시나몬</string>
+    <string name="s_bbfa773e5a" formatted="false">닫기</string>
+    <string name="s_a3ab8d158f" formatted="false">집으로</string>
+    <string name="s_e4f81994fe" formatted="false">쿠키</string>
+    <string name="s_1f03ac7fac" formatted="false">구리 골무</string>
+    <string name="s_e0c1b050b0" formatted="false">면 골무</string>
+    <string name="s_a5b8e15768" formatted="false">데일리 조각 알림</string>
+    <string name="s_4b61bfda0a" formatted="false">데일리 퀼트</string>
+    <string name="s_115dc90d39" formatted="false">점선 솔기는 넘을 수 없어요. 털실 위로 되돌아가면 취소돼요.</string>
+    <string name="s_e9b450d14b" formatted="false">완료</string>
+    <string name="s_da1daa5be9" formatted="false">끝낸 레벨은 Nine⁠의 퀼트 조각이 돼요.</string>
+    <string name="s_57a47af57e" formatted="false">플레이하며 아이템을 모아요. 탭하면 착용해요.</string>
+    <string name="s_00f03137e1" formatted="false">쉬움</string>
+    <string name="s_d9563cafd2" formatted="false">한 달 데일리 조각 전부</string>
+    <string name="s_3a23e3e3de" formatted="false">모두 집에 모였어요. 다 완성된 Nine⁠의 퀼트 아래에서요.</string>
+    <string name="s_1185f34b3d" formatted="false">천 조각</string>
+    <string name="s_099229d68c" formatted="false">장 퀼트를 완성하면 새 털실을 받아요.</string>
+    <string name="s_7d09c995f5" formatted="true">%d⁠장 끝내기</string>
+    <string name="s_451808710a" formatted="false">첫 데일리 조각</string>
+    <string name="s_c686399f58" formatted="false">첫눈</string>
+    <string name="s_7a16f89ed6" formatted="false">꽃무늬 골무</string>
+    <string name="s_f8117fabcf" formatted="false">처음부터</string>
+    <string name="s_6032a672e3" formatted="false">서리</string>
+    <string name="s_59676fe2d7" formatted="false">한 번 엉키기</string>
+    <string name="s_d3e44397e1" formatted="false">금테</string>
+    <string name="s_169ae096f1" formatted="false">할아버지와 Ada⁠가 함께 낚시해요. 물고기가 튀어 올라요.</string>
+    <string name="s_ab4c058761" formatted="false">할아버지가 이모의 상자를 이삿짐 차로 옮겨요.</string>
+    <string name="s_619f7abc01" formatted="false">할아버지의 배</string>
+    <string name="s_aad29216d8" formatted="false">언덕 옆에서 할아버지의 작은 배가 기다려요.</string>
+    <string name="s_af638a47de" formatted="false">할아버지의 그물 바늘</string>
+    <string name="s_020d6b5ecf" formatted="false">햅틱</string>
+    <string name="s_5c28201a63" formatted="false">항구 청록</string>
+    <string name="s_20a89915f1" formatted="false">어려움</string>
+    <string name="s_70f8bb9a8a" formatted="false">홈</string>
+    <string name="s_4ec0039490" formatted="false">게임 방법</string>
+    <string name="s_93543f4251" formatted="false">해 질 녘의 아이스크림, 물 위를 나는 갈매기.</string>
+    <string name="s_bfd9baa29f" formatted="false">털실 바구니 속 털실 뭉치가 머리에 Nine⁠의 바늘을 꽂은 Purl⁠로 깨어나요.</string>
+    <string name="s_c4d1bff7f0" formatted="false">부엌 세이지</string>
+    <string name="s_35f03aef1e" formatted="false">뜨개 왕관</string>
+    <string name="s_b0c5eeaa8f" formatted="false">크라프트지</string>
+    <string name="s_56e2f5d363" formatted="false">나중에</string>
+    <string name="s_0786206fdb" formatted="true">레벨 %d</string>
+    <string name="s_0075cbb112" formatted="true">레벨 %d · 조각 %d/%d</string>
+    <string name="s_2fa953aa9c" formatted="false">결혼식을 위해 마당에 전구와 가랜드를 걸어요.</string>
+    <string name="s_efb6ec0bc0" formatted="false">작은 방울</string>
+    <string name="s_78a6085350" formatted="false">광고를 찾는 중…</string>
+    <string name="s_df9765a386" formatted="false">자장가</string>
+    <string name="s_d404968ea9" formatted="false">보통</string>
+    <string name="s_89c8a2851d" formatted="false">추억</string>
+    <string name="s_8ba84cad3a" formatted="true">추억 · %d⁠장</string>
+    <string name="s_558287ddcc" formatted="false">한밤</string>
+    <string name="s_7c3c3cb205" formatted="false">한 달 골무</string>
+    <string name="s_b757c7f177" formatted="false">달 바늘</string>
+    <string name="s_af1a499ba3" formatted="false">이모의 빵집에 아침이 왔어요. 첫 빵들이 진열창에 놓였어요.</string>
+    <string name="s_addfaba64a" formatted="false">이사</string>
+    <string name="s_931e8d8cc7" formatted="false">머스터드</string>
+    <string name="s_94b00b5d48" formatted="true">Purl⁠에서 만든 %s 퀼트</string>
+    <string name="s_c9cab45aa6" formatted="true">바늘 힌트, %d⁠개 남음</string>
+    <string name="s_d5d8a4add8" formatted="false">바늘</string>
+    <string name="s_76cac084fa" formatted="false">바늘함의 바늘</string>
+    <string name="s_6895ac6a49" formatted="false">반짇고리에 새 아이템</string>
+    <string name="s_dd7b144c06" formatted="true">새 털실: %s</string>
+    <string name="s_a2059e4b1f" formatted="false">새로 생겼어요: Nine⁠의 반짇고리</string>
+    <string name="s_d7525d28a8" formatted="false">다음 레벨</string>
+    <string name="s_37caf70926" formatted="true">다음: %s</string>
+    <string name="s_66acf8d537" formatted="false">Nine⁠과 Ada⁠가 웃는 동안 Düğüm⁠은 식탁 아래에서 낮잠을 자요.</string>
+    <string name="s_c9051cf406" formatted="false">이삿짐 차가 멀어지자 Nine⁠과 Ada⁠가 손을 흔들어요.</string>
+    <string name="s_6707843397" formatted="false">Nine⁠과 할아버지가 불빛 아래에서 춤을 춰요. Düğüm⁠은 나비넥타이를 맸어요.</string>
+    <string name="s_084b214a2b" formatted="false">Nine⁠이 Ada⁠에게 목도리를 떠 줬어요. Düğüm⁠도 하나 받았어요.</string>
+    <string name="s_8570c6bde8" formatted="false">Nine⁠이 아기를 위해 작은 담요를 떠요.</string>
+    <string name="s_a27e723a1d" formatted="false">Nine⁠이 식탁에 새 조각을 두고 갔어요. 실 한 가닥으로 모든 구멍을.</string>
+    <string name="s_0afea01782" formatted="false">Nine⁠은 엽서를 한 장씩 부엌 벽에 꽂아요.</string>
+    <string name="s_7f6ddd44c8" formatted="false">Nine⁠이 빈 퀼트 틀을 보며 미소 지어요. Purl⁠은 다시 꿰맬 준비가 됐어요.</string>
+    <string name="s_c1be2960dc" formatted="false">Nine⁠의 부엌</string>
+    <string name="s_0030c0974c" formatted="false">Nine⁠의 퀼트</string>
+    <string name="s_1a930add06" formatted="false">Nine⁠의 서명</string>
+    <string name="s_4e1b6a9f3c" formatted="false">Nine⁠과 할아버지, Ada⁠가 역에서 기다려요.</string>
+    <string name="s_816c52fd2b" formatted="false">아니요</string>
+    <string name="s_46217d45ee" formatted="false">레벨 사이에 광고가 다시는 나오지 않아요.</string>
+    <string name="s_e692e095b7" formatted="false">현재 지역에서는 동의 양식이 필요하지 않아요. 광고가 광고 식별자를 사용하지 않게 하려면 iOS 설정에서 Purl⁠의 \'추적 허용\'을 끄거나 개인정보 보호 및 보안 › 추적에서 꺼 주세요. 광고는 계속 표시되지만 덜 개인화돼요.</string>
+    <string name="s_6f8a56c8b7" formatted="false">바늘 없이</string>
+    <string name="s_5367f71ba6" formatted="false">이 Apple 계정으로 복원할 구매 항목이 없어요.</string>
+    <string name="s_e457149073" formatted="false">나중에</string>
+    <string name="s_8331505d37" formatted="false">Purl 알림이 꺼져 있어요</string>
+    <string name="s_9ce3bd4224" formatted="false">확인</string>
+    <string name="s_8f62f4336f" formatted="false">올리브</string>
+    <string name="s_681235008e" formatted="false">사용 중</string>
+    <string name="s_62f588d293" formatted="false">실 한 가닥. 모든 구멍. 단추는 순서대로.</string>
+    <string name="s_ad0f04c387" formatted="false">1회성 구매예요. 결제는 Apple 계정으로 청구돼요.</string>
+    <string name="s_cf9b77061f" formatted="false">열기</string>
+    <string name="s_a1712813e9" formatted="false">iOS 설정 열기</string>
+    <string name="s_b62ff5ccd1" formatted="false">보유</string>
+    <string name="s_d8e4c0bf33" formatted="false">모든 구멍을 한 번씩 지나 마지막 단추에서 끝내세요.</string>
+    <string name="s_5beab5ad64" formatted="false">파스텔</string>
+    <string name="s_9c1bc8a797" formatted="false">조각 완성</string>
+    <string name="s_35f0fd153e" formatted="false">꿰맨 조각</string>
+    <string name="s_7927d99fd8" formatted="false">진주</string>
+    <string name="s_5e1ba00a8c" formatted="false">이 조각의 멜로디 듣기</string>
+    <string name="s_cb92e50cee" formatted="false">자두</string>
+    <string name="s_16d1e30a33" formatted="false">도자기 골무</string>
+    <string name="s_9d6fb5093a" formatted="false">우표</string>
+    <string name="s_38e49d35ff" formatted="false">멀리서 온 엽서</string>
+    <string name="s_ad98ae11e9" formatted="false">개인정보 선택</string>
+    <string name="s_7ceacdcaab" formatted="false">개인정보 처리방침</string>
+    <string name="s_8feb3a73fa" formatted="false">Purl 조각</string>
+    <string name="s_62aff17def" formatted="true">Purl · 레벨 %d</string>
+    <string name="s_02c85540b8" formatted="false">Purl · 오늘의 조각</string>
+    <string name="s_81c66477d4" formatted="false">새 조각이 들어간 퀼트 줄</string>
+    <string name="s_bba6bd2b72" formatted="false">빨간 구슬 바늘</string>
+    <string name="s_aef382d5d1" formatted="false">빨간 리본</string>
+    <string name="s_e28981e217" formatted="false">내일 조각이 준비되면 알려 드릴까요?</string>
+    <string name="s_dcfd596147" formatted="false">광고 제거</string>
+    <string name="s_6ea0ba7b30" formatted="true">광고 제거 · %s</string>
+    <string name="s_b134bd555a" formatted="false">다시 시작</string>
+    <string name="s_deed233450" formatted="false">구매 복원</string>
+    <string name="s_83dfe3a27a" formatted="false">목도리</string>
+    <string name="s_73d3532ae3" formatted="false">바다 유리</string>
+    <string name="s_72daf36f2c" formatted="false">조개껍데기</string>
+    <string name="s_c7f73bb54d" formatted="false">설정</string>
+    <string name="s_c72fabcf51" formatted="false">단추를 순서대로 꿰매세요: 1, 2, 3…</string>
+    <string name="s_150630c0d9" formatted="false">반짇고리</string>
+    <string name="s_09ca55ca52" formatted="false">공유</string>
+    <string name="s_9b0a281905" formatted="false">조각 공유</string>
+    <string name="s_016a1799e0" formatted="false">은 바늘</string>
+    <string name="s_3da474537a" formatted="false">건너뛰기</string>
+    <string name="s_9c8238f655" formatted="false">눈</string>
+    <string name="s_efa705b2bd" formatted="false">눈송이 바늘</string>
+    <string name="s_b4e3efeba1" formatted="false">사운드</string>
+    <string name="s_e0119a6207" formatted="true">봄 퀼트 %d</string>
+    <string name="s_9eeb7f946e" formatted="false">1번 단추에서 시작해 드래그하세요. Purl⁠이 바로 털실이에요.</string>
+    <string name="s_acd81e068f" formatted="false">꿰매기 시작</string>
+    <string name="s_9c634d8624" formatted="false">다음 퀼트 시작</string>
+    <string name="s_8402a78ef8" formatted="false">강철 바늘</string>
+    <string name="s_8f4968de44" formatted="true">레벨 %d⁠개 꿰매기</string>
+    <string name="s_2a459d6244" formatted="false">퀼트에 꿰매기</string>
+    <string name="s_ebf9bd1ae0" formatted="false">방해 없이 꿰매기</string>
+    <string name="s_958dc4739c" formatted="true">꿰매기 · 레벨 %d</string>
+    <string name="s_78fd050708" formatted="false">바닷가의 여름</string>
+    <string name="s_07ebd91eea" formatted="true">여름 퀼트 %d</string>
+    <string name="s_f32d5a3b17" formatted="false">지원</string>
+    <string name="s_cbaabfdc10" formatted="false">탭하여 계속</string>
+    <string name="s_8a069ed1c6" formatted="false">이용 약관</string>
+    <string name="s_8be6e64eb5" formatted="false">테라코타</string>
+    <string name="s_ec064cb2c2" formatted="false">지금은 App Store⁠에 연결할 수 없어요. 잠시 후 다시 시도해 주세요.</string>
+    <string name="s_93ffb227b7" formatted="false">배가 등불과 물고기 바구니를 싣고 달빛 아래 집으로 돌아와요.</string>
+    <string name="s_c9c27a71d3" formatted="false">Nine⁠의 가스레인지 위에서 이중 찻주전자가 김을 내요.</string>
+    <string name="s_ed7adc3ce4" formatted="false">Nine⁠의 창밖으로 첫눈이 내려요. Düğüm⁠이 바라보고 있어요.</string>
+    <string name="s_92dd30c1e5" formatted="false">바늘함이 비었어요</string>
+    <string name="s_c853c549e3" formatted="false">구매가 완료되지 않았어요. 결제된 금액은 없어요.</string>
+    <string name="s_d53e7701be" formatted="false">결혼식</string>
+    <string name="s_c53d4a1891" formatted="false">창문이 활짝 열리고 아기 고양이 Düğüm⁠이 뛰어들자 퀼트 조각들이 흩어져요.</string>
+    <string name="s_fcb8154e0f" formatted="false">골무</string>
+    <string name="s_bb12e8aaae" formatted="false">털실</string>
+    <string name="s_161ed244a2" formatted="false">오늘의 순위표</string>
+    <string name="s_0497fca024" formatted="false">오늘의 조각</string>
+    <string name="s_fcc3b5c152" formatted="false">오늘의 조각이 준비됐어요</string>
+    <string name="s_5721c2bb93" formatted="true">오늘의 조각 · %s</string>
+    <string name="s_123fccce43" formatted="false">오늘의 조각, 아직 꿰매지 않음</string>
+    <string name="s_bf84c1fa3c" formatted="false">오늘의 조각, 완료</string>
+    <string name="s_ab2dcca190" formatted="false">매일 알림을 받으려면 iOS 설정에서 Purl 알림을 켜 주세요.</string>
+    <string name="s_39fc721248" formatted="false">실행 취소</string>
+    <string name="s_2da600bf94" formatted="false">버전</string>
+    <string name="s_fb1869bf2a" formatted="false">워밍업</string>
+    <string name="s_729dcebd05" formatted="false">이야기 다시 보기</string>
+    <string name="s_94433a7ece" formatted="false">착용</string>
+    <string name="s_b1bd0ebe20" formatted="false">웨딩 로즈</string>
+    <string name="s_ebddfb5bb2" formatted="true">겨울 퀼트 %d</string>
+    <string name="s_b3b5a34500" formatted="false">나무</string>
+    <string name="s_cafe5884fe" formatted="false">착용 중</string>
+    <string name="s_5397e0583f" formatted="false">네</string>
+    <string name="s_210e468a73" formatted="false">개인정보 선택</string>
+    <string name="s_0a2f2347cc" formatted="false">바늘 2개 · 무료</string>
+    <string name="s_3e3ac8e7ea" formatted="true">오늘 무료 바늘함: %d/%d</string>
+    <string name="s_8ad591674a" formatted="false">무료 바늘함은 내일 다시 열려요.</string>
+    <string name="s_91fd9b1d7e" formatted="false">완벽해요: 실타래 3개 그대로. 퀼트에 금빛 바늘땀.</string>
+    <string name="s_58e8b3c000" formatted="false">실타래 3개를 다 지키면 금빛 바늘땀을 받아요.</string>
+    <string name="s_3a4d7731b4" formatted="false">레벨 사이 광고 없음. 바늘함은 무료.</string>
+    <string name="s_a52ca6c163" formatted="false">바늘함을 광고 없이 열어요. 하루 세 번.</string>
+    <string name="s_33d47a698c" formatted="false">Purl⁠이 갈 구멍이 없으면 털실이 엉키고 실타래 하나를 잃어요. 3개를 다 지키면 금빛 바늘땀을 받아요.</string>
+    <string name="s_c8bbf41263" formatted="false">데일리 조각</string>
+    <string name="s_e9a4084698" formatted="true">데일리 조각 · %s</string>
+    <string name="s_0113f39c56" formatted="false">Purl⁠이 엉켰어요</string>
+    <string name="s_d283b0ca60" formatted="false">갈 수 있는 구멍이 없었어요. 털실이 마지막 단추까지 되감기고 Düğüm⁠이 실타래 하나를 가져가요. 3개를 다 지키면 금빛 바늘땀을 받아요.</string>
+    <string name="s_d899b44c7c" formatted="true">%s 만에 완성</string>
+    <string name="s_06ea10dd3a" formatted="true">다음 조각은 %s</string>
+    <string name="s_8efc2e6de9" formatted="false">매일 새로운 퍼즐</string>
+    <string name="s_5d12bd5355" formatted="false">플레이</string>
+    <string name="s_6886777232" formatted="false">놓친 날을 눌러 꿰맬 수 있어요. 나중에 꿰맨 조각은 퀼트를 채우지만 연속 기록에는 들어가지 않아요.</string>
+    <string name="s_cfe1e24691" formatted="true">%s 꿰매기</string>
+    <string name="s_fd3d6be692" formatted="false">또는 바늘 구매</string>
+    <string name="s_8173c2a946" formatted="false">가장 알뜰</string>
+    <string name="s_dca7d5e948" formatted="false">바늘 구매</string>
+    <string name="s_3503cecbb1" formatted="true">%d일 연속 기록을 지켜요</string>
+    <string name="s_ca46023015" formatted="true">오늘의 조각은 %s까지 열려 있어요.</string>
+    <string name="s_e639732183" formatted="false">Düğüm⁠이 퀼트 위에 앉아 있어요</string>
+    <string name="s_69c3ef2c2a" formatted="false">고양이 밑에서 새 조각이 기다려요. 실 한 가닥으로 모든 구멍을.</string>
+    <string name="s_7d0957df6e" formatted="false">다음 추억까지 한 조각 남았어요</string>
+    <string name="s_9c7cd846a2" formatted="true">다음 추억까지 %d조각 남았어요</string>
+    <string name="s_7cebb557f5" formatted="true">Nine⁠에게는 ‘%s’ 이야기가 하나 더 있어요.</string>
+    <string name="s_7316b76beb" formatted="false">퀼트에 아직 자리가 남아 있어요</string>
+    <string name="s_a63f71ddd9" formatted="true">지금까지 %d조각을 꿰맸어요. 오늘의 퍼즐은 몇 분이면 돼요.</string>
+    <string name="s_af13084e5e" formatted="false">오늘의 퍼즐은 몇 분이면 돼요. 실 한 가닥으로 모든 구멍을.</string>
+    <string name="s_0783ceb584" formatted="false">Nine⁠이 실을 챙겨 뒀어요</string>
+    <string name="s_55366629d1" formatted="false">오늘의 조각이 언제든 식탁에서 기다려요.</string>
+    <string name="s_f72785c292" formatted="false">알림을 배너로 표시</string>
+    <string name="s_ac87eabd18" formatted="false">Purl⁠은 평소 플레이하는 시간쯤 알려 주고, 일주일 동안 들어오지 않으면 조용해져요.</string>
+    <string name="s_67065016c9" formatted="false">App Store에서 Purl⁠ 평가하기</string>
+    <string name="s_76859a9147" formatted="false">핀</string>
+    <string name="s_44a945f91f" formatted="false">비밀 핀</string>
+    <string name="s_f49a78b6c7" formatted="false">비밀 핀 발견</string>
+    <string name="s_caaaae8c33" formatted="false">새 핀</string>
+    <string name="s_2955a6a698" formatted="false">Game Center⁠에서 핀 보기</string>
+    <string name="s_f6110fcd7a" formatted="false">플레이하며 핀을 모아요. 비밀 핀은 찾을 때까지 포장되어 있어요.</string>
+    <string name="s_7307e83e22" formatted="true">%d/%d⁠개</string>
+    <string name="s_2b1a581141" formatted="true">새 핀 %d⁠개</string>
+    <string name="s_9bdc1ef882" formatted="false">비밀 핀 모두 찾기</string>
+    <string name="s_e02b3e37e9" formatted="false">탐정 모자</string>
+    <string name="s_5c8aa0e3f4" formatted="false">Düğüm⁠, 낮잠 중</string>
+    <string name="s_7297055bed" formatted="false">모든 순위표</string>
+    <string name="s_15d98aea23" formatted="false">첫 매듭</string>
+    <string name="s_e3dd814641" formatted="false">첫 퀼트</string>
+    <string name="s_e50f62ab04" formatted="false">퀼트 세 장</string>
+    <string name="s_8bd0461c53" formatted="false">퀼트 열 장</string>
+    <string name="s_d6f53dab9e" formatted="false">조각 100개</string>
+    <string name="s_85853ba74d" formatted="false">조각 500개</string>
+    <string name="s_5cad12f628" formatted="false">조각 1000개</string>
+    <string name="s_8574de7510" formatted="false">첫 금빛 바늘땀</string>
+    <string name="s_fc7b7a9eff" formatted="false">황금 퀼트</string>
+    <string name="s_5653421ef1" formatted="false">흔들림 없는 손</string>
+    <string name="s_ce70ac020e" formatted="false">일주일</string>
+    <string name="s_892a61a479" formatted="false">한 달</string>
+    <string name="s_afcf33b8d9" formatted="false">한 달 퀼트</string>
+    <string name="s_d6464a398b" formatted="false">날쌘 손가락</string>
+    <string name="s_19bc845751" formatted="false">늦어도 괜찮아</string>
+    <string name="s_72e0c0840b" formatted="false">올빼미</string>
+    <string name="s_c546eb24c2" formatted="false">아슬아슬 세이프</string>
+    <string name="s_21c0a147ed" formatted="false">일등 도착</string>
+    <string name="s_de1dd2a515" formatted="false">자는 고양이는 깨우지 마</string>
+    <string name="s_288618f95e" formatted="false">귀로 익힌 노래</string>
+    <string name="s_cdcaefb18d" formatted="false">다시 생각해 보니</string>
+    <string name="s_4504e5f0bf" formatted="false">번개</string>
+    <string name="s_4699d0d41a" formatted="false">인내의 돌</string>
+    <string name="s_475f7caf69" formatted="false">구멍 하나 차이</string>
+    <string name="s_2321c0a152" formatted="false">자랑쟁이</string>
+    <string name="s_cad8722c30" formatted="false">나들이옷</string>
+    <string name="s_5fb63af55d" formatted="false">첫 레벨을 끝내요.</string>
+    <string name="s_f30e5393a1" formatted="false">1장을 끝내요.</string>
+    <string name="s_57452f012d" formatted="false">3개 장을 끝내요.</string>
+    <string name="s_6dc01d6bd6" formatted="false">10개 장을 끝내요.</string>
+    <string name="s_164ff993f9" formatted="false">레벨 100개를 꿰매요.</string>
+    <string name="s_86a9de3d5c" formatted="false">레벨 500개를 꿰매요.</string>
+    <string name="s_2e7c5b6ce6" formatted="false">레벨 1,000개를 모두 꿰매요.</string>
+    <string name="s_42387769ad" formatted="false">실타래 3개를 모두 지키며 레벨을 끝내요.</string>
+    <string name="s_9dc043ee06" formatted="false">한 장의 조각 24개 모두에 금빛 바늘땀.</string>
+    <string name="s_8a262f6bc6" formatted="false">바늘 없이 레벨 100개.</string>
+    <string name="s_887591279a" formatted="false">데일리 조각 7일 연속.</string>
+    <string name="s_167f09519a" formatted="false">데일리 조각 30일 연속.</string>
+    <string name="s_326ee7945a" formatted="false">한 달 데일리 조각을 모두 꿰매요.</string>
+    <string name="s_fdc631f6d4" formatted="false">바늘 없이 데일리 조각을 1분 안에 끝내요.</string>
+    <string name="s_46c3a11edf" formatted="false">놓친 날을 앨범에서 꿰매요.</string>
+    <string name="s_0e1a6b262b" formatted="false">새벽 2시에서 5시 사이에 레벨을 끝내요.</string>
+    <string name="s_950315bbdc" formatted="false">데일리 조각을 마지막 5분 안에 끝내요.</string>
+    <string name="s_4f077d4024" formatted="false">새 데일리 조각을 처음 5분 안에 끝내요.</string>
+    <string name="s_348ffad300" formatted="false">Düğüm⁠을 10번 깨워요.</string>
+    <string name="s_a4cbd7a520" formatted="false">조각 멜로디를 20번 다시 들어요.</string>
+    <string name="s_9ac3bb4564" formatted="false">한 레벨에서 실행 취소로 구멍 30개를 되돌려요.</string>
+    <string name="s_9ccfa84cef" formatted="false">7×7 이상 판을 바늘 없이 15초 안에 끝내요.</string>
+    <string name="s_ad740fda16" formatted="false">한 레벨에 10분을 들여 바늘 없이 끝내요.</string>
+    <string name="s_0ac1493c18" formatted="false">마지막 구멍에서 엉킨 뒤 레벨을 끝내요.</string>
+    <string name="s_ee77628a56" formatted="false">조각을 공유해요.</string>
+    <string name="s_fb77195e52" formatted="false">얻은 바늘, 단추, Düğüm⁠ 아이템을 한꺼번에 착용해요.</string>
+    <string name="s_93f7113678" formatted="false">앨범에서 기다리는 날이 있어요.</string>
+    <string name="s_5e9524dcfc" formatted="false">도시가 잠든 사이에 꿰매요.</string>
+    <string name="s_98969b54fd" formatted="false">내일이 오기 전에 시계를 이겨요.</string>
+    <string name="s_8f367456da" formatted="false">새 조각에 가장 먼저 가요.</string>
+    <string name="s_9cf0a71aa5" formatted="false">Düğüm⁠은 낮잠 중. 정말일까요?</string>
+    <string name="s_241db8b9cf" formatted="false">다시 듣고 싶은 멜로디도 있어요.</string>
+    <string name="s_5e9702c291" formatted="false">되돌리고, 또 되돌리고, 또.</string>
+    <string name="s_d22c3a2b91" formatted="false">큰 판, 빠른 손, 바늘은 없이.</string>
+    <string name="s_dcdb78af27" formatted="false">느린 바늘땀도 소중해요.</string>
+    <string name="s_42fac59459" formatted="false">아깝게 놓쳐도 끝까지 해요.</string>
+    <string name="s_9b6d082458" formatted="false">작품을 누군가에게 보여 줘요.</string>
+    <string name="s_5ac9b077ab" formatted="false">모두 한꺼번에 꾸며 줘요.</string>
+    <string name="s_5a7ae6b871" formatted="false">Purl⁠은 더 잘 맞는 광고를 보여 주기 위해 이 정보를 사용해요. 허용하지 않아도 광고는 표시되지만 덜 개인화되며, 모든 퍼즐은 계속 무료예요.</string>
+</resources>

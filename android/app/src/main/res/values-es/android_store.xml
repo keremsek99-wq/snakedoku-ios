@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_ads_stays_with_account" formatted="false">Compra una vez. Queda vinculada a tu cuenta de Google en todos tus dispositivos.</string>
+    <string name="no_ads_payment_charged" formatted="false">Compra única. El pago se realiza a través de Google Play.</string>
+    <string name="no_ads_restore_none" formatted="false">No hay ninguna compra que restaurar para esta cuenta de Google.</string>
+</resources>
