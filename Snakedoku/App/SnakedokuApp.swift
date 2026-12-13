@@ -19,6 +19,8 @@ struct SnakedokuApp: App {
                 .onChange(of: scenePhase) { _, phase in
                     // Reminders always count from the last visit.
                     if phase == .background { Reminders.reschedule(progress) }
+                    // A launch that asked before the app was active retries once it is.
+                    if phase == .active { Ads.shared.prepareIfNeeded() }
                 }
         }
     }
