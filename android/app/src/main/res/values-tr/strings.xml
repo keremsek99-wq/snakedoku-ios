@@ -1,0 +1,347 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Generated from Snakedoku/Localizable.xcstrings. Do not edit by hand. -->
+<resources>
+    <string name="s_598054dc5c" formatted="true">%s yorganı</string>
+    <string name="s_ff95bba859" formatted="true">%s yorganı, %d gün dikildi</string>
+    <string name="s_99421a2ede" formatted="true">%s yorganı, %d/%d yama dikildi</string>
+    <string name="s_263bf8f89e" formatted="true">%s · %d günlük yama</string>
+    <string name="s_94218cabd7" formatted="true">%s · Yama %d/%d</string>
+    <string name="s_f4decd896a" formatted="true">%s, %d. bölümü bitirince kazanılır</string>
+    <string name="s_425cbe5552" formatted="true">%s, Purl\'de</string>
+    <string name="s_64e61a24ee" formatted="true">%d günlük yama</string>
+    <string name="s_bab8527004" formatted="true">Bir ayda %d günlük yama</string>
+    <string name="s_9454b74a32" formatted="true">İğnesiz %d seviye</string>
+    <string name="s_978c6710d3" formatted="true">%d iğne</string>
+    <string name="s_cf0a881fd2" formatted="true">%d yeni parça</string>
+    <string name="s_559dfb2593" formatted="true">%d/%d gün</string>
+    <string name="s_0ffe0d8a52" formatted="true">Bu ay %d/%d gün</string>
+    <string name="s_84681bc5a9" formatted="true">%d/%d delik dikildi</string>
+    <string name="s_9406a3d9cf" formatted="true">%d/%d yama</string>
+    <string name="s_c9bd68e38b" formatted="true">%d/%d parça</string>
+    <string name="s_d893621041" formatted="true">%d/%d makara kaldı</string>
+    <string name="s_3e2004256c" formatted="true">%d parça seni bekliyor</string>
+    <string name="s_acc20d3a8b" formatted="true">%d günlük seri</string>
+    <string name="s_e5222f6b84" formatted="true">+%d iğne</string>
+    <string name="s_6a74592196" formatted="true">+%d iğne · set tamam</string>
+    <string name="s_a95e4ec132" formatted="false">1 iğne</string>
+    <string name="s_a3759f5d74" formatted="false">2 iğne · reklam izle</string>
+    <string name="s_b1cee9d7f8" formatted="false">Bir hatıra</string>
+    <string name="s_d145de20d0" formatted="true">%d. yamada bir hatıra var</string>
+    <string name="s_dcb446155c" formatted="false">Bir iğne sıradaki üç deliği senin için diker. Purl yeni bir kutu açabilir.</string>
+    <string name="s_7c40d1aab0" formatted="false">Yeni bebek</string>
+    <string name="s_13bd318fbc" formatted="false">Bir fotoğraf geliyor: Teyzenin bebeği oldu.</string>
+    <string name="s_14f705eac7" formatted="false">Posta kutusuna Teyzeden bir kartpostal geliyor.</string>
+    <string name="s_3a9bc9e891" formatted="false">Nine\'nin oturma odasında fırtınalı bir gece. Yorganı koltukta duruyor.</string>
+    <string name="s_6e26d44066" formatted="false">Yaz plajında çizgili bir şemsiye.</string>
+    <string name="s_2bd63f3e10" formatted="false">Ada ile Teyze düğme biçiminde kurabiyeler pişiriyor.</string>
+    <string name="s_9087c82c24" formatted="false">Ada ile Dede bahçede kardan adam yapıyor.</string>
+    <string name="s_421b6c0117" formatted="false">Ada ile Nine battaniyeyi bir paketle yolluyor.</string>
+    <string name="s_b92813a006" formatted="false">Dede gölgede dinlenirken Ada kumdan kale yapıyor.</string>
+    <string name="s_1f004d2ccf" formatted="false">Ada, Teyzeye karşılık olarak bir kartpostal çiziyor.</string>
+    <string name="s_ed3b75a86b" formatted="false">Ada mutfak masasında çay içip simit yiyor.</string>
+    <string name="s_3705c173f9" formatted="false">Reklamlar ve satın almalar</string>
+    <string name="s_278d96ac07" formatted="false">Reklamlar kapalı</string>
+    <string name="s_28d5f89232" formatted="false">Bu cihazda reklamlar kapalı.</string>
+    <string name="s_a5cbffc71c" formatted="false">Reklamlar kapalı. Purl\'ü desteklediğin için teşekkürler.</string>
+    <string name="s_dfb4c9a14b" formatted="false">Albüm</string>
+    <string name="s_1e4658869b" formatted="false">Teyze bebekle eve döndü; Ada onlara koşuyor.</string>
+    <string name="s_3582102fdc" formatted="false">Teyze gül kemerinin altında evleniyor; Ada çiçek yaprakları serpiyor.</string>
+    <string name="s_6fbe613c64" formatted="false">Teyze sıcak ekmeği fırından çıkarıyor, Ada izliyor.</string>
+    <string name="s_1ce8c59940" formatted="false">Teyzenin fırını</string>
+    <string name="s_69304e17c5" formatted="true">Sonbahar yorganı %d</string>
+    <string name="s_b52b36b726" formatted="false">Geri</string>
+    <string name="s_c9d99e49b4" formatted="true">Tahta, %d × %d, %d/%d delik dikildi</string>
+    <string name="s_5a1a0c9127" formatted="false">Papyon</string>
+    <string name="s_2676e4ec58" formatted="false">Teyzenin evi kolilerle doldu; Ada birinin içine saklanıyor.</string>
+    <string name="s_f4386929e5" formatted="false">Pirinç iğne</string>
+    <string name="s_29abe25a48" formatted="false">Şamandıra</string>
+    <string name="s_503d46db37" formatted="false">Düğmeler</string>
+    <string name="s_9de2846ec8" formatted="false">Bir kez satın al. Tüm cihazlarında Apple Hesabına bağlı kalır.</string>
+    <string name="s_05c0f16fb3" formatted="true">Bölüm %d</string>
+    <string name="s_4a42cbc2de" formatted="true">Bölüm %d tamamlandı</string>
+    <string name="s_150c0c7e52" formatted="true">Bölüm %d · %d/%d</string>
+    <string name="s_9514c73226" formatted="false">Tarçın</string>
+    <string name="s_bbfa773e5a" formatted="false">Kapat</string>
+    <string name="s_a3ab8d158f" formatted="false">Eve dönüş</string>
+    <string name="s_e4f81994fe" formatted="false">Kurabiye</string>
+    <string name="s_1f03ac7fac" formatted="false">Bakır yüksük</string>
+    <string name="s_e0c1b050b0" formatted="false">Pamuk yüksük</string>
+    <string name="s_a5b8e15768" formatted="false">Günlük yama hatırlatıcısı</string>
+    <string name="s_4b61bfda0a" formatted="false">Günlük yorganlar</string>
+    <string name="s_115dc90d39" formatted="false">Kesikli dikişlerden geçilemez. Geri almak için ipin üzerinden geri sürükle.</string>
+    <string name="s_e9b450d14b" formatted="false">Bitti</string>
+    <string name="s_da1daa5be9" formatted="false">Biten her seviye, Nine\'nin yorganında bir yama olur.</string>
+    <string name="s_57a47af57e" formatted="false">Parçaları oynayarak kazan. Takmak için birine dokun.</string>
+    <string name="s_00f03137e1" formatted="false">Kolay</string>
+    <string name="s_d9563cafd2" formatted="false">Bir ayın bütün günlük yamaları</string>
+    <string name="s_3a23e3e3de" formatted="false">Herkes evde, Nine\'nin bitmiş yorganının altında.</string>
+    <string name="s_1185f34b3d" formatted="false">Kumaş yama</string>
+    <string name="s_099229d68c" formatted="false">Yeni bir ip kazanmak için bir bölüm yorganını bitir.</string>
+    <string name="s_7d09c995f5" formatted="true">%d. bölümü bitir</string>
+    <string name="s_451808710a" formatted="false">İlk günlük yama</string>
+    <string name="s_c686399f58" formatted="false">İlk kar</string>
+    <string name="s_7a16f89ed6" formatted="false">Çiçekli yüksük</string>
+    <string name="s_f8117fabcf" formatted="false">Baştan açık</string>
+    <string name="s_6032a672e3" formatted="false">Kırağı</string>
+    <string name="s_59676fe2d7" formatted="false">Bir kez dolaş</string>
+    <string name="s_d3e44397e1" formatted="false">Altın kenarlı</string>
+    <string name="s_169ae096f1" formatted="false">Dede ile Ada birlikte balık tutuyor; bir balık sıçrıyor.</string>
+    <string name="s_ab4c058761" formatted="false">Dede, Teyzenin kolilerini kamyonete taşıyor.</string>
+    <string name="s_619f7abc01" formatted="false">Dedenin teknesi</string>
+    <string name="s_aad29216d8" formatted="false">Dedenin küçük teknesi tepelerin yanında bekliyor.</string>
+    <string name="s_af638a47de" formatted="false">Dedenin ağ iğnesi</string>
+    <string name="s_020d6b5ecf" formatted="false">Titreşim</string>
+    <string name="s_5c28201a63" formatted="false">Liman yeşili</string>
+    <string name="s_20a89915f1" formatted="false">Zor</string>
+    <string name="s_70f8bb9a8a" formatted="false">Ana sayfa</string>
+    <string name="s_4ec0039490" formatted="false">Nasıl oynanır</string>
+    <string name="s_93543f4251" formatted="false">Gün batımında dondurma, suyun üstünde martılar.</string>
+    <string name="s_bfd9baa29f" formatted="false">Yün sepetinde bir yumak, başında Nine\'nin iğnesiyle Purl olarak uyanıyor.</string>
+    <string name="s_c4d1bff7f0" formatted="false">Mutfak adaçayı</string>
+    <string name="s_35f03aef1e" formatted="false">Örgü taç</string>
+    <string name="s_b0c5eeaa8f" formatted="false">Kraft karton</string>
+    <string name="s_56e2f5d363" formatted="false">Sonra</string>
+    <string name="s_0786206fdb" formatted="true">Seviye %d</string>
+    <string name="s_0075cbb112" formatted="true">Seviye %d · Yama %d/%d</string>
+    <string name="s_2fa953aa9c" formatted="false">Düğün için bahçeye ışıklar ve bayraklar asılıyor.</string>
+    <string name="s_efb6ec0bc0" formatted="false">Çıngırak</string>
+    <string name="s_78a6085350" formatted="false">Reklam aranıyor…</string>
+    <string name="s_df9765a386" formatted="false">Ninni</string>
+    <string name="s_d404968ea9" formatted="false">Orta</string>
+    <string name="s_89c8a2851d" formatted="false">Hatıra</string>
+    <string name="s_8ba84cad3a" formatted="true">Hatıra · Bölüm %d</string>
+    <string name="s_558287ddcc" formatted="false">Gece yarısı</string>
+    <string name="s_7c3c3cb205" formatted="false">Ayın yüksüğü</string>
+    <string name="s_b757c7f177" formatted="false">Ay iğnesi</string>
+    <string name="s_af1a499ba3" formatted="false">Teyzenin fırınında sabah; ilk ekmekler vitrinde.</string>
+    <string name="s_addfaba64a" formatted="false">Taşınma</string>
+    <string name="s_931e8d8cc7" formatted="false">Hardal</string>
+    <string name="s_94b00b5d48" formatted="true">Purl\'deki %s yorganım</string>
+    <string name="s_c9cab45aa6" formatted="true">İğne ipucu, %d kaldı</string>
+    <string name="s_d5d8a4add8" formatted="false">İğneler</string>
+    <string name="s_76cac084fa" formatted="false">Kutudaki iğneler</string>
+    <string name="s_6895ac6a49" formatted="false">Dikiş kutusunda yeni</string>
+    <string name="s_dd7b144c06" formatted="true">Yeni ip: %s</string>
+    <string name="s_a2059e4b1f" formatted="false">Yeni: Nine\'nin dikiş kutusu</string>
+    <string name="s_d7525d28a8" formatted="false">Sonraki seviye</string>
+    <string name="s_37caf70926" formatted="true">Sıradaki: %s</string>
+    <string name="s_66acf8d537" formatted="false">Nine ile Ada gülüşürken Düğüm masanın altında uyukluyor.</string>
+    <string name="s_c9051cf406" formatted="false">Kamyonet uzaklaşırken Nine ile Ada el sallıyor.</string>
+    <string name="s_6707843397" formatted="false">Nine ile Dede ışıkların altında dans ediyor; Düğüm papyon takmış.</string>
+    <string name="s_084b214a2b" formatted="false">Nine, Ada\'ya atkı ördü; Düğüm\'e de bir tane var.</string>
+    <string name="s_8570c6bde8" formatted="false">Nine bebek için minik bir battaniye örüyor.</string>
+    <string name="s_a27e723a1d" formatted="false">Nine masaya yeni bir yama bıraktı. Tek iplik, bütün delikler.</string>
+    <string name="s_0afea01782" formatted="false">Nine her kartpostalı mutfak duvarına iğneliyor.</string>
+    <string name="s_7f6ddd44c8" formatted="false">Nine boş yorgan kasnağına gülümsüyor. Purl onu yeniden dikmeye hazır.</string>
+    <string name="s_c1be2960dc" formatted="false">Nine\'nin mutfağı</string>
+    <string name="s_0030c0974c" formatted="false">Nine\'nin yorganları</string>
+    <string name="s_1a930add06" formatted="false">Nine\'nin imzası</string>
+    <string name="s_4e1b6a9f3c" formatted="false">Nine, Dede ve Ada istasyonda bekliyor.</string>
+    <string name="s_816c52fd2b" formatted="false">Hayır</string>
+    <string name="s_46217d45ee" formatted="false">Seviyeler arasında artık hiç reklam yok.</string>
+    <string name="s_e692e095b7" formatted="false">Bulunduğun yerde onay formu gerekmiyor. Reklamların reklam kimliğini kullanmasını durdurmak için iOS Ayarları\'nda Purl için İzlemeye İzin Ver\'i ya da Gizlilik ve Güvenlik › İzleme\'yi kapat. Reklamlar yine gösterilir, yalnızca daha az kişiselleştirilmiş olur.</string>
+    <string name="s_6f8a56c8b7" formatted="false">iğnesiz</string>
+    <string name="s_5367f71ba6" formatted="false">Bu Apple Hesabı için geri yüklenecek bir satın alma yok.</string>
+    <string name="s_e457149073" formatted="false">Şimdi değil</string>
+    <string name="s_8331505d37" formatted="false">Purl için bildirimler kapalı</string>
+    <string name="s_9ce3bd4224" formatted="false">Tamam</string>
+    <string name="s_8f62f4336f" formatted="false">Zeytin</string>
+    <string name="s_681235008e" formatted="false">Purl\'de</string>
+    <string name="s_62f588d293" formatted="false">Tek iplik. Bütün delikler. Sırayla düğmeler.</string>
+    <string name="s_ad0f04c387" formatted="false">Tek seferlik satın alma. Ödeme Apple Hesabından tahsil edilir.</string>
+    <string name="s_cf9b77061f" formatted="false">Aç</string>
+    <string name="s_a1712813e9" formatted="false">iOS Ayarları\'nı aç</string>
+    <string name="s_b62ff5ccd1" formatted="false">Sende</string>
+    <string name="s_d8e4c0bf33" formatted="false">Her delikten bir kez geç ve son düğmede bitir.</string>
+    <string name="s_5beab5ad64" formatted="false">Pastel</string>
+    <string name="s_9c1bc8a797" formatted="false">Yama dikildi</string>
+    <string name="s_35f0fd153e" formatted="false">Dikilen yamalar</string>
+    <string name="s_7927d99fd8" formatted="false">İnci</string>
+    <string name="s_5e1ba00a8c" formatted="false">Bu yamanın ezgisini çal</string>
+    <string name="s_cb92e50cee" formatted="false">Erik</string>
+    <string name="s_16d1e30a33" formatted="false">Porselen yüksük</string>
+    <string name="s_9d6fb5093a" formatted="false">Posta pulu</string>
+    <string name="s_38e49d35ff" formatted="false">Uzaklardan kartpostallar</string>
+    <string name="s_ad98ae11e9" formatted="false">Gizlilik tercihleri</string>
+    <string name="s_7ceacdcaab" formatted="false">Gizlilik politikası</string>
+    <string name="s_8feb3a73fa" formatted="false">Purl yaması</string>
+    <string name="s_62aff17def" formatted="true">Purl · Seviye %d</string>
+    <string name="s_02c85540b8" formatted="false">Purl · günün yaması</string>
+    <string name="s_81c66477d4" formatted="false">Yeni yamayla yorgan sırası</string>
+    <string name="s_bba6bd2b72" formatted="false">Kırmızı boncuklu iğne</string>
+    <string name="s_aef382d5d1" formatted="false">Kırmızı kurdele</string>
+    <string name="s_e28981e217" formatted="false">Yarının yaması hazır olunca hatırlatayım mı?</string>
+    <string name="s_dcfd596147" formatted="false">Reklamları kaldır</string>
+    <string name="s_6ea0ba7b30" formatted="true">Reklamları kaldır · %s</string>
+    <string name="s_b134bd555a" formatted="false">Baştan başla</string>
+    <string name="s_deed233450" formatted="false">Satın almayı geri yükle</string>
+    <string name="s_83dfe3a27a" formatted="false">Atkı</string>
+    <string name="s_73d3532ae3" formatted="false">Deniz camı</string>
+    <string name="s_72daf36f2c" formatted="false">Deniz kabuğu</string>
+    <string name="s_c7f73bb54d" formatted="false">Ayarlar</string>
+    <string name="s_c72fabcf51" formatted="false">Düğmeleri sırayla dik: 1, 2, 3…</string>
+    <string name="s_150630c0d9" formatted="false">Dikiş kutusu</string>
+    <string name="s_09ca55ca52" formatted="false">Paylaş</string>
+    <string name="s_9b0a281905" formatted="false">Yamayı paylaş</string>
+    <string name="s_016a1799e0" formatted="false">Gümüş iğne</string>
+    <string name="s_3da474537a" formatted="false">Geç</string>
+    <string name="s_9c8238f655" formatted="false">Kar</string>
+    <string name="s_efa705b2bd" formatted="false">Kar tanesi iğnesi</string>
+    <string name="s_b4e3efeba1" formatted="false">Ses</string>
+    <string name="s_e0119a6207" formatted="true">Bahar yorganı %d</string>
+    <string name="s_9eeb7f946e" formatted="false">1 numaralı düğmeden başla ve sürükle. Purl senin ipin.</string>
+    <string name="s_acd81e068f" formatted="false">Dikmeye başla</string>
+    <string name="s_9c634d8624" formatted="false">Sonraki yorgana başla</string>
+    <string name="s_8402a78ef8" formatted="false">Çelik iğne</string>
+    <string name="s_8f4968de44" formatted="true">%d seviye dik</string>
+    <string name="s_2a459d6244" formatted="false">Yorgana dik</string>
+    <string name="s_ebf9bd1ae0" formatted="false">Kesintisiz dik</string>
+    <string name="s_958dc4739c" formatted="true">Dik · Seviye %d</string>
+    <string name="s_78fd050708" formatted="false">Deniz kenarında yaz</string>
+    <string name="s_07ebd91eea" formatted="true">Yaz yorganı %d</string>
+    <string name="s_f32d5a3b17" formatted="false">Destek</string>
+    <string name="s_cbaabfdc10" formatted="false">Devam etmek için dokun</string>
+    <string name="s_8a069ed1c6" formatted="false">Kullanım koşulları</string>
+    <string name="s_8be6e64eb5" formatted="false">Kiremit</string>
+    <string name="s_ec064cb2c2" formatted="false">App Store\'a şu an ulaşılamıyor. Biraz sonra tekrar dene.</string>
+    <string name="s_93ffb227b7" formatted="false">Tekne ay ışığında, bir fener ve bir sepet balıkla eve dönüyor.</string>
+    <string name="s_c9c27a71d3" formatted="false">Nine\'nin ocağında çaydanlık tütüyor.</string>
+    <string name="s_ed7adc3ce4" formatted="false">Nine\'nin penceresinin önüne ilk kar yağıyor; Düğüm seyrediyor.</string>
+    <string name="s_92dd30c1e5" formatted="false">İğne kutusu boş</string>
+    <string name="s_c853c549e3" formatted="false">Satın alma tamamlanmadı. Herhangi bir ücret alınmadı.</string>
+    <string name="s_d53e7701be" formatted="false">Düğün</string>
+    <string name="s_c53d4a1891" formatted="false">Pencere ardına kadar açılıyor, yavru kedi Düğüm içeri atlıyor ve yorganın yamaları dağılıyor.</string>
+    <string name="s_fcb8154e0f" formatted="false">Yüksükler</string>
+    <string name="s_bb12e8aaae" formatted="false">İpler</string>
+    <string name="s_161ed244a2" formatted="false">Günün sıralaması</string>
+    <string name="s_0497fca024" formatted="false">Günün yaması</string>
+    <string name="s_fcc3b5c152" formatted="false">Günün yaması hazır</string>
+    <string name="s_5721c2bb93" formatted="true">Günün yaması · %s</string>
+    <string name="s_123fccce43" formatted="false">Günün yaması, henüz dikilmedi</string>
+    <string name="s_bf84c1fa3c" formatted="false">Günün yaması, dikildi</string>
+    <string name="s_ab2dcca190" formatted="false">Günlük hatırlatıcıyı almak için iOS Ayarları\'nda Purl bildirimlerini aç.</string>
+    <string name="s_39fc721248" formatted="false">Geri al</string>
+    <string name="s_2da600bf94" formatted="false">Sürüm</string>
+    <string name="s_fb1869bf2a" formatted="false">Isınma</string>
+    <string name="s_729dcebd05" formatted="false">Hikâyeyi yeniden izle</string>
+    <string name="s_94433a7ece" formatted="false">Tak</string>
+    <string name="s_b1bd0ebe20" formatted="false">Gelin gülü</string>
+    <string name="s_ebddfb5bb2" formatted="true">Kış yorganı %d</string>
+    <string name="s_b3b5a34500" formatted="false">Ahşap</string>
+    <string name="s_cafe5884fe" formatted="false">Takılı</string>
+    <string name="s_5397e0583f" formatted="false">Evet</string>
+    <string name="s_210e468a73" formatted="false">Gizlilik tercihlerin</string>
+    <string name="s_0a2f2347cc" formatted="false">2 iğne · ücretsiz</string>
+    <string name="s_3e3ac8e7ea" formatted="true">Bugünkü ücretsiz kutu: %d/%d</string>
+    <string name="s_8ad591674a" formatted="false">Ücretsiz kutular yarın yenilenir.</string>
+    <string name="s_91fd9b1d7e" formatted="false">Kusursuz: 3 makara da duruyor. Yorgana altın dikiş.</string>
+    <string name="s_58e8b3c000" formatted="false">Altın dikiş için seviyeyi 3 makarayla bitir.</string>
+    <string name="s_3a4d7731b4" formatted="false">Seviyeler arasında reklam yok. Ücretsiz iğne kutuları.</string>
+    <string name="s_a52ca6c163" formatted="false">İğne kutuları reklamsız açılır, günde üç tane.</string>
+    <string name="s_33d47a698c" formatted="false">Purl\'ün gidecek deliği kalmazsa ip dolaşır ve bir makara gider. 3 makarayla bitirirsen altın dikiş kazanırsın.</string>
+    <string name="s_c8bbf41263" formatted="false">Günlük yama</string>
+    <string name="s_e9a4084698" formatted="true">Günlük yama · %s</string>
+    <string name="s_0113f39c56" formatted="false">Purl dolaştı</string>
+    <string name="s_d283b0ca60" formatted="false">Gidecek delik kalmadı. İp son düğmeye geri sarılır ve Düğüm bir makara alır. Üçünü de korursan altın dikiş kazanırsın.</string>
+    <string name="s_d899b44c7c" formatted="true">%s sürede dikildi</string>
+    <string name="s_06ea10dd3a" formatted="true">Yeni yama: %s</string>
+    <string name="s_8efc2e6de9" formatted="false">Her gün yeni bir bulmaca</string>
+    <string name="s_5d12bd5355" formatted="false">Oyna</string>
+    <string name="s_6886777232" formatted="false">Kaçırdığın bir güne dokun ve dik. Sonradan dikilen yamalar yorganı doldurur ama seriye sayılmaz.</string>
+    <string name="s_cfe1e24691" formatted="true">%s yamasını dik</string>
+    <string name="s_fd3d6be692" formatted="false">Ya da iğne satın al</string>
+    <string name="s_8173c2a946" formatted="false">En avantajlı</string>
+    <string name="s_dca7d5e948" formatted="false">İğne satın al</string>
+    <string name="s_3503cecbb1" formatted="true">%d günlük serini koru</string>
+    <string name="s_ca46023015" formatted="true">Günün yaması saat %s olana kadar açık.</string>
+    <string name="s_e639732183" formatted="false">Düğüm yorganın üstüne kuruldu</string>
+    <string name="s_69c3ef2c2a" formatted="false">Kedinin altında yeni bir yama bekliyor. Tek iplik, bütün delikler.</string>
+    <string name="s_7d0957df6e" formatted="false">Sıradaki anıya tek yama kaldı</string>
+    <string name="s_9c7cd846a2" formatted="true">Sıradaki anıya %d yama kaldı</string>
+    <string name="s_7cebb557f5" formatted="true">Nine\'nin anlatacak bir hikâyesi daha var: %s.</string>
+    <string name="s_7316b76beb" formatted="false">Yorganında daha çok yer var</string>
+    <string name="s_a63f71ddd9" formatted="true">Şimdiye kadar %d yama diktin. Günün bulmacası birkaç dakika sürer.</string>
+    <string name="s_af13084e5e" formatted="false">Günün bulmacası birkaç dakika sürer. Tek iplik, bütün delikler.</string>
+    <string name="s_0783ceb584" formatted="false">Nine ipliğini saklıyor</string>
+    <string name="s_55366629d1" formatted="false">Günün yaması masada, hazır olduğunda seni bekliyor.</string>
+    <string name="s_f72785c292" formatted="false">Hatırlatmaları bildirim olarak göster</string>
+    <string name="s_ac87eabd18" formatted="false">Purl seni genelde oynadığın saatlerde hatırlatır, bir hafta uğramazsan sessizleşir.</string>
+    <string name="s_67065016c9" formatted="false">Purl\'ü App Store\'da değerlendir</string>
+    <string name="s_76859a9147" formatted="false">Rozetler</string>
+    <string name="s_44a945f91f" formatted="false">Gizli rozet</string>
+    <string name="s_f49a78b6c7" formatted="false">Gizli rozet bulundu</string>
+    <string name="s_caaaae8c33" formatted="false">Yeni rozet</string>
+    <string name="s_2955a6a698" formatted="false">Rozetleri Game Center\'da gör</string>
+    <string name="s_f6110fcd7a" formatted="false">Rozetleri oynayarak kazan. Gizli rozetler, bulana kadar kâğıda sarılı kalır.</string>
+    <string name="s_7307e83e22" formatted="true">%d/%d rozet</string>
+    <string name="s_2b1a581141" formatted="true">%d yeni rozet</string>
+    <string name="s_9bdc1ef882" formatted="false">Bütün gizli rozetleri bul</string>
+    <string name="s_e02b3e37e9" formatted="false">Dedektif şapkası</string>
+    <string name="s_5c8aa0e3f4" formatted="false">Düğüm, uyukluyor</string>
+    <string name="s_7297055bed" formatted="false">Tüm sıralamalar</string>
+    <string name="s_15d98aea23" formatted="false">İlk düğüm</string>
+    <string name="s_e3dd814641" formatted="false">İlk yorgan</string>
+    <string name="s_e50f62ab04" formatted="false">Üç yorgan</string>
+    <string name="s_8bd0461c53" formatted="false">On yorgan</string>
+    <string name="s_d6f53dab9e" formatted="false">100 yama</string>
+    <string name="s_85853ba74d" formatted="false">500 yama</string>
+    <string name="s_5cad12f628" formatted="false">Bin yama</string>
+    <string name="s_8574de7510" formatted="false">İlk altın dikiş</string>
+    <string name="s_fc7b7a9eff" formatted="false">Altın yorgan</string>
+    <string name="s_5653421ef1" formatted="false">Sağlam el</string>
+    <string name="s_ce70ac020e" formatted="false">Bir hafta</string>
+    <string name="s_892a61a479" formatted="false">Bir ay</string>
+    <string name="s_afcf33b8d9" formatted="false">Ay yorganı</string>
+    <string name="s_d6464a398b" formatted="false">Çevik parmaklar</string>
+    <string name="s_19bc845751" formatted="false">Geç olsun güç olmasın</string>
+    <string name="s_72e0c0840b" formatted="false">Gece kuşu</string>
+    <string name="s_c546eb24c2" formatted="false">Son dakika</string>
+    <string name="s_21c0a147ed" formatted="false">Erkenci</string>
+    <string name="s_de1dd2a515" formatted="false">Kediyi rahat bırak</string>
+    <string name="s_288618f95e" formatted="false">Kulaktan dolma</string>
+    <string name="s_cdcaefb18d" formatted="false">Pişman terzi</string>
+    <string name="s_4504e5f0bf" formatted="false">Şimşek</string>
+    <string name="s_4699d0d41a" formatted="false">Sabır taşı</string>
+    <string name="s_475f7caf69" formatted="false">Son delikte</string>
+    <string name="s_2321c0a152" formatted="false">Gösteriş</string>
+    <string name="s_cad8722c30" formatted="false">Bayramlıklar</string>
+    <string name="s_5fb63af55d" formatted="false">İlk seviyeni bitir.</string>
+    <string name="s_f30e5393a1" formatted="false">1. bölümü bitir.</string>
+    <string name="s_57452f012d" formatted="false">3 bölüm bitir.</string>
+    <string name="s_6dc01d6bd6" formatted="false">10 bölüm bitir.</string>
+    <string name="s_164ff993f9" formatted="false">100 seviye dik.</string>
+    <string name="s_86a9de3d5c" formatted="false">500 seviye dik.</string>
+    <string name="s_2e7c5b6ce6" formatted="false">1.000 seviyenin hepsini dik.</string>
+    <string name="s_42387769ad" formatted="false">Bir seviyeyi 3 makarayı da koruyarak bitir.</string>
+    <string name="s_9dc043ee06" formatted="false">Bir bölümün 24 yamasının hepsinde altın dikiş.</string>
+    <string name="s_8a262f6bc6" formatted="false">İğnesiz 100 seviye.</string>
+    <string name="s_887591279a" formatted="false">7 günlük seri.</string>
+    <string name="s_167f09519a" formatted="false">30 günlük seri.</string>
+    <string name="s_326ee7945a" formatted="false">Bir ayın bütün günlük yamalarını dik.</string>
+    <string name="s_fdc631f6d4" formatted="false">Bir günlük yamayı iğnesiz, bir dakikadan kısa sürede bitir.</string>
+    <string name="s_46c3a11edf" formatted="false">Kaçırdığın bir günü albümden dik.</string>
+    <string name="s_0e1a6b262b" formatted="false">Gece 02.00 ile 05.00 arasında bir seviye bitir.</string>
+    <string name="s_950315bbdc" formatted="false">Günlük yamayı son 5 dakikasında bitir.</string>
+    <string name="s_4f077d4024" formatted="false">Yeni günlük yamayı ilk 5 dakikasında bitir.</string>
+    <string name="s_348ffad300" formatted="false">Düğüm\'ü 10 kez uyandır.</string>
+    <string name="s_a4cbd7a520" formatted="false">Yama melodilerini 20 kez yeniden çal.</string>
+    <string name="s_9ac3bb4564" formatted="false">Tek seviyede Geri al ile 30 delik geri al.</string>
+    <string name="s_9ccfa84cef" formatted="false">7×7 veya daha büyük bir tahtayı iğnesiz 15 saniyede bitir.</string>
+    <string name="s_ad740fda16" formatted="false">Bir seviyeye 10 dakika ayır ve iğnesiz bitir.</string>
+    <string name="s_0ac1493c18" formatted="false">Son delikte dolaş, sonra yine de seviyeyi bitir.</string>
+    <string name="s_ee77628a56" formatted="false">Bir yama paylaş.</string>
+    <string name="s_fb77195e52" formatted="false">Kazandığın bir iğneyi, düğme takımını ve Düğüm parçasını aynı anda tak.</string>
+    <string name="s_93f7113678" formatted="false">Bazı günler albümde bekliyor.</string>
+    <string name="s_5e9524dcfc" formatted="false">Şehir uyurken dik.</string>
+    <string name="s_98969b54fd" formatted="false">Saat yarını göstermeden yetiş.</string>
+    <string name="s_8f367456da" formatted="false">Yeni yamada ilk sen ol.</string>
+    <string name="s_9cf0a71aa5" formatted="false">Düğüm uyuyor. Gerçekten mi?</string>
+    <string name="s_241db8b9cf" formatted="false">Bazı melodiler bir daha dinlenmeye değer.</string>
+    <string name="s_5e9702c291" formatted="false">Geri al. Bir daha. Bir daha.</string>
+    <string name="s_d22c3a2b91" formatted="false">Büyük tahta, hızlı el, iğne yok.</string>
+    <string name="s_dcdb78af27" formatted="false">Yavaş dikişler de sayılır.</string>
+    <string name="s_42fac59459" formatted="false">O kadar yakın ki acıtır. Yine de bitir.</string>
+    <string name="s_9b6d082458" formatted="false">Emeğini başkası da görsün.</string>
+    <string name="s_5ac9b077ab" formatted="false">Herkesi aynı anda giydir.</string>
+    <string name="s_5a7ae6b871" formatted="false">Purl bunu sana daha uygun reklamlar göstermek için kullanır. İzin vermezsen reklamlar yine gösterilir, yalnızca daha az kişiseldir; bütün bulmacalar ücretsiz kalır.</string>
+</resources>
