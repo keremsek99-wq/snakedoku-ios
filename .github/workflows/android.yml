@@ -30,11 +30,18 @@ jobs:
           distribution: temurin
           java-version: 21
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install SDK 36
-        run: sdkmanager --install "platforms;android-36" "build-tools;35.0.0"
+      - name: Install Android SDK 36
+        run: |
+          # GitHub's Ubuntu image already has the SDK. android-actions/setup-android
+          # still installs the removed "tools" package and fails before the build.
+          if [ -z "${ANDROID_HOME:-}" ]; then
+            ANDROID_HOME="${ANDROID_SDK_ROOT:-/usr/local/lib/android/sdk}"
+            echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          fi
+          SM="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | head -1)"
+          test -n "$SM"
+          yes | "$SM" --sdk_root="$ANDROID_HOME" --licenses >/dev/null || true
+          yes | "$SM" --sdk_root="$ANDROID_HOME" --install "platforms;android-36" "build-tools;35.0.0"
 
       - name: Decode release keystore when secrets are present
         env:
