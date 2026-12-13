@@ -5,8 +5,11 @@ import AppTrackingTransparency
 import UserMessagingPlatform
 
 /// Google AdMob: consent first (UMP, shown where the law asks for it), then the
-/// iOS tracking prompt, then the SDK. Rewarded ads for a fresh spool or needles;
-/// interstitials after a solved level, before its patch card (rules in `AdPolicy`).
+/// iOS tracking prompt, then the SDK. The prompt is requested on first launch,
+/// once the app is active, and the SDK does not start until that decision is in.
+/// Allow uses personalized ads. Don't Allow uses non-personalized ads only.
+/// Rewarded ads for a fresh spool or needles; interstitials after a solved level,
+/// before its patch card (rules in `AdPolicy`).
 /// This is the only file that imports the Google SDKs.
 @MainActor
 final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
@@ -30,6 +33,11 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     private var interstitialWanted = false
     private var started = false
     private var preparing = false
+    /// True once this launch has a tracking decision (Allow, Don't Allow, or restricted).
+    /// Stays false when the prompt could not be shown, so the next foreground retries.
+    private var trackingDecided = false
+    /// True after a consent-info refresh succeeded this launch. A network failure stays false and retries.
+    private var consentUpdated = false
     /// Last full-screen ad (interstitial or rewarded). Counts from launch, so a
     /// session never opens with an interstitial.
     private var lastFullScreenAd = Date()
@@ -81,22 +89,57 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         #endif
     }
 
-    /// Asks for consent (where needed) and tracking once, then loads ads.
+    /// Unit tests launch the app as the test host. The tracking prompt and the ad SDK stay out of that.
+    static var runningTests: Bool {
+        ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
+    }
+
+    /// Asks for consent (where needed) and tracking once the app is active, then loads ads.
+    /// Safe to call again: a prompt that could not be shown is retried, and a started SDK is left alone.
     func prepareIfNeeded() {
-        guard configured, !started, !preparing, !Ads.screenshotMode else { return }
+        guard configured, !started, !preparing, !Ads.screenshotMode, !Ads.runningTests else { return }
         preparing = true
-        // Consent given in an earlier session may already allow ads.
+        Task { await self.prepare() }
+    }
+
+    private func prepare() async {
+        defer { preparing = false }
+        // The system dialog is dropped unless a screen is up and the app is active.
+        // A call during launch returns without showing anything.
+        guard await waitUntilReadyForPrompt() else { return }
+        if !consentUpdated {
+            consentUpdated = await updateConsent()
+        }
+        if !trackingDecided {
+            trackingDecided = await requestTrackingIfNeeded()
+        }
+        // No ad request until the player has answered the tracking prompt.
+        guard trackingDecided else { return }
         startIfAllowed()
-        let parameters = RequestParameters()
-        ConsentInformation.shared.requestConsentInfoUpdate(with: parameters) { error in
-            Task { @MainActor in
-                if error == nil {
-                    try? await ConsentForm.loadAndPresentIfRequired(from: Ads.topViewController())
+    }
+
+    /// Active, with a view controller, so a consent form has somewhere to land.
+    private func waitUntilReadyForPrompt() async -> Bool {
+        for _ in 0..<50 {
+            if UIApplication.shared.applicationState == .active, Ads.topViewController() != nil {
+                return true
+            }
+            try? await Task.sleep(nanoseconds: 100_000_000)
+        }
+        return UIApplication.shared.applicationState == .active
+    }
+
+    /// Returns true when Google's consent info was refreshed. The form shows only where it is required.
+    private func updateConsent() async -> Bool {
+        await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+            ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters()) { error in
+                Task { @MainActor in
+                    if error == nil {
+                        try? await ConsentForm.loadAndPresentIfRequired(from: Ads.topViewController())
+                    }
+                    self.privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+                    continuation.resume(returning: error == nil)
                 }
-                self.privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
-                await self.requestTracking()
-                self.startIfAllowed()
-                self.preparing = false
             }
         }
     }
@@ -110,21 +153,56 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         if interstitialWanted { Task { await loadInterstitial() } }
     }
 
-    private func requestTracking() async {
-        guard ATTrackingManager.trackingAuthorizationStatus == .notDetermined else { return }
-        _ = await ATTrackingManager.requestTrackingAuthorization()
+    /// Shows the system tracking prompt once, after the first screen has settled.
+    /// Returns false when the prompt could not be shown, so the caller does not start AdMob.
+    private func requestTrackingIfNeeded() async -> Bool {
+        if trackingConsent != .notDetermined { return true }
+        // One second after the app is active. The same turn as launch does not present the dialog.
+        try? await Task.sleep(nanoseconds: 1_000_000_000)
+        guard UIApplication.shared.applicationState == .active else { return false }
+        guard trackingConsent == .notDetermined else { return true }
+        let status = await ATTrackingManager.requestTrackingAuthorization()
+        return status != .notDetermined
+    }
+
+    private var trackingConsent: AdPolicy.TrackingConsent {
+        switch ATTrackingManager.trackingAuthorizationStatus {
+        case .authorized: return .authorized
+        case .notDetermined: return .notDetermined
+        case .denied, .restricted: return .denied
+        @unknown default: return .denied
+        }
     }
 
     private func startIfAllowed() {
         guard !started, ConsentInformation.shared.canRequestAds else { return }
+        guard AdPolicy.mayStartAds(tracking: trackingConsent) else { return }
         started = true
         // A cozy game for every age: only G-rated ads (1.3). Costs some fill, keeps the tone.
         MobileAds.shared.requestConfiguration.maxAdContentRating = .general
+        applyPersonalization()
         MobileAds.shared.start()
         Task {
             await loadRewarded()
             await loadInterstitial()
         }
+    }
+
+    /// Personalized ads only after Allow. Otherwise non-personalized requests, and no
+    /// publisher first-party id (that id is AdMob's cross-session personalization).
+    private func applyPersonalization() {
+        let personalized = AdPolicy.allowsPersonalizedAds(tracking: trackingConsent)
+        MobileAds.shared.requestConfiguration.setPublisherFirstPartyIDEnabled(personalized)
+    }
+
+    private func adRequest() -> Request {
+        applyPersonalization()
+        let request = Request()
+        guard !AdPolicy.allowsPersonalizedAds(tracking: trackingConsent) else { return request }
+        let extras = Extras()
+        extras.additionalParameters = ["npa": "1"]
+        request.register(extras)
+        return request
     }
 
     /// Google counts an ad as expired an hour after loading: drop stale ones, load fresh.
@@ -143,7 +221,7 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     private func loadRewarded() async {
         guard started, rewarded == nil, !rewardedUnit.isEmpty else { return }
         do {
-            let ad = try await RewardedAd.load(with: rewardedUnit, request: Request())
+            let ad = try await RewardedAd.load(with: rewardedUnit, request: adRequest())
             ad.fullScreenContentDelegate = self
             rewarded = ad
             rewardedLoadedAt = Date()
@@ -156,7 +234,7 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     private func loadInterstitial() async {
         guard started, interstitialWanted, interstitial == nil, !interstitialUnit.isEmpty else { return }
         do {
-            let ad = try await InterstitialAd.load(with: interstitialUnit, request: Request())
+            let ad = try await InterstitialAd.load(with: interstitialUnit, request: adRequest())
             ad.fullScreenContentDelegate = self
             interstitial = ad
             interstitialLoadedAt = Date()

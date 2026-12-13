@@ -217,7 +217,8 @@ struct HomeView: View {
             Reminders.reschedule(progress)
             openDailyFromReminder()
             if progress.data.seenPrologue { GameCenter.shared.authenticate() }
-            if progress.data.level > 3 { Ads.shared.prepareIfNeeded() }
+            // Tracking permission on the first screen, before AdMob starts.
+            Ads.shared.prepareIfNeeded()
             guard !checkedPrologue else { return }
             checkedPrologue = true
             if !progress.data.seenPrologue && routes.isEmpty { showPrologue = true }

@@ -488,7 +488,7 @@ struct GameView: View {
     private func prepare() {
         guard !prepared else { return }
         prepared = true
-        if !isDaily && levelNumber > 3 { ads.prepareIfNeeded() }
+        ads.prepareIfNeeded()
         if !isDaily { ads.levelOpened(levelNumber, noAds: store.noAds) }
         switch session {
         case .levels:
@@ -865,7 +865,7 @@ struct GameView: View {
 
     private func load(level: Int) {
         guard let nextPuzzle = PackStore.shared.level(level) else { return }
-        if level > 3 { ads.prepareIfNeeded() }
+        ads.prepareIfNeeded()
         ads.levelOpened(level, noAds: store.noAds)
         levelNumber = level
         board = PathBoard(puzzle: nextPuzzle)

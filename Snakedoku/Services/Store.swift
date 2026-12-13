@@ -29,6 +29,21 @@ enum AdPolicy {
     static func isFresh(loadedAt: Date, now: Date = Date()) -> Bool {
         now.timeIntervalSince(loadedAt) < adLifetime
     }
+
+    /// The player's App Tracking Transparency choice. Kept free of that framework so tests can cover it.
+    enum TrackingConsent: Equatable {
+        case notDetermined, denied, authorized
+    }
+
+    /// The ad SDK stays off until the system prompt has a decision.
+    static func mayStartAds(tracking: TrackingConsent) -> Bool {
+        tracking != .notDetermined
+    }
+
+    /// Personalized ads only after Allow. A denial stays non-personalized.
+    static func allowsPersonalizedAds(tracking: TrackingConsent) -> Bool {
+        tracking == .authorized
+    }
 }
 
 /// The one-time "Remove ads" card on the patch screen, shown after the player's third

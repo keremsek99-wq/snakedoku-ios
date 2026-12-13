@@ -297,6 +297,15 @@ final class MonetizationTests: XCTestCase {
         XCTAssertFalse(AdPolicy.interstitialAllowed(level: 50, noAds: true, secondsSinceLast: 600, levelsSinceLast: 5))
     }
 
+    func testAdsWaitForTrackingDecision() {
+        XCTAssertFalse(AdPolicy.mayStartAds(tracking: .notDetermined))
+        XCTAssertTrue(AdPolicy.mayStartAds(tracking: .authorized))
+        XCTAssertTrue(AdPolicy.mayStartAds(tracking: .denied))
+        XCTAssertTrue(AdPolicy.allowsPersonalizedAds(tracking: .authorized))
+        XCTAssertFalse(AdPolicy.allowsPersonalizedAds(tracking: .denied))
+        XCTAssertFalse(AdPolicy.allowsPersonalizedAds(tracking: .notDetermined))
+    }
+
     func testInterstitialPreloadAndFreshness() {
         XCTAssertFalse(AdPolicy.preloadsInterstitial(level: 9, noAds: false))
         XCTAssertTrue(AdPolicy.preloadsInterstitial(level: 10, noAds: false))
