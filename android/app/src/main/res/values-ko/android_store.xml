@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_ads_stays_with_account" formatted="false">한 번만 구매하면 Google 계정의 모든 기기에 적용돼요.</string>
+    <string name="no_ads_payment_charged" formatted="false">1회성 구매예요. 결제는 Google Play를 통해 청구돼요.</string>
+    <string name="no_ads_restore_none" formatted="false">이 Google 계정으로 복원할 구매 항목이 없어요.</string>
+</resources>

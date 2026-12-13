@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_ads_stays_with_account" formatted="false">Einmal kaufen. Der Kauf bleibt mit deinem Google-Konto auf all deinen Geräten verbunden.</string>
+    <string name="no_ads_payment_charged" formatted="false">Einmaliger Kauf. Die Zahlung wird über Google Play abgerechnet.</string>
+    <string name="no_ads_restore_none" formatted="false">Für dieses Google-Konto gibt es keinen Kauf zum Wiederherstellen.</string>
+</resources>

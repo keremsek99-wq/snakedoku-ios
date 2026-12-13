@@ -36,6 +36,8 @@ import com.google.android.ump.ConsentRequestParameters
 import com.google.android.ump.UserMessagingPlatform
 import com.keremsekerci.purl.BuildConfig
 import com.keremsekerci.purl.MainActivity
+import com.keremsekerci.purl.R
+import com.keremsekerci.purl.core.L10nIndex
 import com.keremsekerci.purl.core.ProgressStore
 import java.time.Instant
 
@@ -244,6 +246,7 @@ class BillingStore(
     private val progress: () -> ProgressStore?,
     private val prefs: KeyValueStore,
 ) : PurchasesUpdatedListener {
+    private val appContext = context.applicationContext
     var noAds: Boolean = prefs.getBoolean(OWNED, false)
         private set
     var busy: Boolean = false
@@ -369,7 +372,11 @@ class BillingStore(
                 setOwned(owned)
                 if (!silent) {
                     Track.noAds(if (noAds) "restored" else "notFound")
-                    message = if (noAds) "Ads are off on this device." else "No purchase to restore for this Google account."
+                    message = if (noAds) {
+                        appContext.getString(L10nIndex.ids.getValue("Ads are off on this device."))
+                    } else {
+                        appContext.getString(R.string.no_ads_restore_none)
+                    }
                 }
             }
             busy = false

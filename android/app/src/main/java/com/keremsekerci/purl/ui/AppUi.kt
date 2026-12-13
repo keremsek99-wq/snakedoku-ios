@@ -20,6 +20,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.ui.res.stringResource
+import com.keremsekerci.purl.R
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -544,13 +546,13 @@ private fun NoAdsScreen(billing: BillingStore, source: String, onBack: () -> Uni
         Text(context.t("Stitch without interruptions"), fontFamily = FontFamily.Serif, fontSize = 30.sp, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
         Text(context.t("No ads between levels, ever."), modifier = Modifier.padding(top = 16.dp))
         Text(context.t("Needle boxes open without an ad, three a day."))
-        Text(context.t("Buy once. It stays with your Apple ID on all your devices."))
+        Text(stringResource(R.string.no_ads_stays_with_account))
         Spacer(Modifier.weight(1f))
         if (billing.noAds) Text(context.t("Ads are off. Thank you for supporting Purl."), color = PurlColors.sewn, fontWeight = FontWeight.Bold)
         else PrimaryButton(billing.removeAdsTitle) { billing.buyNoAds(activity); Track.noAds("opened", "buy") }
         Text(context.t("Restore purchase"), modifier = Modifier.align(Alignment.CenterHorizontally).padding(top = 12.dp).clickable { billing.restore() }, color = PurlColors.quiet)
         billing.message?.let { Text(it, color = PurlColors.quiet, modifier = Modifier.padding(top = 8.dp)) }
-        Text(context.t("One-time purchase. Payment is charged to your Google account."), color = PurlColors.quiet, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
+        Text(stringResource(R.string.no_ads_payment_charged), color = PurlColors.quiet, fontSize = 12.sp, modifier = Modifier.padding(top = 8.dp))
     }
 }
 

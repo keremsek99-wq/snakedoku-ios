@@ -837,6 +837,20 @@ class LocalizationTests {
         }
     }
 
+    @Test fun androidStoreCopyDoesNotMentionApple() {
+        val names = listOf("no_ads_stays_with_account", "no_ads_payment_charged", "no_ads_restore_none")
+        val folders = listOf("values") + languages.map { "values-$it" }
+        for (folder in folders) {
+            val strings = table(folder, "android_store.xml")
+            for (name in names) {
+                val value = strings[name]
+                assertNotNull("$folder $name", value)
+                assertFalse("$folder $value", value!!.contains("Apple"))
+                assertTrue("$folder $value", value.contains("Google"))
+            }
+        }
+    }
+
     @Test fun glossaryNamesStay() {
         for (lang in languages) {
             val strings = table("values-$lang")
@@ -881,8 +895,8 @@ class LocalizationTests {
         return "s_" + digest.joinToString("") { "%02x".format(it) }.take(10)
     }
 
-    private fun table(folder: String): Map<String, String> {
-        val file = File("src/main/res/$folder/strings.xml")
+    private fun table(folder: String, fileName: String = "strings.xml"): Map<String, String> {
+        val file = File("src/main/res/$folder/$fileName")
         val doc = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
         val out = HashMap<String, String>()
         val nodes = doc.getElementsByTagName("string")
