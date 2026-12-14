@@ -258,6 +258,20 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         }
     }
 
+    /// Whether the next `interstitialThen` for this level would present an ad.
+    /// Does not present, and does not advance the solved-level counter.
+    func interstitialWouldShow(level: Int, noAds: Bool) -> Bool {
+        let since = Date().timeIntervalSince(lastFullScreenAd)
+        guard AdPolicy.interstitialAllowed(level: level, noAds: noAds, secondsSinceLast: since,
+                                           levelsSinceLast: levelsSinceInterstitial + 1),
+              gameOnScreen,
+              UIApplication.shared.applicationState == .active,
+              interstitial != nil,
+              AdPolicy.isFresh(loadedAt: interstitialLoadedAt),
+              Ads.topViewController() != nil else { return false }
+        return true
+    }
+
     /// After a solved level, before its patch card: maybe an interstitial, then `next`.
     func interstitialThen(level: Int, noAds: Bool, _ next: @escaping () -> Void) {
         levelsSinceInterstitial += 1

@@ -1,5 +1,4 @@
 import SwiftUI
-import StoreKit
 
 /// After a level: the line has become a fabric patch with its own tune.
 struct PatchCompleteView: View {
@@ -22,7 +21,6 @@ struct PatchCompleteView: View {
     @State var noAdsSource = "patch"
     @State var offerNoAds = false
     @State var offerReminder = false
-    @Environment(\.requestReview) var requestReview
     @State var landed = false
 
     /// The chapter screen follows a chapter's last patch and shows the new pieces there.
@@ -168,9 +166,6 @@ struct PatchCompleteView: View {
                 // Quiet reminders may already be on; this asks for banners once.
                 offerReminder = !Reminders.wasAsked && !Reminders.isOff && !Ads.screenshotMode
                 Reminders.reschedule(progress)
-                if !Ads.screenshotMode, ReviewMoments.shouldAskAfterStreak(progress.streak()) {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { requestReview() }
-                }
             }
             // Once, right after the player's third interstitial; not when a new sewing
             // piece already takes the space under the quilt row.
@@ -410,7 +405,6 @@ struct ChapterCompleteView: View {
     let onContinue: () -> Void
 
     @EnvironmentObject private var progress: ProgressStore
-    @Environment(\.requestReview) var requestReview
 
     var body: some View {
         ScrollView {
@@ -474,14 +468,6 @@ struct ChapterCompleteView: View {
         .background(Theme.paper.ignoresSafeArea())
         .onDisappear {
             if !progress.newSewing.isEmpty { progress.newSewing = SewingUpdate() }
-        }
-        .onAppear {
-            #if DEBUG
-            if UserDefaults.standard.string(forKey: "seedState") != nil { return }
-            #endif
-            if ReviewMoments.shouldAskAfterChapter(chapter.number) {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { requestReview() }
-            }
         }
     }
 }
