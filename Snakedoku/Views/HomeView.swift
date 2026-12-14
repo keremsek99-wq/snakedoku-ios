@@ -213,6 +213,9 @@ struct HomeView: View {
             BadgeArtExport.runIfAsked()
             #endif
             Reminders.recordVisit()
+            if !Ads.screenshotMode {
+                ReviewMoments.noteFirstLaunch(levelsSolved: progress.data.levelsSolved)
+            }
             if progress.data.seenPrologue { Reminders.prepareQuiet(progress) }
             Reminders.reschedule(progress)
             openDailyFromReminder()

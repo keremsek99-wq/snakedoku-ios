@@ -1,5 +1,4 @@
 import SwiftUI
-import StoreKit
 
 enum Session: Hashable {
     case daily(key: String)
@@ -793,6 +792,15 @@ struct GameView: View {
         }
         playTune(startingIn: 0.05, spread: revealDuration)
         DispatchQueue.main.asyncAfter(deadline: .now() + revealDuration + 0.4) {
+            // The review sheet only on this success screen, and only when no interstitial
+            // is about to cover it. A win that will show an ad waits for a quieter one.
+            let adWouldShow = reviewAdWouldShow
+            let askReview = ReviewMoments.isDueNow(
+                levelsSolved: progress.data.levelsSolved,
+                level: isDaily ? nil : levelNumber,
+                adWillShow: adWouldShow,
+                competingPrompt: reviewCompetesWithAnotherAsk,
+                screenshotMode: Ads.screenshotMode)
             let showCard = {
                 // The full card for the daily, a chapter's last patch, a new sewing piece or the
                 // one-time No Ads offer; otherwise a small panel under the stitched board.
@@ -804,18 +812,45 @@ struct GameView: View {
                     askReminder = levelNumber == 5 && !Reminders.wasAsked && !Reminders.isOff
                         && (!Ads.screenshotMode || UserDefaults.standard.bool(forKey: "reminderAsk"))
                     withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) { showCompactPatch = true }
-                    if !Ads.screenshotMode, ReviewMoments.shouldAskAfterLevel(levelNumber, flawless: flawless) {
-                        DispatchQueue.main.asyncAfter(deadline: .now() + 1.4) { requestReview() }
-                    }
                 }
+                if askReview { presentReviewAfterWin() }
             }
             // An interstitial comes here, before the patch card and its Next button, once
             // the tune has played. Never after a chapter's last patch or a daily.
+            // `askReview` is already false when one will show, so the sheet is never
+            // requested from the post-ad callback.
             if case .levels = session, !Chapter.isLastPatch(levelNumber) {
                 ads.interstitialThen(level: levelNumber, noAds: store.noAds, showCard)
             } else {
                 showCard()
             }
+        }
+    }
+
+    /// An interstitial is loaded and the rules would present it for this solve.
+    private var reviewAdWouldShow: Bool {
+        guard case .levels = session, !Chapter.isLastPatch(levelNumber) else { return false }
+        return ads.interstitialWouldShow(level: levelNumber, noAds: store.noAds)
+    }
+
+    /// The reminder card or the one-time Remove ads offer already owns this screen.
+    private var reviewCompetesWithAnotherAsk: Bool {
+        if !isDaily, levelNumber == 5, !Reminders.wasAsked, !Reminders.isOff { return true }
+        if isDaily, !isLateDaily, !Reminders.wasAsked, !Reminders.isOff { return true }
+        if !isDaily, !store.noAds, levelNumber >= AdPolicy.firstInterstitialLevel, NoAdsOffer.isDue {
+            return true
+        }
+        return false
+    }
+
+    /// Apple's sheet, once the stitched patch is on screen. Skipped if the player
+    /// has already moved on or left the app, so the ask stays available for a later win.
+    private func presentReviewAfterWin() {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.2) {
+            guard showPatch || showCompactPatch else { return }
+            guard UIApplication.shared.applicationState == .active else { return }
+            ReviewMoments.markAsked()
+            requestReview()
         }
     }
 
