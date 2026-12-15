@@ -289,12 +289,14 @@ final class TutorialTests: XCTestCase {
 
 final class MonetizationTests: XCTestCase {
     func testInterstitialPolicy() {
-        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 10, noAds: false, secondsSinceLast: 600, levelsSinceLast: 5))
-        XCTAssertTrue(AdPolicy.interstitialAllowed(level: 11, noAds: false, secondsSinceLast: 120, levelsSinceLast: 2))
-        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 11, noAds: false, secondsSinceLast: 119, levelsSinceLast: 2))
+        let v = RemoteValues.standard
+        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 10, noAds: false, secondsSinceLast: 600, levelsSinceLast: 5, values: v))
+        XCTAssertTrue(AdPolicy.interstitialAllowed(level: 11, noAds: false, secondsSinceLast: 90, levelsSinceLast: 3, values: v))
+        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 11, noAds: false, secondsSinceLast: 89, levelsSinceLast: 3, values: v))
+        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 30, noAds: false, secondsSinceLast: 600, levelsSinceLast: 2, values: v))
         // Slow levels: two minutes pass within one level, but the second level is still owed.
-        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 40, noAds: false, secondsSinceLast: 600, levelsSinceLast: 1))
-        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 50, noAds: true, secondsSinceLast: 600, levelsSinceLast: 5))
+        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 40, noAds: false, secondsSinceLast: 600, levelsSinceLast: 1, values: v))
+        XCTAssertFalse(AdPolicy.interstitialAllowed(level: 50, noAds: true, secondsSinceLast: 600, levelsSinceLast: 5, values: v))
     }
 
     func testAdsWaitForTrackingDecision() {
@@ -307,8 +309,8 @@ final class MonetizationTests: XCTestCase {
     }
 
     func testInterstitialPreloadAndFreshness() {
-        XCTAssertFalse(AdPolicy.preloadsInterstitial(level: 9, noAds: false))
-        XCTAssertTrue(AdPolicy.preloadsInterstitial(level: 10, noAds: false))
+        XCTAssertFalse(AdPolicy.preloadsInterstitial(level: 9, noAds: false, values: .standard))
+        XCTAssertTrue(AdPolicy.preloadsInterstitial(level: 10, noAds: false, values: .standard))
         XCTAssertFalse(AdPolicy.preloadsInterstitial(level: 30, noAds: true))
         let loaded = Date(timeIntervalSince1970: 0)
         XCTAssertTrue(AdPolicy.isFresh(loadedAt: loaded, now: loaded.addingTimeInterval(54 * 60)))
@@ -376,13 +378,72 @@ final class EngagementTests: XCTestCase {
         XCTAssertLessThan(laFirst.date, Reminders.dailyReset(after: laMorning))
     }
 
-    func testReviewAfterAnEarlyGoldStitch() {
-        UserDefaults.standard.removeObject(forKey: ReviewMoments.levelKey)
-        defer { UserDefaults.standard.removeObject(forKey: ReviewMoments.levelKey) }
-        XCTAssertFalse(ReviewMoments.shouldAskAfterLevel(5, flawless: true))
-        XCTAssertFalse(ReviewMoments.shouldAskAfterLevel(9, flawless: false))
-        XCTAssertTrue(ReviewMoments.shouldAskAfterLevel(9, flawless: true))
-        XCTAssertFalse(ReviewMoments.shouldAskAfterLevel(12, flawless: true))
+    func testReviewWaitsForAQuietWin() {
+        let suite = "ReviewMomentsTests"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let day = Date(timeIntervalSince1970: 1_700_000_000)
+        let version = "1.3"
+
+        func due(solves: Int, level: Int?, ad: Bool = false, competing: Bool = false, now: Date, ver: String = "1.3") -> Bool {
+            ReviewMoments.isDueNow(levelsSolved: solves, level: level, adWillShow: ad, competingPrompt: competing,
+                                   now: now, version: ver, defaults: defaults)
+        }
+
+        XCTAssertFalse(due(solves: 0, level: 1, now: day))
+        XCTAssertFalse(due(solves: 8, level: 8, now: day))
+        XCTAssertFalse(due(solves: 8, level: 3, now: day.addingTimeInterval(ReviewMoments.minimumAge)))
+        XCTAssertFalse(due(solves: 7, level: 9, now: day.addingTimeInterval(ReviewMoments.minimumAge)))
+        XCTAssertFalse(due(solves: 8, level: 9, ad: true, now: day.addingTimeInterval(ReviewMoments.minimumAge)))
+        XCTAssertFalse(due(solves: 8, level: 9, competing: true, now: day.addingTimeInterval(ReviewMoments.minimumAge)))
+        XCTAssertTrue(due(solves: 8, level: 9, now: day.addingTimeInterval(ReviewMoments.minimumAge)))
+        XCTAssertTrue(due(solves: 8, level: nil, now: day.addingTimeInterval(ReviewMoments.minimumAge)))
+
+        ReviewMoments.markAsked(now: day.addingTimeInterval(ReviewMoments.minimumAge), version: version, defaults: defaults)
+        XCTAssertFalse(due(solves: 12, level: 12, now: day.addingTimeInterval(ReviewMoments.minimumAge + 86_400), ver: version))
+        XCTAssertFalse(due(solves: 12, level: 12, now: day.addingTimeInterval(ReviewMoments.minimumAge + 86_400), ver: "1.4"))
+        let later = day.addingTimeInterval(ReviewMoments.minimumAge + ReviewMoments.cooldown)
+        XCTAssertFalse(due(solves: 20, level: 20, ad: true, now: later, ver: "1.4"))
+        XCTAssertTrue(due(solves: 20, level: 20, now: later, ver: "1.4"))
+    }
+
+    func testReviewUpdateTreatsEngagedPlayersAsPastTheWait() {
+        let suite = "ReviewMomentsUpdateTests"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        XCTAssertTrue(ReviewMoments.isDueNow(levelsSolved: 30, level: 12, adWillShow: false, competingPrompt: false,
+                                             now: now, version: "1.4", defaults: defaults))
+        let first = defaults.double(forKey: ReviewMoments.firstLaunchKey)
+        XCTAssertEqual(now.timeIntervalSince1970 - first, ReviewMoments.minimumAge, accuracy: 0.001)
+    }
+
+    func testReviewLegacyAskCountsForThisVersion() {
+        let suite = "ReviewMomentsLegacyTests"
+        let defaults = UserDefaults(suiteName: suite)!
+        defaults.removePersistentDomain(forName: suite)
+        defer { defaults.removePersistentDomain(forName: suite) }
+        defaults.set(true, forKey: "reviewAskedLevel")
+        let now = Date(timeIntervalSince1970: 1_700_000_000)
+        XCTAssertFalse(ReviewMoments.isDueNow(levelsSolved: 20, level: 12, adWillShow: false, competingPrompt: false,
+                                              now: now, version: "1.3", defaults: defaults))
+        XCTAssertEqual(defaults.string(forKey: ReviewMoments.askedVersionKey), "1.3")
+    }
+
+    func testReviewRulesArePure() {
+        let now = Date(timeIntervalSince1970: 1_800_000_000)
+        var decision = ReviewMoments.Decision(
+            levelsSolved: 8, level: 9, firstLaunch: now.addingTimeInterval(-ReviewMoments.minimumAge),
+            now: now, version: "1.3", askedVersion: nil, askedAt: nil,
+            adWillShow: false, competingPrompt: false, screenshotMode: false)
+        XCTAssertTrue(ReviewMoments.isDue(decision))
+        decision.screenshotMode = true
+        XCTAssertFalse(ReviewMoments.isDue(decision))
+        decision.screenshotMode = false
+        decision.askedVersion = "1.3"
+        XCTAssertFalse(ReviewMoments.isDue(decision))
     }
 
     func testReminderHourFollowsThePlayer() {

@@ -202,8 +202,9 @@ jobs:
           shot 73-patch-compact-tr 9 -seedState sample -screen patch -level 64 -spoolsLeft 1 -AppleLanguages "(tr)" -AppleLocale tr_TR
           shot 74-tangle-de 7 -seedState sample -screen tangle -level 64 -AppleLanguages "(de)" -AppleLocale de_DE
           # 1.3 reminders: the level 5 ask and Settings
-          shot 75-patch-reminder 9 -seedState sample -screen patch -level 5 -reminderAsk YES
-          shot 76-patch-reminder-tr 9 -seedState sample -screen patch -level 5 -reminderAsk YES -AppleLanguages "(tr)" -AppleLocale tr_TR
+          # 1.3.1: the reminder question sits under the home daily card (second session on).
+          shot 75-home-reminder 6 -seedState sample -screen home -reminderAsk YES
+          shot 76-home-reminder-tr 6 -seedState sample -screen home -reminderAsk YES -AppleLanguages "(tr)" -AppleLocale tr_TR
           shot 77-settings-tr 5 -seedState sample -screen settings -AppleLanguages "(tr)" -AppleLocale tr_TR
           # 1.3 pins: Nine's pincushion, the note when a pin is found, the detective cap.
           shot 78-pins 6 -seedState sample -screen pins
@@ -215,6 +216,12 @@ jobs:
           shot 84-pins-ja 6 -seedState sample -screen pins -pins first_gold,night_owl -AppleLanguages "(ja)" -AppleLocale ja_JP
           shot 85-pins-de 6 -seedState sample -screen pins -pins first_gold,night_owl -AppleLanguages "(de)" -AppleLocale de_DE
           shot 86-settings 5 -seedState sample -screen settings
+          # 1.3.1: a new player opens straight into level 1; needles arrive with a burst;
+          # in the first session the empty needle box is a free gift (no ad questions yet).
+          shot 90-firstlaunch 7 -seedState empty -screen firstlaunch -firstSession YES
+          shot 91-reward 5 -seedState sample -screen reward -level 64
+          shot 92-reward-tr 5 -seedState sample -screen reward -level 64 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 93-needlebox-first 7 -seedState sample -screen needlebox -level 64 -firstSession YES
           # Store screenshots: the dress-up and pins screens in every language.
           shot 87-kitten-cap-tr 6 -seedState sample -screen threads -sewingTab kitten -pins secrets -wear kitten.cap -AppleLanguages "(tr)" -AppleLocale tr_TR
           shot 88-pins-tr 6 -seedState sample -screen pins -pins night_owl,cat_nap,show_off,levels_100,lightning -AppleLanguages "(tr)" -AppleLocale tr_TR

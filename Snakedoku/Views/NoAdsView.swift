@@ -96,7 +96,7 @@ struct NoAdsView: View {
         .frame(maxWidth: .infinity)
         .background(Theme.paper.ignoresSafeArea())
         .task { await store.refresh() }
-        .onAppear { Track.noAds("opened", source: source) }
+        .onAppear { Track.offerShown("noads", source: source) }
     }
 
     private func point(_ symbol: String, _ text: LocalizedStringKey) -> some View {
@@ -115,8 +115,8 @@ struct NoAdsView: View {
 
 /// The three needle packs side by side (1.3). Consumable purchases from Store.
 struct NeedlePacksRow: View {
-    /// Called once a pack's needles are in the box.
-    var onBought: () -> Void = {}
+    /// Called once a pack's needles are in the box, with how many arrived.
+    var onBought: (Int) -> Void = { _ in }
     @ObservedObject private var store = Store.shared
     @EnvironmentObject private var progress: ProgressStore
 
@@ -147,7 +147,7 @@ struct NeedlePacksRow: View {
             Task {
                 let before = progress.data.needles
                 await store.buy(pack)
-                if progress.data.needles > before { onBought() }
+                if progress.data.needles > before { onBought(progress.data.needles - before) }
             }
         } label: {
             VStack(spacing: 3) {
@@ -213,8 +213,21 @@ extension NeedlePacksRow {
 /// Settings › Buy needles: the needle count and the packs.
 struct NeedleShopView: View {
     @EnvironmentObject private var progress: ProgressStore
+    @State private var reward: NeedleReward? = nil
 
     var body: some View {
+        ZStack {
+            shop
+            if let reward {
+                NeedleRewardBurst(reward: reward) {
+                    if self.reward == reward { self.reward = nil }
+                }
+                .id(reward.id)
+            }
+        }
+    }
+
+    private var shop: some View {
         VStack(spacing: 14) {
             NeedleIcon(size: 48)
                 .padding(.top, 24)
@@ -224,13 +237,15 @@ struct NeedleShopView: View {
             Text("\(progress.data.needles)")
                 .font(Theme.title(40).monospacedDigit())
                 .foregroundStyle(Theme.ink)
+                .contentTransition(.numericText())
+                .animation(.spring(response: 0.5, dampingFraction: 0.8), value: progress.data.needles)
             Text("A needle stitches the next three holes for you. Purl can open a fresh box.")
                 .font(Theme.ui(15, .regular))
                 .foregroundStyle(Theme.quiet)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 12)
-            NeedlePacksRow()
+            NeedlePacksRow(onBought: { added in reward = NeedleReward(amount: added) })
                 .padding(.top, 10)
             Spacer()
         }

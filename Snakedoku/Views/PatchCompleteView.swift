@@ -1,5 +1,4 @@
 import SwiftUI
-import StoreKit
 
 /// After a level: the line has become a fabric patch with its own tune.
 struct PatchCompleteView: View {
@@ -22,7 +21,6 @@ struct PatchCompleteView: View {
     @State var noAdsSource = "patch"
     @State var offerNoAds = false
     @State var offerReminder = false
-    @Environment(\.requestReview) var requestReview
     @State var landed = false
 
     /// The chapter screen follows a chapter's last patch and shows the new pieces there.
@@ -165,12 +163,8 @@ struct PatchCompleteView: View {
         }
         .onAppear {
             if isDaily && !late {
-                // Quiet reminders may already be on; this asks for banners once.
-                offerReminder = !Reminders.wasAsked && !Reminders.isOff && !Ads.screenshotMode
+                // 1.3.1: the reminder question lives under the home daily card only.
                 Reminders.reschedule(progress)
-                if !Ads.screenshotMode, ReviewMoments.shouldAskAfterStreak(progress.streak()) {
-                    DispatchQueue.main.asyncAfter(deadline: .now() + 1.6) { requestReview() }
-                }
             }
             // Once, right after the player's third interstitial; not when a new sewing
             // piece already takes the space under the quilt row.
@@ -178,7 +172,7 @@ struct PatchCompleteView: View {
                progress.newSewing.isEmpty, NoAdsOffer.isDue {
                 offerNoAds = true
                 NoAdsOffer.markOffered()
-                Track.noAds("offered")
+                Track.offerShown("noads", source: "patch")
             }
             withAnimation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.2)) { landed = true }
         }
@@ -410,7 +404,6 @@ struct ChapterCompleteView: View {
     let onContinue: () -> Void
 
     @EnvironmentObject private var progress: ProgressStore
-    @Environment(\.requestReview) var requestReview
 
     var body: some View {
         ScrollView {
@@ -438,9 +431,7 @@ struct ChapterCompleteView: View {
                     ArtView.nine()
                         .frame(width: 84, height: 84)
                     VStack(alignment: .leading, spacing: 6) {
-                        Label("+\(ProgressData.needlesPerChapter) needles", systemImage: "plus.circle.fill")
-                            .font(Theme.ui(15, .heavy))
-                            .foregroundStyle(Theme.sewn)
+                        NeedleRewardBadge(text: "+\(ProgressData.needlesPerChapter) needles")
                         if let yarn = Yarn.earned(by: chapter.number) {
                             HStack(spacing: 6) {
                                 SpoolIcon(full: true, size: 20, yarn: yarn)
@@ -475,14 +466,6 @@ struct ChapterCompleteView: View {
         .onDisappear {
             if !progress.newSewing.isEmpty { progress.newSewing = SewingUpdate() }
         }
-        .onAppear {
-            #if DEBUG
-            if UserDefaults.standard.string(forKey: "seedState") != nil { return }
-            #endif
-            if ReviewMoments.shouldAskAfterChapter(chapter.number) {
-                DispatchQueue.main.asyncAfter(deadline: .now() + 1.8) { requestReview() }
-            }
-        }
     }
 }
 
@@ -510,9 +493,7 @@ struct SewingRewardCard: View {
                         .foregroundStyle(Theme.ink)
                 }
                 if update.bonusNeedles > 0 {
-                    Text("+\(update.bonusNeedles) needles · set complete")
-                        .font(Theme.ui(12, .bold))
-                        .foregroundStyle(Theme.sewn)
+                    NeedleRewardBadge(text: "+\(update.bonusNeedles) needles · set complete", compact: true)
                 }
             }
             .lineLimit(1)

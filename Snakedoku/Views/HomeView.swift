@@ -37,6 +37,7 @@ struct HomeView: View {
     @State private var showPrologue: Bool
     @State private var checkedPrologue = false
     @State private var kittenAwake = false
+    @State private var showReminderAsk = false
 
     init(initialRoutes: [Route] = [], prologue: Bool = false, settings: Bool = false) {
         _routes = State(initialValue: initialRoutes)
@@ -64,9 +65,7 @@ struct HomeView: View {
                     .font(Theme.ui(14, .heavy))
                     .foregroundStyle(Theme.ink)
                 if update.bonusNeedles > 0 {
-                    Text("+\(update.bonusNeedles) needles · set complete")
-                        .font(Theme.ui(12, .bold))
-                        .foregroundStyle(Theme.sewn)
+                    NeedleRewardBadge(text: "+\(update.bonusNeedles) needles · set complete", compact: true)
                 }
             }
             .lineLimit(1)
@@ -102,6 +101,12 @@ struct HomeView: View {
                     dailyCard
                         .padding(.horizontal, 24)
                         .padding(.top, 12)
+                    if showReminderAsk {
+                        reminderAsk
+                            .padding(.horizontal, 24)
+                            .padding(.top, 8)
+                            .transition(.opacity.combined(with: .move(edge: .top)))
+                    }
                     header
                     quilt(cell: HomeView.quiltCell(for: geo.size.height))
                     if progress.sewingComplete {
@@ -213,15 +218,23 @@ struct HomeView: View {
             BadgeArtExport.runIfAsked()
             #endif
             Reminders.recordVisit()
-            if progress.data.seenPrologue { Reminders.prepareQuiet(progress) }
+            if !Ads.screenshotMode {
+                ReviewMoments.noteFirstLaunch(levelsSolved: progress.data.levelsSolved)
+            }
+            // 1.3.1: the first session asks nothing. Quiet reminders, Game Center and
+            // the ad questions wait for the second (`PlaySession`).
+            // No silent provisional permission any more: the question under the daily card is the one ask.
+            let asksAllowed = progress.data.seenPrologue && !PlaySession.isFirst
             Reminders.reschedule(progress)
             openDailyFromReminder()
-            if progress.data.seenPrologue { GameCenter.shared.authenticate() }
-            // Tracking permission on the first screen, before AdMob starts.
+            if asksAllowed { GameCenter.shared.authenticate() }
+            Ads.shared.attach(progress)
             Ads.shared.prepareIfNeeded()
+            updateReminderAsk()
             guard !checkedPrologue else { return }
             checkedPrologue = true
-            if !progress.data.seenPrologue && routes.isEmpty { showPrologue = true }
+            // The prologue now follows level 1. A player who left level 1 for home sees it here.
+            if !progress.data.seenPrologue && progress.data.levelsSolved >= 1 && routes.isEmpty { showPrologue = true }
         }
     }
 
@@ -257,6 +270,49 @@ struct HomeView: View {
     }
 
     /// Today's patch, the streak and when the next one comes (1.3). Replaces the calendar icon.
+    /// 1.3.1: the one place Purl asks about reminders, under the daily card the first
+    /// time it is seen from the second session on. "Yes" opens the system question.
+    private func updateReminderAsk() {
+        #if DEBUG
+        if Ads.screenshotMode {
+            showReminderAsk = UserDefaults.standard.bool(forKey: "reminderAsk")
+            return
+        }
+        #endif
+        showReminderAsk = !PlaySession.isFirst && progress.data.seenPrologue
+            && !Reminders.wasAsked && !Reminders.isOff
+    }
+
+    private var reminderAsk: some View {
+        HStack(spacing: 10) {
+            Image(systemName: "bell")
+                .foregroundStyle(Theme.yarnDark)
+            Text("Remind me when tomorrow's patch is ready?")
+                .font(Theme.ui(13, .bold))
+                .foregroundStyle(Theme.ink)
+                .fixedSize(horizontal: false, vertical: true)
+            Spacer(minLength: 4)
+            Button("Yes") {
+                Track.reminderAnswered(accepted: true)
+                Reminders.enable(progress) { _ in
+                    withAnimation { showReminderAsk = false }
+                }
+            }
+            .font(Theme.ui(13, .heavy))
+            .foregroundStyle(Theme.sewn)
+            Button("No") {
+                Track.reminderAnswered(accepted: false)
+                Reminders.markAsked()
+                withAnimation { showReminderAsk = false }
+            }
+            .font(Theme.ui(13, .bold))
+            .foregroundStyle(Theme.quiet)
+        }
+        .padding(.horizontal, 14)
+        .padding(.vertical, 10)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 14, style: .continuous))
+    }
+
     private var dailyCard: some View {
         let result = progress.result(for: todayKey)
         let streak = progress.streak()

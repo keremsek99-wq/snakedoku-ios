@@ -3,9 +3,10 @@ import UserNotifications
 
 /// Local reminders for the daily patch (1.3). Nothing leaves the device.
 ///
-/// - Quiet first: after the prologue, iOS is asked for provisional permission, which
-///   needs no prompt and delivers reminders to Notification Center only. "Remind me"
-///   (patch card, level 5 panel, Settings) asks for full banners.
+/// - 1.3.1: one ask. From the second session, a "Remind me" card sits under the daily
+///   card on the home screen the first time it is seen; "Yes" opens iOS's question.
+///   Settings can turn reminders on any time. (Players who got quiet, provisional
+///   reminders from 1.3 keep them; nothing asks for them silently any more.)
 /// - Rescheduled on every visit and when the app goes to the background, so the
 ///   schedule always counts from the last visit: days +1, +2, +3, +5 and +7 around the
 ///   hour the player usually opens Purl, then silence until they come back.
@@ -57,22 +58,6 @@ enum Reminders {
         #else
         return false
         #endif
-    }
-
-    /// Quiet reminders from the first visit after the prologue, without a prompt.
-    static func prepareQuiet(_ progress: ProgressStore) {
-        guard !isOff, !isOn, !inScreenshots else { return }
-        let center = UNUserNotificationCenter.current()
-        center.getNotificationSettings { settings in
-            guard settings.authorizationStatus == .notDetermined else { return }
-            center.requestAuthorization(options: [.alert, .sound, .provisional]) { granted, _ in
-                DispatchQueue.main.async {
-                    guard granted else { return }
-                    UserDefaults.standard.set(true, forKey: onKey)
-                    reschedule(progress)
-                }
-            }
-        }
     }
 
     /// Asks iOS for full banners; `completion(true)` when reminders are on.
@@ -280,29 +265,111 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
     }
 }
 
-/// When to ask for an App Store rating: two warm moments, each at most once.
+/// When to ask for an App Store rating with Apple's sheet (`requestReview`).
+/// iOS still decides whether the sheet appears. No custom rating screen.
+///
+/// A solve counts only after real play: 8 levels finished (the tutorial is
+/// levels 1–3) and 2 days since first launch, so a first-day binge waits.
+/// Never on a tutorial level, and never on a win that is about to show an ad
+/// or another ask (the reminder card, the Remove ads offer).
+/// At most once per version, and not again until 120 days have passed, so a
+/// quick update does not spend Apple's three-a-year sheet.
 enum ReviewMoments {
-    static let chapterKey = "reviewAskedChapter"
-    static let streakKey = "reviewAskedStreak"
-    static let levelKey = "reviewAskedLevel"
+    static let firstLaunchKey = "reviewFirstLaunch"
+    static let askedVersionKey = "reviewAskedVersion"
+    static let askedAtKey = "reviewAskedAt"
 
-    /// Early, before most players reach a chapter's end (1.3): the first gold
-    /// stitch from level 8 on. iOS still decides whether the prompt shows.
-    static func shouldAskAfterLevel(_ level: Int, flawless: Bool) -> Bool {
-        guard level >= 8, flawless, !UserDefaults.standard.bool(forKey: levelKey) else { return false }
-        UserDefaults.standard.set(true, forKey: levelKey)
+    /// Past the three tutorial levels, with a few more wins behind them.
+    static let minimumSolves = 8
+    /// A couple of days with the app installed. Same-day binges wait.
+    static let minimumAge: TimeInterval = 2 * 24 * 60 * 60
+    /// Across versions. Apple shows the sheet at most three times a year.
+    static let cooldown: TimeInterval = 120 * 24 * 60 * 60
+    /// Levels 1–3 draw a guiding hand. A solve there is still onboarding.
+    static let tutorialThroughLevel = 3
+
+    /// Flags from the earlier one-time asks. Treated as already asked on this
+    /// version so a player who saw the old sheet is not asked again immediately.
+    private static let legacyKeys = ["reviewAskedChapter", "reviewAskedStreak", "reviewAskedLevel"]
+
+    struct Decision: Equatable {
+        var levelsSolved: Int
+        var level: Int?
+        var firstLaunch: Date?
+        var now: Date
+        var version: String
+        var askedVersion: String?
+        var askedAt: Date?
+        var adWillShow: Bool
+        var competingPrompt: Bool
+        var screenshotMode: Bool
+    }
+
+    /// Pure. Does not read or write defaults.
+    static func isDue(_ decision: Decision) -> Bool {
+        guard !decision.screenshotMode, !decision.adWillShow, !decision.competingPrompt else { return false }
+        if let level = decision.level, level <= tutorialThroughLevel { return false }
+        guard decision.levelsSolved >= minimumSolves else { return false }
+        guard let first = decision.firstLaunch,
+              decision.now.timeIntervalSince(first) >= minimumAge else { return false }
+        guard !decision.version.isEmpty, decision.askedVersion != decision.version else { return false }
+        if let askedAt = decision.askedAt, decision.now.timeIntervalSince(askedAt) < cooldown { return false }
         return true
     }
 
-    static func shouldAskAfterChapter(_ number: Int) -> Bool {
-        guard number >= 1, !UserDefaults.standard.bool(forKey: chapterKey) else { return false }
-        UserDefaults.standard.set(true, forKey: chapterKey)
-        return true
+    /// Starts the two-day clock on the first launch that has no saved date.
+    /// A player who already has enough solves (an update) is counted as past
+    /// that wait: the install date was never stored before.
+    static func noteFirstLaunch(levelsSolved: Int, now: Date = Date(), defaults: UserDefaults = .standard) {
+        guard defaults.object(forKey: firstLaunchKey) == nil else { return }
+        let start = levelsSolved >= minimumSolves ? now.addingTimeInterval(-minimumAge) : now
+        defaults.set(start.timeIntervalSince1970, forKey: firstLaunchKey)
     }
 
-    static func shouldAskAfterStreak(_ streak: Int) -> Bool {
-        guard streak >= 3, !UserDefaults.standard.bool(forKey: streakKey) else { return false }
-        UserDefaults.standard.set(true, forKey: streakKey)
-        return true
+    /// Whether this solve may ask. Does not record the ask; call `markAsked`
+    /// only when the sheet is actually requested, so a skipped moment can try later.
+    static func isDueNow(levelsSolved: Int, level: Int?, adWillShow: Bool, competingPrompt: Bool,
+                         screenshotMode: Bool = false, now: Date = Date(), version: String? = nil,
+                         defaults: UserDefaults = .standard) -> Bool {
+        guard !screenshotMode else { return false }
+        let version = version ?? appVersion()
+        noteFirstLaunch(levelsSolved: levelsSolved, now: now, defaults: defaults)
+        migrateLegacy(version: version, now: now, defaults: defaults)
+        return isDue(Decision(
+            levelsSolved: levelsSolved,
+            level: level,
+            firstLaunch: storedDate(firstLaunchKey, defaults),
+            now: now,
+            version: version,
+            askedVersion: defaults.string(forKey: askedVersionKey),
+            askedAt: storedDate(askedAtKey, defaults),
+            adWillShow: adWillShow,
+            competingPrompt: competingPrompt,
+            screenshotMode: false
+        ))
+    }
+
+    static func markAsked(now: Date = Date(), version: String? = nil, defaults: UserDefaults = .standard) {
+        let version = version ?? appVersion()
+        guard !version.isEmpty else { return }
+        defaults.set(version, forKey: askedVersionKey)
+        defaults.set(now.timeIntervalSince1970, forKey: askedAtKey)
+    }
+
+    static func appVersion() -> String {
+        let raw = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? ""
+        return raw.trimmingCharacters(in: .whitespacesAndNewlines)
+    }
+
+    private static func migrateLegacy(version: String, now: Date, defaults: UserDefaults) {
+        guard !version.isEmpty, defaults.string(forKey: askedVersionKey) == nil else { return }
+        guard legacyKeys.contains(where: { defaults.bool(forKey: $0) }) else { return }
+        defaults.set(version, forKey: askedVersionKey)
+        defaults.set(now.timeIntervalSince1970, forKey: askedAtKey)
+    }
+
+    private static func storedDate(_ key: String, _ defaults: UserDefaults) -> Date? {
+        guard defaults.object(forKey: key) != nil else { return nil }
+        return Date(timeIntervalSince1970: defaults.double(forKey: key))
     }
 }

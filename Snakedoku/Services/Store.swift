@@ -3,27 +3,30 @@ import StoreKit
 
 /// When interstitials may show. Kept free of the ad SDK so it can be tested.
 ///
-/// An interstitial comes after a solved level, before its patch card (never after the
-/// card's Next button), from level 11 on, at most once every two levels and two
-/// minutes. A rewarded ad the player chose to watch restarts the two minutes.
+/// 1.3.1 rule (replaces the 09.12 one): an interstitial comes AFTER the patch card,
+/// when the player taps Next, never in the first 10 levels, and at least 90 seconds
+/// and 3 finished levels after the previous full-screen ad. A rewarded ad the player
+/// chose to watch restarts the clock. The thresholds come from `RemoteValues`, so they
+/// can be tuned without a release; the first-10-levels rule cannot be loosened.
 enum AdPolicy {
-    static let firstInterstitialLevel = 11
-    static let interstitialGap: TimeInterval = 120
-    static let levelsBetweenInterstitials = 2
+    static var firstInterstitialLevel: Int { RemoteValues.current.firstInterstitialLevel }
+    static var interstitialGap: TimeInterval { RemoteValues.current.interstitialMinSeconds }
+    static var levelsBetweenInterstitials: Int { RemoteValues.current.interstitialMinLevels }
     /// Google treats a loaded ad as expired after an hour; drop it a little earlier.
     static let adLifetime: TimeInterval = 55 * 60
     /// The patch screen offers "Remove ads" once, after this many interstitials.
-    static let noAdsOfferAfter = 3
+    static var noAdsOfferAfter: Int { RemoteValues.current.noAdsOfferAfter }
 
     static func interstitialAllowed(level: Int, noAds: Bool, secondsSinceLast: TimeInterval,
-                                    levelsSinceLast: Int) -> Bool {
-        !noAds && level >= firstInterstitialLevel && secondsSinceLast >= interstitialGap
-            && levelsSinceLast >= levelsBetweenInterstitials
+                                    levelsSinceLast: Int, values: RemoteValues = .current) -> Bool {
+        let v = values.clamped()
+        return !noAds && level >= v.firstInterstitialLevel && secondsSinceLast >= v.interstitialMinSeconds
+            && levelsSinceLast >= v.interstitialMinLevels
     }
 
     /// Interstitials load only once the player is a level away from the first one.
-    static func preloadsInterstitial(level: Int, noAds: Bool) -> Bool {
-        !noAds && level >= firstInterstitialLevel - 1
+    static func preloadsInterstitial(level: Int, noAds: Bool, values: RemoteValues = .current) -> Bool {
+        !noAds && level >= values.clamped().firstInterstitialLevel - 1
     }
 
     static func isFresh(loadedAt: Date, now: Date = Date()) -> Bool {
@@ -191,7 +194,7 @@ final class Store: ObservableObject {
                 break
             }
         } catch {
-            Track.noAds("failed")
+            Track.purchase("failed", product: "noads")
             message = String(localized: "The purchase didn't go through. Nothing was charged.")
         }
     }
@@ -203,7 +206,7 @@ final class Store: ObservableObject {
             message = String(localized: "The App Store can't be reached right now. Try again in a moment.")
             return
         }
-        Track.needlePack("tapped", pack: pack.signal)
+        Track.purchase("tapped", product: "needles\(pack.signal)")
         buyingPack = pack
         defer { buyingPack = nil }
         do {
@@ -216,7 +219,7 @@ final class Store: ObservableObject {
                 break
             }
         } catch {
-            Track.needlePack("failed", pack: pack.signal)
+            Track.purchase("failed", product: "needles\(pack.signal)")
             message = String(localized: "The purchase didn't go through. Nothing was charged.")
         }
     }
@@ -227,7 +230,7 @@ final class Store: ObservableObject {
         defer { busy = false }
         try? await AppStore.sync()
         await refresh()
-        Track.noAds(noAds ? "restored" : "notFound")
+        Track.purchase(noAds ? "restored" : "notFound", product: "noads")
         message = noAds ? String(localized: "Ads are off on this device.") : String(localized: "No purchase to restore for this Apple ID.")
     }
 
@@ -241,7 +244,7 @@ final class Store: ObservableObject {
             }
             guard let progress else { return }  // delivered after attach()
             if progress.addPurchasedNeedles(pack.needles, transaction: String(transaction.id)) {
-                Track.needlePack("bought", pack: pack.signal)
+                Track.purchase("bought", product: "needles\(pack.signal)")
             }
             await transaction.finish()
             return
@@ -249,7 +252,7 @@ final class Store: ObservableObject {
         if transaction.productID == Store.noAdsID {
             setOwned(transaction.revocationDate == nil)
             if transaction.revocationDate == nil && transaction.purchaseDate.timeIntervalSinceNow > -60 {
-                Track.noAds("bought")
+                Track.purchase("bought", product: "noads")
             }
         }
         await transaction.finish()
