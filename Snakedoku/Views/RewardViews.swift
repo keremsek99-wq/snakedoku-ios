@@ -29,40 +29,47 @@ struct NeedleRewardBurst: View {
     var body: some View {
         GeometryReader { geo in
             ZStack {
-                Color.black.opacity(0.16 * shown).ignoresSafeArea()
-                VStack(spacing: 8) {
+                Color.black.opacity(0.32 * shown).ignoresSafeArea()
+                VStack(spacing: 10) {
                     ZStack {
                         ForEach(0..<12, id: \.self) { i in
                             Capsule()
-                                .fill(Theme.button.opacity(0.7))
+                                .fill(Theme.button)
                                 .frame(width: 6, height: 22)
-                                .offset(y: -60 - 30 * shown)
+                                .offset(y: -64 - 26 * shown)
                                 .rotationEffect(.degrees(Double(i) * 30))
                                 .opacity(flying ? 0 : Double(shown))
                         }
                         Circle()
-                            .fill(Theme.card)
+                            .fill(Theme.paper)
                             .frame(width: 112, height: 112)
                             .overlay(Circle().stroke(Theme.button, lineWidth: 4))
-                            .shadow(color: .black.opacity(0.14), radius: 10, y: 4)
                             .opacity(flying ? 0 : 1)
                         ForEach(0..<needles, id: \.self) { i in
-                            NeedleIcon(size: 44)
-                                .rotationEffect(.degrees(Double(i - needles / 2) * 16))
+                            NeedleIcon(size: 46)
+                                .rotationEffect(.degrees(Double(i) * 28 - Double(needles - 1) * 14))
+                                .offset(x: CGFloat(i) * 12 - CGFloat(needles - 1) * 6)
                                 .offset(flying ? flight(i, in: geo.size) : .zero)
                                 .scaleEffect(flying ? 0.5 : 1)
                                 .opacity(flying ? 0 : 1)
                         }
                     }
+                    .frame(height: 170)
                     Text(verbatim: "+\(reward.amount)")
-                        .font(Theme.title(46))
+                        .font(Theme.title(48))
                         .foregroundStyle(Theme.ink)
-                        .opacity(flying ? 0 : 1)
                     Text("Into the needle box")
                         .font(Theme.ui(15, .heavy))
                         .foregroundStyle(Theme.yarnDark)
-                        .opacity(flying ? 0 : 1)
                 }
+                .padding(.horizontal, 34)
+                .padding(.top, 6)
+                .padding(.bottom, 24)
+                .background(Theme.card, in: RoundedRectangle(cornerRadius: 28, style: .continuous))
+                .overlay(RoundedRectangle(cornerRadius: 28, style: .continuous)
+                    .stroke(Theme.button.opacity(0.6), lineWidth: 2))
+                .shadow(color: .black.opacity(0.18), radius: 18, y: 8)
+                .opacity(flying ? 0 : 1)
                 .scaleEffect(0.55 + 0.45 * shown)
                 .opacity(Double(shown))
             }
