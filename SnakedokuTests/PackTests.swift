@@ -80,6 +80,30 @@ final class PackTests: XCTestCase {
         }
         XCTAssertTrue(board.isSolved, puzzle.id, file: file, line: line)
     }
+
+    /// 1.4 rhythm: every 10th level from 50 is a hard patch, every 30th a very hard one,
+    /// and the two after either are breathers. Levels 1-48 are the 1.3 boards.
+    func testRhythm() {
+        for (index, puzzle) in store.levels.enumerated() where index >= 48 {
+            let n = index + 1
+            if n % 30 == 0 {
+                XCTAssertEqual(puzzle.kind, .veryhard, puzzle.id)
+            } else if n % 10 == 0 {
+                XCTAssertEqual(puzzle.kind, .hard, puzzle.id)
+            } else if n % 10 == 1 || n % 10 == 2 {
+                XCTAssertEqual(puzzle.kind, .breather, puzzle.id)
+            }
+        }
+    }
+
+    /// Each of chapters 3-6 teaches one piece on its first three ordinary levels.
+    func testEachPieceIsTaughtThreeTimes() {
+        for piece in SewingPiece.allCases {
+            let teach = store.levels.filter { $0.kind == .teach && $0.piece == piece }
+            XCTAssertEqual(teach.count, 3, piece.rawValue)
+            XCTAssertTrue(teach.allSatisfy { $0.pieces == [piece] }, piece.rawValue)
+        }
+    }
 }
 
 final class ProgressStoreTests: XCTestCase {
@@ -122,29 +146,5 @@ final class ProgressStoreTests: XCTestCase {
         store.recordDaily(key: "2026-12-07", seconds: 80, hints: 0)
         store.recordDaily(key: "2026-12-07", seconds: 40, hints: 0)
         XCTAssertEqual(store.result(for: "2026-12-07")?.seconds, 80)
-    }
-
-    /// 1.4 rhythm: every 10th level from 50 is a hard patch, every 30th a very hard one,
-    /// and the two after either are breathers. Levels 1-48 are the 1.3 boards.
-    func testRhythm() {
-        for (index, puzzle) in store.levels.enumerated() where index >= 48 {
-            let n = index + 1
-            if n % 30 == 0 {
-                XCTAssertEqual(puzzle.kind, .veryhard, puzzle.id)
-            } else if n % 10 == 0 {
-                XCTAssertEqual(puzzle.kind, .hard, puzzle.id)
-            } else if n % 10 == 1 || n % 10 == 2 {
-                XCTAssertEqual(puzzle.kind, .breather, puzzle.id)
-            }
-        }
-    }
-
-    /// Each of chapters 3-6 teaches one piece on its first three ordinary levels.
-    func testEachPieceIsTaughtThreeTimes() {
-        for piece in SewingPiece.allCases {
-            let teach = store.levels.filter { $0.kind == .teach && $0.piece == piece }
-            XCTAssertEqual(teach.count, 3, piece.rawValue)
-            XCTAssertTrue(teach.allSatisfy { $0.pieces == [piece] }, piece.rawValue)
-        }
     }
 }
