@@ -7,6 +7,7 @@ sewing-box pieces:
   ribbon   (kurdele)     a one-way hole: the line leaves it in the ribbon's direction
   tunnel   (iğne deliği) two needle holes: entering one, the line comes out of the other
                          (the pair is one step of the line, wherever the holes are)
+  button   (düğme)       a two-hole button: the line goes straight through it, no turn
 
 zipgen.py is left untouched, so the 1,000 existing levels regenerate bit for bit.
 Every puzzle made here is proven to have exactly one solution.
@@ -29,6 +30,7 @@ class MechPuzzle:
     blocked: list[int]                 # thimbles
     arrows: dict[int, str]             # ribbon cell -> direction it leaves in
     tunnels: list[tuple[int, int]]     # needle-hole pairs
+    straights: list[int]               # two-hole buttons: no turn here
     solution: list[int]
     nodes: int = 0
     meta: dict = field(default_factory=dict)
@@ -68,11 +70,13 @@ def graph(rows: int, cols: int, walls, blocked, tunnels):
     return adj, partner
 
 
-def solve(rows, cols, clues, walls=(), blocked=(), arrows=None, tunnels=(), limit=2, node_cap=2_000_000):
+def solve(rows, cols, clues, walls=(), blocked=(), arrows=None, tunnels=(), straights=(), limit=2,
+          node_cap=2_000_000):
     """Return (solutions, nodes). Stops after `limit` solutions or `node_cap` nodes
     (then the second value is None: undecided)."""
     arrows = arrows or {}
     blocked = set(blocked)
+    straight = set(straights)
     n = rows * cols
     active = n - len(blocked)
     adj, partner = graph(rows, cols, walls, blocked, tunnels)
@@ -118,6 +122,11 @@ def solve(rows, cols, clues, walls=(), blocked=(), arrows=None, tunnels=(), limi
         return count != remaining
 
     def moves(head: int, prev: int | None) -> list[int]:
+        if head in straight and prev is not None:
+            target = head + (head - prev)
+            if direction_of(cols, head, target) is None or target not in adj[head]:
+                return []
+            return [target]
         if head in arrows:
             target = step(cols, head, arrows[head])
             return [target] if 0 <= target < n and target in adj[head] else []
@@ -183,6 +192,12 @@ def valid_solution(p: MechPuzzle) -> list[str]:
         ia, ib = p.solution.index(a), p.solution.index(b)
         if abs(ia - ib) != 1:
             errs.append(f"tunnel {a}-{b} not crossed")
+    for cell in p.straights:
+        i = p.solution.index(cell)
+        if i == 0 or i == len(p.solution) - 1:
+            errs.append(f"button {cell} on an end of the line")
+        elif p.solution[i] - p.solution[i - 1] != p.solution[i + 1] - p.solution[i]:
+            errs.append(f"line turns on button {cell}")
     seen = [p.clues[x] for x in p.solution if x in p.clues]
     if seen != list(range(1, len(p.clues) + 1)):
         errs.append("numbers not 1..K along the solution")
@@ -292,18 +307,22 @@ def scatter(rows, cols, count, rng, avoid=frozenset(), min_gap=2):
 
 # --- Puzzles -------------------------------------------------------------------
 
-# name: (rows, cols, start clues, min clues, max walls, wall %, thimbles, tunnels, ribbons)
+# name: (rows, cols, start clues, min clues, max walls, wall %, thimbles, tunnels, ribbons, buttons)
 MECH_TIERS = {
     # First three levels of a new piece: small, the piece is the point.
-    "teach_thimble": (5, 5, 7, 5, 0, 0, 2, 0, 0),
-    "teach_ribbon": (5, 5, 7, 4, 0, 0, 0, 0, 3),
-    "teach_tunnel": (5, 5, 7, 5, 0, 0, 0, 1, 0),
+    "teach_thimble": (5, 5, 7, 5, 0, 0, 2, 0, 0, 0),
+    "teach_ribbon": (5, 5, 7, 4, 0, 0, 0, 0, 3, 0),
+    "teach_button": (5, 5, 7, 4, 0, 0, 0, 0, 0, 3),
+    "teach_tunnel": (5, 5, 7, 5, 0, 0, 0, 1, 0, 0),
     # Mixed into a chapter's regular levels.
-    "thimble": (7, 7, 11, 7, 2, 30, 3, 0, 0),
-    "ribbon": (7, 7, 11, 6, 1, 30, 0, 0, 4),
-    "tunnel": (7, 7, 11, 7, 2, 30, 0, 1, 0),
+    "thimble": (7, 7, 11, 7, 2, 30, 3, 0, 0, 0),
+    "ribbon": (7, 7, 11, 6, 1, 30, 0, 0, 4, 0),
+    "button": (7, 7, 11, 6, 1, 30, 0, 0, 0, 4),
+    "tunnel": (7, 7, 11, 7, 2, 30, 0, 1, 0, 0),
+    # Later chapters: two learned pieces on one board.
+    "mixed": (7, 7, 11, 6, 2, 40, 2, 0, 2, 2),
     # The every-30th "very hard" patch: big, few buttons, a little of everything learned.
-    "veryhard": (8, 8, 10, 5, 6, 60, 2, 1, 2),
+    "veryhard": (8, 8, 10, 5, 6, 60, 2, 1, 2, 2),
 }
 
 
@@ -317,8 +336,21 @@ def parity_ok(rows: int, cols: int, blocked, tunnels) -> bool:
     return abs(black - white) <= 1
 
 
-def generate_mech(seed: int, tier: str) -> MechPuzzle:
-    rows, cols, start_clues, min_clues, max_walls, wall_pct, n_thimbles, n_tunnels, n_ribbons = MECH_TIERS[tier]
+PIECES = ("thimble", "ribbon", "button", "tunnel")
+
+
+def generate_mech(seed: int, tier: str, learned=PIECES) -> MechPuzzle:
+    """`learned`: the pieces the player has met so far. Others are left out (for the
+    mixed and very hard tiers, which use a little of everything learned)."""
+    rows, cols, start_clues, min_clues, max_walls, wall_pct, n_thimbles, n_tunnels, n_ribbons, n_buttons = MECH_TIERS[tier]
+    if "thimble" not in learned:
+        n_thimbles = 0
+    if "tunnel" not in learned:
+        n_tunnels = 0
+    if "ribbon" not in learned:
+        n_ribbons = 0
+    if "button" not in learned:
+        n_buttons = 0
     rng = SplitMix64(seed)
     for _attempt in range(40):
         blocked = scatter(rows, cols, n_thimbles, rng, min_gap=3)
@@ -350,18 +382,34 @@ def generate_mech(seed: int, tier: str) -> MechPuzzle:
         i = candidates.pop(rng.below(len(candidates)))
         arrows[path[i]] = direction_of(cols, path[i], path[i + 1])
         candidates = [j for j in candidates if abs(j - i) > 3]
-    # Buttons: ends plus random interior positions, then make the solution unique.
-    interior = [i for i in range(1, n_open - 1) if path[i] not in partner]
+    # Two-hole buttons: where the line runs straight through three holes in a row.
+    straights: set[int] = set()
+    straight_ok = [i for i in range(1, n_open - 1)
+                   if path[i] not in partner and path[i] not in arrows
+                   and path[i - 1] not in partner and path[i + 1] not in partner
+                   and path[i] - path[i - 1] == path[i + 1] - path[i]]
+    for _ in range(n_buttons):
+        if not straight_ok:
+            break
+        i = straight_ok.pop(rng.below(len(straight_ok)))
+        straights.add(path[i])
+        straight_ok = [j for j in straight_ok if abs(j - i) > 3]
+    # Numbered buttons: ends plus random interior positions, then make the solution unique.
+    def numberable(cell: int) -> bool:
+        # A numbered button never sits on a piece: the piece must stay visible.
+        return cell not in partner and cell not in arrows and cell not in straights
+
+    interior = [i for i in range(1, n_open - 1) if numberable(path[i])]
     picks = set()
     while len(picks) < min(start_clues - 2, len(interior)):
         picks.add(interior[rng.below(len(interior))])
     marked = {path[0], path[-1]} | {path[i] for i in picks}
     walls: set[tuple[int, int]] = set()
     for _ in range(500):
-        sols, nodes = solve(rows, cols, renumber(path, marked), walls, blocked, arrows, tunnels, 2)
+        sols, nodes = solve(rows, cols, renumber(path, marked), walls, blocked, arrows, tunnels, straights, 2)
         if nodes is None:
             # Too open to decide: one more button near the middle of the line.
-            free = [c for c in path if c not in marked and c not in partner]
+            free = [c for c in path if c not in marked and numberable(c)]
             marked.add(free[len(free) // 2])
             continue
         alt = next((s for s in sols if s != path), None)
@@ -370,16 +418,23 @@ def generate_mech(seed: int, tier: str) -> MechPuzzle:
         d = next(i for i in range(len(path)) if alt[i] != path[i])
         prev = alt[d - 1]
         plain = partner.get(prev) != alt[d] and direction_of(cols, prev, alt[d]) is not None
-        if plain and n_ribbons and prev not in arrows and prev not in partner and rng.below(100) < 40:
+        i_prev = d - 1
+        if (n_buttons and 0 < i_prev < n_open - 1 and prev not in straights and prev not in arrows
+                and prev not in marked
+                and prev not in partner and path[i_prev + 1] - prev == prev - path[i_prev - 1]
+                and path[i_prev - 1] not in partner and path[i_prev + 1] not in partner and rng.below(100) < 40):
+            straights.add(prev)
+        elif (plain and n_ribbons and prev not in arrows and prev not in straights and prev not in partner
+              and prev not in marked and rng.below(100) < 40):
             arrows[prev] = direction_of(cols, prev, path[d])
         elif plain and len(walls) < max_walls and rng.below(100) < wall_pct:
             walls.add(edge(prev, alt[d]))
-        elif path[d] not in marked and path[d] not in partner:
+        elif path[d] not in marked and numberable(path[d]):
             marked.add(path[d])
-        elif alt[d] not in partner:
+        elif alt[d] not in marked and numberable(alt[d]):
             marked.add(alt[d])
         else:
-            marked.add(next(c for c in path[d:] if c not in marked and c not in partner))
+            marked.add(next(c for c in path[d:] if c not in marked and numberable(c)))
     # Thin out interior buttons while the solution stays unique.
     order = [c for c in path[1:-1] if c in marked]
     for i in range(len(order)):
@@ -389,14 +444,16 @@ def generate_mech(seed: int, tier: str) -> MechPuzzle:
         if len(marked) <= min_clues:
             break
         marked.discard(cell)
-        sols, nodes = solve(rows, cols, renumber(path, marked), walls, blocked, arrows, tunnels, 2)
+        sols, nodes = solve(rows, cols, renumber(path, marked), walls, blocked, arrows, tunnels, straights, 2)
         if nodes is None or len(sols) != 1:
             marked.add(cell)
     clues = renumber(path, marked)
-    sols, nodes = solve(rows, cols, clues, walls, blocked, arrows, tunnels, 2)
+    sols, nodes = solve(rows, cols, clues, walls, blocked, arrows, tunnels, straights, 2)
     assert nodes is not None and len(sols) == 1 and sols[0] == path, (tier, seed)
-    p = MechPuzzle(rows, cols, clues, sorted(walls), sorted(blocked), arrows, [tuple(t) for t in tunnels], path, nodes)
+    p = MechPuzzle(rows, cols, clues, sorted(walls), sorted(blocked), arrows, [tuple(t) for t in tunnels],
+                   sorted(straights), path, nodes)
     assert not valid_solution(p), valid_solution(p)
+    assert not (set(p.clues) & (set(p.arrows) | set(p.straights) | set(partner))), "number on a piece"
     return p
 
 
@@ -416,4 +473,6 @@ def encode(p: MechPuzzle, extra: dict) -> dict:
         out["ribbons"] = [[cell, d] for cell, d in sorted(p.arrows.items())]
     if p.tunnels:
         out["tunnels"] = [list(t) for t in p.tunnels]
+    if p.straights:
+        out["straights"] = p.straights
     return out

@@ -34,11 +34,40 @@ struct PathBoard {
     }
 
     var isSolved: Bool {
-        path.count == puzzle.cellCount && head == puzzle.endCell
+        path.count == puzzle.openCount && head == puzzle.endCell
     }
 
     var filledFraction: Double {
-        Double(path.count) / Double(puzzle.cellCount)
+        Double(path.count) / Double(max(1, puzzle.openCount))
+    }
+
+    /// Where the head must go next, if a piece decides it (1.4): a ribbon points the
+    /// way, a two-hole button keeps the line straight, a needle hole pulls it through
+    /// to its partner. `nil`: free choice. `.some(nil)`: nowhere (the piece is blocked).
+    var forcedNext: Int?? {
+        let h = head
+        let prev = path.count >= 2 ? path[path.count - 2] : nil
+        if let partner = puzzle.tunnels[h], prev != partner {
+            return .some(partner)
+        }
+        if let dir = puzzle.ribbons[h] {
+            return .some(puzzle.cell(from: h, toward: dir))
+        }
+        if puzzle.straights.contains(h), let prev, puzzle.adjacent(prev, h) {
+            let dr = puzzle.row(of: h) - puzzle.row(of: prev)
+            let dc = puzzle.col(of: h) - puzzle.col(of: prev)
+            let r = puzzle.row(of: h) + dr
+            let c = puzzle.col(of: h) + dc
+            return .some(puzzle.contains(row: r, col: c) ? puzzle.cell(row: r, col: c) : nil)
+        }
+        return nil
+    }
+
+    /// The pieces allow a step from the head to `cell`.
+    private func piecesAllow(_ cell: Int) -> Bool {
+        if case .some(let target) = forcedNext { return target == cell }
+        // A needle hole's partner is reached only through the tunnel.
+        return true
     }
 
     func contains(_ cell: Int) -> Bool {
@@ -52,16 +81,18 @@ struct PathBoard {
     /// True when the head may legally step onto `cell` right now.
     func canEnter(_ cell: Int) -> Bool {
         guard cell >= 0, cell < puzzle.cellCount, !onPath[cell], !isSolved else { return false }
-        guard puzzle.canStep(from: head, to: cell) else { return false }
+        guard puzzle.canStep(from: head, to: cell), piecesAllow(cell) else { return false }
         if let k = puzzle.numbers[cell], k != reachedNumber + 1 { return false }
-        if cell == puzzle.endCell && path.count + 1 != puzzle.cellCount { return false }
+        if cell == puzzle.endCell && path.count + 1 != puzzle.openCount { return false }
         return true
     }
 
     /// The yarn is stuck: not finished and no legal cell next to the head.
     var isTangled: Bool {
         guard !isSolved else { return false }
-        return !puzzle.neighbours(of: head).contains(where: { canEnter($0) })
+        var options = puzzle.neighbours(of: head)
+        if let partner = puzzle.tunnels[head] { options.append(partner) }
+        return !options.contains(where: { canEnter($0) })
     }
 
     /// Index in `path` of the last numbered cell before the head (the head itself excluded).
@@ -88,6 +119,8 @@ struct PathBoard {
         reset()
         guard saved.first == puzzle.startCell else { return }
         for cell in saved.dropFirst() {
+            // A needle hole already pulled the line through to this cell.
+            if cell == head { continue }
             let step = move(to: cell)
             if step == .ignored || step == .blocked || step == .retracted { break }
         }
@@ -121,18 +154,29 @@ struct PathBoard {
         if onPath[cell] {
             guard let i = index(of: cell) else { return .ignored }
             truncate(keeping: i + 1)
+            trimHalfTunnel()
             return .retracted
         }
         guard !isSolved else { return .ignored }
         guard puzzle.canStep(from: head, to: cell) else { return .ignored }
+        guard piecesAllow(cell) else { return .blocked }
         if let k = puzzle.numbers[cell], k != reachedNumber + 1 {
             return .blocked
         }
-        if cell == puzzle.endCell && path.count + 1 != puzzle.cellCount {
+        if cell == puzzle.endCell && path.count + 1 != puzzle.openCount {
             return .blocked
         }
         path.append(cell)
         onPath[cell] = true
+        // Into a needle hole: the yarn comes straight out of its partner.
+        if let partner = puzzle.tunnels[cell], !onPath[partner] {
+            let fromPartner = path.count >= 2 && path[path.count - 2] == partner
+            if !fromPartner && (partner != puzzle.endCell || path.count + 1 == puzzle.openCount)
+                && puzzle.numbers[partner] == nil {
+                path.append(partner)
+                onPath[partner] = true
+            }
+        }
         if isSolved { return .solved }
         if let k = puzzle.numbers[cell] { return .reachedNumber(k) }
         return .extended
@@ -148,6 +192,14 @@ struct PathBoard {
     }
 
     mutating func undo() {
+        truncate(keeping: path.count - 1)
+        trimHalfTunnel()
+    }
+
+    /// A line never stops inside a tunnel: if the head is a needle hole whose partner
+    /// is not right behind it, that hole goes too.
+    private mutating func trimHalfTunnel() {
+        guard path.count >= 2, let partner = puzzle.tunnels[head], path[path.count - 2] != partner else { return }
         truncate(keeping: path.count - 1)
     }
 
@@ -175,6 +227,13 @@ struct PathBoard {
             path.append(next)
             onPath[next] = true
             added.append(next)
+        }
+        // A hint never leaves the yarn halfway through a tunnel.
+        if let partner = puzzle.tunnels[head], !onPath[partner], path.count < puzzle.solution.count,
+           puzzle.solution[path.count] == partner {
+            path.append(partner)
+            onPath[partner] = true
+            added.append(partner)
         }
         return added
     }
