@@ -77,4 +77,12 @@ final class PieceTests: XCTestCase {
         XCTAssertTrue(LevelKind.veryhard.isBoss)
         XCTAssertFalse(LevelKind.teach.isBoss)
     }
+
+    /// The teaching hand pops from one needle hole to the other instead of sliding across.
+    @MainActor
+    func testHandHopsOverNeedleHoles() {
+        let points = [CGPoint(x: 0, y: 0), CGPoint(x: 1, y: 0), CGPoint(x: 5, y: 5), CGPoint(x: 6, y: 5)]
+        XCTAssertEqual(TutorialHand.point(along: points, at: 0.5, jumps: [2]), CGPoint(x: 1, y: 0))
+        XCTAssertEqual(TutorialHand.point(along: points, at: 0.75, jumps: [2]), CGPoint(x: 5.5, y: 5))
+    }
 }

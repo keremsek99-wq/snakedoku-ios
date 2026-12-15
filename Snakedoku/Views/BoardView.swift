@@ -54,7 +54,10 @@ struct BoardView: View, Animatable {
                         TutorialHand(points: pieceGuide.map { cell in
                             CGPoint(x: (CGFloat(puzzle.col(of: cell)) + 0.5) * unit,
                                     y: (CGFloat(puzzle.row(of: cell)) + 0.5) * unit)
-                        }, unit: unit, color: Theme.buttonDark)
+                        }, unit: unit, color: Theme.buttonDark,
+                                     jumps: Set(pieceGuide.indices.dropFirst().filter {
+                                         !puzzle.adjacent(pieceGuide[$0 - 1], pieceGuide[$0])
+                                     }))
                         .frame(width: width, height: height)
                         .allowsHitTesting(false)
                     }
@@ -131,26 +134,46 @@ struct TutorialHand: View {
     let points: [CGPoint]
     let unit: CGFloat
     let color: Color
+    /// Indices `i` where the step from `points[i - 1]` to `points[i]` is a needle-hole
+    /// jump: no thread is drawn across it and the hand pops straight over.
+    var jumps: Set<Int> = []
 
     private let cycle = 2.8
 
     var body: some View {
+        // Screenshots hold the hand three quarters of the way along, so CI shots are stable.
+        let pinned = Ads.screenshotMode
         TimelineView(.animation) { timeline in
-            let phase = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: cycle)
+            let phase = pinned
+                ? 1.7 : timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: cycle)
             let travel = min(1, max(0, (phase - 0.4) / 1.7))
             let fade = phase < 0.3 ? phase / 0.3 : (phase > cycle - 0.4 ? max(0, (cycle - phase) / 0.4) : 1)
-            let tip = TutorialHand.point(along: points, at: travel)
+            let tip = TutorialHand.point(along: points, at: travel, jumps: jumps)
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
                     guard points.count > 1 else { return }
                     var ghost = Path()
                     ghost.move(to: points[0])
-                    for p in points.dropFirst() { ghost.addLine(to: p) }
+                    for (i, p) in points.enumerated().dropFirst() {
+                        if jumps.contains(i) { ghost.move(to: p) } else { ghost.addLine(to: p) }
+                    }
                     context.stroke(ghost, with: .color(color.opacity(0.35)),
                                    style: StrokeStyle(lineWidth: unit * 0.18, lineCap: .round, lineJoin: .round,
                                                       dash: [unit * 0.12, unit * 0.16]))
                     context.stroke(ghost.trimmedPath(from: 0, to: CGFloat(travel)), with: .color(color.opacity(0.55)),
                                    style: StrokeStyle(lineWidth: unit * 0.32, lineCap: .round, lineJoin: .round))
+                    // A jump shows as a light arc between the two needle holes.
+                    for i in jumps where i > 0 && i < points.count {
+                        let a = points[i - 1], b = points[i]
+                        var arc = Path()
+                        arc.move(to: a)
+                        let mid = CGPoint(x: (a.x + b.x) / 2 - (b.y - a.y) * 0.25,
+                                          y: (a.y + b.y) / 2 + (b.x - a.x) * 0.25)
+                        arc.addQuadCurve(to: b, control: mid)
+                        context.stroke(arc, with: .color(color.opacity(0.3)),
+                                       style: StrokeStyle(lineWidth: unit * 0.06, lineCap: .round,
+                                                          dash: [unit * 0.05, unit * 0.1]))
+                    }
                 }
                 Image(systemName: "hand.point.up.left.fill")
                     .font(.system(size: unit * 0.62))
@@ -165,12 +188,12 @@ struct TutorialHand: View {
     }
 
     /// Point at fraction `t` (0...1) of the polyline's length.
-    static func point(along points: [CGPoint], at t: Double) -> CGPoint {
+    static func point(along points: [CGPoint], at t: Double, jumps: Set<Int> = []) -> CGPoint {
         guard let first = points.first else { return .zero }
         guard points.count > 1 else { return first }
         var lengths: [CGFloat] = []
         for i in 1..<points.count {
-            lengths.append(hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y))
+            lengths.append(jumps.contains(i) ? 0 : hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y))
         }
         var remaining = CGFloat(max(0, min(1, t))) * lengths.reduce(0, +)
         for i in 1..<points.count {
