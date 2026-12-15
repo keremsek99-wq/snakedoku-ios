@@ -146,9 +146,12 @@ struct RoundControl<Icon: View>: View {
                 .overlay(Circle().stroke(Theme.grid, lineWidth: 2))
                 .overlay(alignment: .topTrailing) {
                     if let badge {
+                        // Counts up when needles arrive (1.3.1).
                         Text(badge)
                             .font(Theme.ui(13, .heavy))
                             .foregroundStyle(.white)
+                            .contentTransition(.numericText())
+                            .animation(.spring(response: 0.5, dampingFraction: 0.7), value: badge)
                             .padding(.horizontal, 6)
                             .frame(minWidth: 22, minHeight: 22)
                             .background(Theme.sewn, in: Capsule())

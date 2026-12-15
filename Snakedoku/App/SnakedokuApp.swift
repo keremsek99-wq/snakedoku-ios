@@ -2,25 +2,44 @@ import SwiftUI
 
 @main
 struct SnakedokuApp: App {
-    @StateObject private var progress = SnakedokuApp.makeProgress()
+    @StateObject private var progress: ProgressStore
     @Environment(\.scenePhase) private var scenePhase
+    private let firstRoutes: [Route]
 
     init() {
+        let store = SnakedokuApp.makeProgress()
+        _progress = StateObject(wrappedValue: store)
+        if !Ads.screenshotMode { PlaySession.coldLaunch(levelsSolved: store.data.levelsSolved) }
+        // 1.3.1: a new player opens straight into level 1. No menu, no prologue first.
+        let debug = SnakedokuApp.debugRoutes()
+        if debug.isEmpty && !Ads.screenshotMode && store.data.levelsSolved == 0 && !store.data.seenPrologue {
+            firstRoutes = [.level(store.data.level)]
+        } else {
+            firstRoutes = debug
+        }
         Analytics.start()
+        RemoteConfig.refresh()
         NotificationRouter.shared.install()
+        Ads.shared.attach(store)
     }
 
     var body: some Scene {
         WindowGroup {
-            HomeView(initialRoutes: SnakedokuApp.debugRoutes(), prologue: SnakedokuApp.debugPrologue(),
+            HomeView(initialRoutes: firstRoutes, prologue: SnakedokuApp.debugPrologue(),
                      settings: SnakedokuApp.debugSettings())
                 .environmentObject(progress)
                 .preferredColorScheme(.light)
                 .onChange(of: scenePhase) { _, phase in
                     // Reminders always count from the last visit.
-                    if phase == .background { Reminders.reschedule(progress) }
-                    // A launch that asked before the app was active retries once it is.
-                    if phase == .active { Ads.shared.prepareIfNeeded() }
+                    if phase == .background {
+                        Reminders.reschedule(progress)
+                        PlaySession.wentToBackground()
+                    }
+                    if phase == .active {
+                        PlaySession.becameActive()
+                        // A launch that asked before the app was active retries once it is.
+                        Ads.shared.prepareIfNeeded()
+                    }
                 }
         }
     }
@@ -103,6 +122,8 @@ struct SnakedokuApp: App {
         case "noads": return [.noAds]
         case "memory": return [.scene(level, .memory)]
         case "midway": return [.scene(level, .midway)]
+        case "firstlaunch": return [.level(1)]
+        case "reward": return [.scene(level, .reward)]
         case "dailydone": return [.dailyScene(PackStore.dayKey(Date()), .patch)]
         case "latedaily": return [.daily(PackStore.dayKey(Date().addingTimeInterval(-7 * 86_400)))]
         case "latedone": return [.dailyScene(PackStore.dayKey(Date().addingTimeInterval(-7 * 86_400)), .patch)]

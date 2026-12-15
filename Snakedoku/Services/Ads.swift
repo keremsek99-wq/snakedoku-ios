@@ -5,11 +5,13 @@ import AppTrackingTransparency
 import UserMessagingPlatform
 
 /// Google AdMob: consent first (UMP, shown where the law asks for it), then the
-/// iOS tracking prompt, then the SDK. The prompt is requested on first launch,
-/// once the app is active, and the SDK does not start until that decision is in.
+/// iOS tracking prompt, then the SDK. The SDK does not start until that decision is in.
+/// 1.3.1: nothing is asked in the player's first session (`PlaySession`). From the
+/// second session the questions come when ads are actually near: the player has
+/// reached the level before the first interstitial, or taps "watch an ad".
 /// Allow uses personalized ads. Don't Allow uses non-personalized ads only.
-/// Rewarded ads for a fresh spool or needles; interstitials after a solved level,
-/// before its patch card (rules in `AdPolicy`).
+/// Rewarded ads for needles; interstitials after the patch card, on Next
+/// (rules in `AdPolicy`).
 /// This is the only file that imports the Google SDKs.
 @MainActor
 final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
@@ -46,6 +48,22 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     private var rewardEarned = false
     private var onRewardedDone: ((RewardedResult) -> Void)?
     private var onInterstitialDone: (() -> Void)?
+    /// The player's furthest level, for when the questions may come.
+    private weak var progress: ProgressStore?
+    /// The player tapped "watch an ad" this launch.
+    private var adRequestedByPlayer = false
+
+    func attach(_ progress: ProgressStore) {
+        self.progress = progress
+    }
+
+    /// Whether the consent form and tracking prompt may be shown now.
+    var mayAsk: Bool {
+        guard !PlaySession.isFirst else { return false }
+        if adRequestedByPlayer { return true }
+        let reached = progress?.data.level ?? 1
+        return reached >= AdPolicy.firstInterstitialLevel - 1
+    }
 
     private override init() {
         super.init()
@@ -73,6 +91,14 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt"
     }
 
+    static var isTestBuild: Bool {
+        #if DEBUG
+        return true
+        #else
+        return isTestFlight
+        #endif
+    }
+
     /// Ads are on when ad unit IDs are configured.
     var configured: Bool { !rewardedUnit.isEmpty }
 
@@ -97,7 +123,7 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     /// Asks for consent (where needed) and tracking once the app is active, then loads ads.
     /// Safe to call again: a prompt that could not be shown is retried, and a started SDK is left alone.
     func prepareIfNeeded() {
-        guard configured, !started, !preparing, !Ads.screenshotMode, !Ads.runningTests else { return }
+        guard configured, !started, !preparing, !Ads.screenshotMode, !Ads.runningTests, mayAsk else { return }
         preparing = true
         Task { await self.prepare() }
     }
@@ -144,6 +170,19 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         }
     }
 
+    /// The player chose a rewarded ad: from the second session on, the questions may come now.
+    /// Returns false in the first session, where the caller gives the reward without an ad.
+    @discardableResult
+    func playerWantsRewarded() -> Bool {
+        guard !PlaySession.isFirst else { return false }
+        adRequestedByPlayer = true
+        prepareIfNeeded()
+        return true
+    }
+
+    /// Whether the SDK is running (a decision was made and ads can load).
+    var isStarted: Bool { started }
+
     /// Called whenever a level opens: loads an interstitial only when one can come
     /// soon, and swaps out ads that have sat in memory for too long.
     func levelOpened(_ level: Int, noAds: Bool) {
@@ -180,6 +219,10 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         started = true
         // A cozy game for every age: only G-rated ads (1.3). Costs some fill, keeps the tone.
         MobileAds.shared.requestConfiguration.maxAdContentRating = .general
+        // Debug and TestFlight builds: the team's devices are AdMob test devices.
+        if Ads.isTestBuild {
+            MobileAds.shared.requestConfiguration.testDeviceIdentifiers = AdTestDevices.identifiers
+        }
         applyPersonalization()
         MobileAds.shared.start()
         Task {
@@ -353,4 +396,12 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         while let presented = top?.presentedViewController { top = presented }
         return top
     }
+}
+
+/// AdMob test device IDs (hashed IDs from the SDK's console log, one per team device).
+/// Used in Debug and TestFlight builds only. Simulators are always test devices.
+enum AdTestDevices {
+    static let identifiers: [String] = [
+        // Added when Kerem sends them.
+    ]
 }

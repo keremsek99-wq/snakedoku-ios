@@ -1,0 +1,45 @@
+# Purl ölçüm notu (1.3.1)
+
+TelemetryDeck'e giden oyun olayları. Kişisel veri yok; kullanıcı kimliği cihazda ve TelemetryDeck'te iki kez hash'leniyor. Debug build'ler test sinyali olarak işaretli; dashboard'da "Test Mode" kapalıyken görünmez.
+
+## Olaylar
+
+| Olay | Ne zaman | Parametreler |
+|---|---|---|
+| `level_start` | Seviye açılınca (her seviye, örnekleme yok) | `level`, `tier` |
+| `level_complete` | Son delik dikilince | `level`, `seconds`, `moves`, `needles`, `tangles`, `flawless` |
+| `level_fail` | Düğüm (çıkmaz, makara gider). Purl'de "oyun bitti" yok | `level` (günlükte `daily`), `spoolsLeft` |
+| `level_restart` | Baştan başla düğmesi | `level`, `holes` |
+| `hint_used` | İğne kullanıldı | `level`, `needlesLeft` |
+| `needle_balance_zero` | Son iğne kullanıldı | `level` |
+| `ad_interstitial_shown` | Yama kartından sonra, Next'te geçiş reklamı | `level` |
+| `ad_rewarded_completed` | Ödüllü reklam bitti ya da ödül reklamsız verildi | `reward`, `free` |
+| `offer_shown` | Teklif göründü | `offer` (`noads`, `needle_box`), `source` |
+| `purchase` | Satın alma adımı | `step` (`tapped`, `bought`, `failed`, `restored`, `notFound`), `product` |
+
+Yardımcı olaylar: `ad_interstitial_unavailable`, `ad_rewarded_skipped`, `Needle.freeBox`, `Board.undo`, `Daily.*`, `Chapter.completed`, `Memory.viewed`, `Collection.*`, `Badge.*`, `Reminder.answered`, `DeepLink.opened`.
+
+## D1 / D7 nasıl okunur
+
+- **Kohort:** bir gün içinde ilk kez `level_start` gönderen kullanıcılar (= o gün kuranlar).
+- **D1:** bu kullanıcılardan ertesi takvim günü herhangi bir olay gönderenlerin oranı. **D7:** 7. gün.
+- TelemetryDeck'in hazır retention görünümü planda varsa onu kullan. Yoksa aynı tanımla iki sorgu: gün X'te ilk kez görülen kullanıcı sayısı, bunların X+1 ve X+7'de tekrar görülenleri.
+- **Küçük örnek uyarısı:** kohort 100 kişinin altındayken D1'deki ±10 puanlık oynama gürültüdür. Günlük değil haftalık kohort oku. İç çevreden (TR, test cihazları) gelenleri ayrı tut.
+
+## Son oynanan seviye dağılımı (oyuncular nerede bırakıyor)
+
+1. Son 7 gündür hiç olay göndermeyen kullanıcıları al.
+2. Her biri için en yüksek `level_start.level` = bıraktığı seviye.
+3. Seviye aralığına göre histogram: 1–3, 4–10, 11–24, 25–48, 49–100, 101–200, 200+.
+4. Okuma: bir aralıkta yığılma = duvar. O aralıkta `level_fail`, `level_restart` ve `hint_used` oranına bak. Yığılma 11–24'teyse ilk geçiş reklamının etkisini de kontrol et (`ad_interstitial_shown` ilk 11. seviyede).
+
+## Eşikleri değiştirmek (remote config)
+
+`config/remote.json` main dalından okunur. Değişiklik sadece PR ile yapılır. Uygulama her açılışta dosyayı çeker, son geçerli dosyayı saklar ve değerleri güvenli aralıkta tutar:
+
+| Anahtar | Varsayılan | Aralık |
+|---|---|---|
+| `firstInterstitialLevel` | 11 | 11–200 (ilk 10 seviyede asla reklam yok) |
+| `interstitialMinSeconds` | 90 | 60–900 |
+| `interstitialMinLevels` | 3 | 2–20 |
+| `noAdsOfferAfter` | 3 | 1–30 |

@@ -36,55 +36,58 @@ enum Analytics {
 
 /// Signal names and parameters in one place, so the dashboard queries stay stable.
 ///
-/// Budget: TelemetryDeck's free plan counts every event, so the chatty per-level
-/// events (start, finish, tangle, needle, undo) go out for the first 100 levels, where
-/// the onboarding funnel and the early difficulty curve live, and for every 10th level
-/// after that. Rare, decisive
-/// events (out of spools, empty needle box, daily, chapter, purchase) always go out.
+/// 1.3.1 event set (snake_case, every level, no sampling: at today's volume the
+/// free plan has room, and D1/D7 and "last level played" need every level):
+/// level_start, level_complete, level_fail, level_restart, hint_used,
+/// needle_balance_zero, ad_interstitial_shown, ad_rewarded_completed, offer_shown,
+/// purchase. How to read them: docs/analytics.md.
+/// `level` is the level number, or "daily" for the daily patch.
 @MainActor
 enum Track {
-    nonisolated static let funnelLevels = 100
-
-    nonisolated static func sampled(_ level: Int) -> Bool {
-        level <= funnelLevels || level % 10 == 0
+    private static func levelName(_ level: Int?) -> String {
+        level.map(String.init) ?? "daily"
     }
 
     static func levelStarted(_ level: Int, tier: String) {
-        guard sampled(level) else { return }
-        Analytics.signal("Level.started", ["level": "\(level)", "tier": tier])
+        Analytics.signal("level_start", ["level": "\(level)", "tier": tier])
     }
 
-    /// flawless: finished with all three spools (gold stitch).
-    static func levelCompleted(_ level: Int, seconds: Int, needles: Int, tangles: Int, flawless: Bool) {
-        guard sampled(level) else { return }
-        Analytics.signal("Level.completed", ["level": "\(level)", "seconds": "\(seconds)",
-                                             "needles": "\(needles)", "tangles": "\(tangles)",
-                                             "flawless": flawless ? "yes" : "no"])
+    /// seconds: start to last hole · moves: finished drags and cuts · needles: hints used ·
+    /// flawless: all three spools kept (gold stitch).
+    static func levelCompleted(_ level: Int, seconds: Int, moves: Int, needles: Int, tangles: Int, flawless: Bool) {
+        Analytics.signal("level_complete", ["level": "\(level)", "seconds": "\(seconds)", "moves": "\(moves)",
+                                            "needles": "\(needles)", "tangles": "\(tangles)",
+                                            "flawless": flawless ? "yes" : "no"])
     }
 
-    /// Daily tangles are left out; the daily's needle count travels with Daily.completed.
-    static func tangled(level: Int?, spoolsLeft: Int) {
-        guard let level, sampled(level) else { return }
-        Analytics.signal("Level.tangled", ["level": "\(level)", "spoolsLeft": "\(spoolsLeft)"])
+    /// Purl has no game over: a fail is a tangle (a dead end that costs a spool).
+    static func levelFail(level: Int?, spoolsLeft: Int) {
+        Analytics.signal("level_fail", ["level": levelName(level), "spoolsLeft": "\(spoolsLeft)"])
+    }
+
+    /// holes: how long the line was when the player started over.
+    static func levelRestart(level: Int?, holes: Int) {
+        Analytics.signal("level_restart", ["level": levelName(level), "holes": "\(holes)"])
+    }
+
+    static func hintUsed(level: Int?, needlesLeft: Int) {
+        Analytics.signal("hint_used", ["level": levelName(level), "needlesLeft": "\(needlesLeft)"])
+    }
+
+    /// The last needle was just used.
+    static func needleBalanceZero(level: Int?) {
+        Analytics.signal("needle_balance_zero", ["level": levelName(level)])
     }
 
     /// holes: change in line length. Negative: Undo took back a drag or a hint;
     /// positive: it brought back a line that was cut or restarted.
     static func undo(level: Int?, holes: Int) {
-        guard let level, sampled(level) else { return }
+        guard let level else { return }
         Analytics.signal("Board.undo", ["level": "\(level)", "holes": "\(holes)"])
     }
 
-    static func needleUsed(level: Int?) {
-        guard let level, sampled(level) else { return }
-        Analytics.signal("Needle.used", ["level": "\(level)"])
-    }
-
-    static func needleBoxEmpty(level: Int?) {
-        Analytics.signal("Needle.boxEmpty", ["level": level.map(String.init) ?? "daily"])
-    }
-
-    /// A No Ads owner opened a needle box without an ad. left: free boxes still open today.
+    /// A No Ads owner (or a first-session player) opened a needle box without an ad.
+    /// left: free boxes still open today.
     static func freeNeedleBox(left: Int) {
         Analytics.signal("Needle.freeBox", ["left": "\(left)"])
     }
@@ -106,29 +109,33 @@ enum Track {
         Analytics.signal("Memory.viewed", ["chapter": "\(chapter)", "skipped": skipped ? "true" : "false"])
     }
 
-    /// reward: spool, needles · result: earned, closed, unavailable
+    /// reward: needles · result: earned, free (ads off), closed, unavailable.
+    /// Earned and free go out as ad_rewarded_completed, the rest as ad_rewarded_skipped.
     static func rewardedAd(reward: String, result: String) {
-        Analytics.signal("Ad.rewarded", ["reward": reward, "result": result])
+        if result == "earned" || result == "free" {
+            Analytics.signal("ad_rewarded_completed", ["reward": reward, "free": result == "free" ? "yes" : "no"])
+        } else {
+            Analytics.signal("ad_rewarded_skipped", ["reward": reward, "result": result])
+        }
     }
 
-    /// After a solved level, when the rules allow one. result: shown, unavailable (nothing
-    /// loaded). Sampled like the per-level events.
+    /// After a patch card's Next, when the rules allow one. result: shown, unavailable.
     static func interstitial(level: Int, result: String) {
-        guard sampled(level) else { return }
-        Analytics.signal("Ad.interstitial", ["level": "\(level)", "result": result])
+        if result == "shown" {
+            Analytics.signal("ad_interstitial_shown", ["level": "\(level)"])
+        } else {
+            Analytics.signal("ad_interstitial_unavailable", ["level": "\(level)"])
+        }
     }
 
-    /// step: offered, opened, bought, failed, restored, notFound
-    /// source (opened only): patch, offer, settings
-    /// step: tapped, bought, failed; pack: 10, 30, 80.
-    static func needlePack(_ step: String, pack: String) {
-        Analytics.signal("Purchase.needles", ["step": step, "pack": pack])
+    /// offer: noads, needle_box, needle_offer · source: patch, settings, level, daily, ...
+    static func offerShown(_ offer: String, source: String) {
+        Analytics.signal("offer_shown", ["offer": offer, "source": source])
     }
 
-    static func noAds(_ step: String, source: String? = nil) {
-        var parameters = ["step": step]
-        if let source { parameters["source"] = source }
-        Analytics.signal("Purchase.noAds", parameters)
+    /// step: tapped, bought, failed, restored, notFound · product: noads, needles10/30/80.
+    static func purchase(_ step: String, product: String) {
+        Analytics.signal("purchase", ["step": step, "product": product])
     }
 
     static func collectionOpened(tab: String, owned: Int) {

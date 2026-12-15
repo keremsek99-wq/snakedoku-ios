@@ -163,8 +163,7 @@ struct PatchCompleteView: View {
         }
         .onAppear {
             if isDaily && !late {
-                // Quiet reminders may already be on; this asks for banners once.
-                offerReminder = !Reminders.wasAsked && !Reminders.isOff && !Ads.screenshotMode
+                // 1.3.1: the reminder question lives under the home daily card only.
                 Reminders.reschedule(progress)
             }
             // Once, right after the player's third interstitial; not when a new sewing
@@ -173,7 +172,7 @@ struct PatchCompleteView: View {
                progress.newSewing.isEmpty, NoAdsOffer.isDue {
                 offerNoAds = true
                 NoAdsOffer.markOffered()
-                Track.noAds("offered")
+                Track.offerShown("noads", source: "patch")
             }
             withAnimation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.2)) { landed = true }
         }
@@ -432,9 +431,7 @@ struct ChapterCompleteView: View {
                     ArtView.nine()
                         .frame(width: 84, height: 84)
                     VStack(alignment: .leading, spacing: 6) {
-                        Label("+\(ProgressData.needlesPerChapter) needles", systemImage: "plus.circle.fill")
-                            .font(Theme.ui(15, .heavy))
-                            .foregroundStyle(Theme.sewn)
+                        NeedleRewardBadge(text: "+\(ProgressData.needlesPerChapter) needles")
                         if let yarn = Yarn.earned(by: chapter.number) {
                             HStack(spacing: 6) {
                                 SpoolIcon(full: true, size: 20, yarn: yarn)
@@ -496,9 +493,7 @@ struct SewingRewardCard: View {
                         .foregroundStyle(Theme.ink)
                 }
                 if update.bonusNeedles > 0 {
-                    Text("+\(update.bonusNeedles) needles · set complete")
-                        .font(Theme.ui(12, .bold))
-                        .foregroundStyle(Theme.sewn)
+                    NeedleRewardBadge(text: "+\(update.bonusNeedles) needles · set complete", compact: true)
                 }
             }
             .lineLimit(1)

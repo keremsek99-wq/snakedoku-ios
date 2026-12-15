@@ -8,7 +8,7 @@ enum Session: Hashable {
 
 /// States CI opens straight into for screenshots.
 enum DebugScene: String, Hashable {
-    case tangle, spools, needleBox, patch, chapter, memory, midway
+    case tangle, spools, needleBox, patch, chapter, memory, midway, reward
 }
 
 struct GameView: View {
@@ -39,8 +39,15 @@ struct GameView: View {
     @State private var showCompactPatch = false
     @State private var showTangleTip = false
     @State private var showNoAds = false
-    /// Level 5's panel asks once whether Purl may remind about tomorrow's patch (1.3).
+    /// 1.3: level 5's panel asked about reminders. 1.3.1 moved that ask to the home
+    /// daily card, so this stays false outside old CI scenes.
     @State private var askReminder = false
+    /// Needles that just arrived, shown as a burst over the board (1.3.1).
+    @State private var reward: NeedleReward? = nil
+    /// The prologue, shown once after level 1 (1.3.1).
+    @State private var showPrologue = false
+    /// Finished drags and cuts on this board, for analytics.
+    @State private var moves = 0
     @Environment(\.requestReview) private var requestReview
     @State private var showChapter = false
     @State private var showMemory = false
@@ -169,9 +176,23 @@ struct GameView: View {
                 ChapterCompleteView(chapter: chapter, onContinue: { load(level: chapter.lastLevel + 1) })
                     .transition(.opacity)
             }
+            if let reward {
+                NeedleRewardBurst(reward: reward) {
+                    if self.reward == reward { self.reward = nil }
+                }
+                .id(reward.id)
+                .transition(.opacity)
+            }
         }
         .toolbar(.hidden, for: .navigationBar)
         .sheet(isPresented: $showNoAds) { NoAdsView(source: "patch") }
+        .fullScreenCover(isPresented: $showPrologue) {
+            PrologueView(onDone: {
+                progress.markPrologueSeen()
+                showPrologue = false
+                load(level: levelNumber + 1)
+            })
+        }
         .onAppear {
             ads.gameOnScreen = true
             prepare()
@@ -420,10 +441,14 @@ struct GameView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             let freeLeft = progress.freeBoxesLeft()
-            if store.noAds && freeLeft > 0 {
-                // No Ads owners open the box without an ad, a few times a day.
+            // No Ads owners open the box without an ad, a few times a day. So does a new
+            // player in the first session, where Purl asks nothing (no ad questions yet).
+            if (store.noAds || PlaySession.isFirst) && freeLeft > 0 {
                 Button {
-                    if progress.openFreeBox() { Track.freeNeedleBox(left: freeLeft - 1) }
+                    if progress.openFreeBox() {
+                        Track.freeNeedleBox(left: freeLeft - 1)
+                        celebrate(ProgressData.needlesPerBox)
+                    }
                     withAnimation(.easeInOut(duration: 0.25)) { showNeedleBox = false }
                 } label: {
                     Label("2 needles · free", systemImage: "gift")
@@ -437,6 +462,7 @@ struct GameView: View {
                     watchAd(reward: "needles") {
                         progress.addNeedles(ProgressData.needlesPerBox)
                         withAnimation(.easeInOut(duration: 0.25)) { showNeedleBox = false }
+                        celebrate(ProgressData.needlesPerBox)
                     }
                 } label: {
                     if adReady {
@@ -453,8 +479,9 @@ struct GameView: View {
                         .foregroundStyle(Theme.quiet)
                 }
             }
-            NeedlePacksRow(onBought: {
+            NeedlePacksRow(onBought: { added in
                 withAnimation(.easeInOut(duration: 0.25)) { showNeedleBox = false }
+                celebrate(added)
             })
             .padding(.top, 4)
             Button("Not now") {
@@ -469,6 +496,14 @@ struct GameView: View {
     /// A rewarded ad is ready (or ads are not configured, so the reward is free).
     private var adReady: Bool {
         ads.rewardedReady || !ads.configured || Ads.screenshotMode
+    }
+
+    /// Needles in the box: the burst, a beat after the box card slides away.
+    private func celebrate(_ amount: Int) {
+        guard amount > 0 else { return }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            withAnimation(.easeOut(duration: 0.2)) { reward = NeedleReward(amount: amount) }
+        }
     }
 
     private func watchAd(reward kind: String, _ reward: @escaping () -> Void) {
@@ -549,6 +584,9 @@ struct GameView: View {
             reveal = 1
             mood = .happy
             showMemory = true
+        case .reward:
+            board.applyHint(steps: puzzle.solution.count * 9 / 20)
+            reward = NeedleReward(amount: ProgressData.needlesPerBox)
         }
     }
 
@@ -588,7 +626,10 @@ struct GameView: View {
     private func release() {
         tracking = false
         pendingCut = nil
-        if let start = touchStartLine, start != board.path { remember(start) }
+        if let start = touchStartLine, start != board.path {
+            remember(start)
+            moves += 1
+        }
         touchStartLine = nil
         saveRun()
     }
@@ -688,7 +729,7 @@ struct GameView: View {
         }
         tangles += 1
         progress.recordTangle()
-        Track.tangled(level: isDaily ? nil : levelNumber, spoolsLeft: spools)
+        Track.levelFail(level: isDaily ? nil : levelNumber, spoolsLeft: spools)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
             board.rewindToLastButton()
             hintCells = []
@@ -716,6 +757,7 @@ struct GameView: View {
 
     /// Restart can be undone like any other move.
     private func restart() {
+        Track.levelRestart(level: isDaily ? nil : levelNumber, holes: board.path.count)
         remember(board.path)
         board.reset()
         hintCells = []
@@ -725,11 +767,14 @@ struct GameView: View {
     private func hint() {
         guard !locked else { return }
         guard progress.useNeedle() else {
-            Track.needleBoxEmpty(level: isDaily ? nil : levelNumber)
+            Track.offerShown("needle_box", source: isDaily ? "daily" : "level")
+            // From the second session, the empty box is where the ad questions may come.
+            if !store.noAds && !ads.isStarted { ads.playerWantsRewarded() }
             withAnimation(.easeInOut(duration: 0.3)) { showNeedleBox = true }
             return
         }
-        Track.needleUsed(level: isDaily ? nil : levelNumber)
+        Track.hintUsed(level: isDaily ? nil : levelNumber, needlesLeft: progress.data.needles)
+        if progress.data.needles == 0 { Track.needleBalanceZero(level: isDaily ? nil : levelNumber) }
         hintsUsed += 1
         remember(board.path)
         let added = board.applyHint(steps: 3)
@@ -770,8 +815,8 @@ struct GameView: View {
                 Track.dailyCompleted(seconds: seconds, needles: hintsUsed, streak: progress.streak())
             }
         case .levels:
-            Track.levelCompleted(levelNumber, seconds: seconds, needles: hintsUsed, tangles: tangles,
-                                 flawless: flawless)
+            Track.levelCompleted(levelNumber, seconds: seconds, moves: moves, needles: hintsUsed,
+                                 tangles: tangles, flawless: flawless)
             if progress.recordLevel(levelNumber, hints: hintsUsed, flawless: flawless) {
                 Track.chapterCompleted(chapter.number)
             }
@@ -810,34 +855,25 @@ struct GameView: View {
                 if full {
                     withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { showPatch = true }
                 } else {
-                    askReminder = levelNumber == 5 && !Reminders.wasAsked && !Reminders.isOff
-                        && (!Ads.screenshotMode || UserDefaults.standard.bool(forKey: "reminderAsk"))
                     withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) { showCompactPatch = true }
                 }
                 if askReview { presentReviewAfterWin() }
             }
-            // An interstitial comes here, before the patch card and its Next button, once
-            // the tune has played. Never after a chapter's last patch or a daily.
-            // `askReview` is already false when one will show, so the sheet is never
-            // requested from the post-ad callback.
-            if case .levels = session, !Chapter.isLastPatch(levelNumber) {
-                ads.interstitialThen(level: levelNumber, noAds: store.noAds, showCard)
-            } else {
-                showCard()
-            }
+            // 1.3.1: the patch card always comes first. An interstitial may follow when
+            // the player taps Next (see `next()`), never before the card.
+            showCard()
         }
     }
 
-    /// An interstitial is loaded and the rules would present it for this solve.
+    /// An interstitial is loaded and the rules would present it when this card's Next is tapped.
     private var reviewAdWouldShow: Bool {
         guard case .levels = session, !Chapter.isLastPatch(levelNumber) else { return false }
         return ads.interstitialWouldShow(level: levelNumber, noAds: store.noAds)
     }
 
-    /// The reminder card or the one-time Remove ads offer already owns this screen.
+    /// The one-time Remove ads offer already owns this screen, or it is the first session.
     private var reviewCompetesWithAnotherAsk: Bool {
-        if !isDaily, levelNumber == 5, !Reminders.wasAsked, !Reminders.isOff { return true }
-        if isDaily, !isLateDaily, !Reminders.wasAsked, !Reminders.isOff { return true }
+        if PlaySession.isFirst { return true }
         if !isDaily, !store.noAds, levelNumber >= AdPolicy.firstInterstitialLevel, NoAdsOffer.isDue {
             return true
         }
@@ -884,6 +920,11 @@ struct GameView: View {
     }
 
     private func next() {
+        // Level 1 for a new player: the prologue, then level 2 (1.3.1).
+        if !isDaily, levelNumber == 1, !progress.data.seenPrologue, !showPrologue {
+            showPrologue = true
+            return
+        }
         if !isDaily, Chapter.isLastPatch(levelNumber), !showChapter, !showMemory {
             withAnimation(.easeInOut(duration: 0.35)) {
                 showPatch = false
@@ -896,7 +937,14 @@ struct GameView: View {
             }
             return
         }
-        load(level: levelNumber + 1)
+        // An interstitial may come here, after the patch card, on Next. Never after a
+        // chapter's last patch (the memory comes instead) or a daily.
+        let following = levelNumber + 1
+        if case .levels = session {
+            ads.interstitialThen(level: levelNumber, noAds: store.noAds) { load(level: following) }
+        } else {
+            load(level: following)
+        }
     }
 
     private func load(level: Int) {
@@ -912,6 +960,7 @@ struct GameView: View {
         tangles = 0
         undoneHoles = 0
         tangledAtLastHole = false
+        moves = 0
         Track.levelStarted(level, tier: nextPuzzle.tier.rawValue)
         finalSeconds = nil
         hintsUsed = 0

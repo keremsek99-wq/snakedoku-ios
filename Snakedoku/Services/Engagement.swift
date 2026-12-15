@@ -3,9 +3,10 @@ import UserNotifications
 
 /// Local reminders for the daily patch (1.3). Nothing leaves the device.
 ///
-/// - Quiet first: after the prologue, iOS is asked for provisional permission, which
-///   needs no prompt and delivers reminders to Notification Center only. "Remind me"
-///   (patch card, level 5 panel, Settings) asks for full banners.
+/// - 1.3.1: one ask. From the second session, a "Remind me" card sits under the daily
+///   card on the home screen the first time it is seen; "Yes" opens iOS's question.
+///   Settings can turn reminders on any time. (Players who got quiet, provisional
+///   reminders from 1.3 keep them; nothing asks for them silently any more.)
 /// - Rescheduled on every visit and when the app goes to the background, so the
 ///   schedule always counts from the last visit: days +1, +2, +3, +5 and +7 around the
 ///   hour the player usually opens Purl, then silence until they come back.
@@ -57,22 +58,6 @@ enum Reminders {
         #else
         return false
         #endif
-    }
-
-    /// Quiet reminders from the first visit after the prologue, without a prompt.
-    static func prepareQuiet(_ progress: ProgressStore) {
-        guard !isOff, !isOn, !inScreenshots else { return }
-        let center = UNUserNotificationCenter.current()
-        center.getNotificationSettings { settings in
-            guard settings.authorizationStatus == .notDetermined else { return }
-            center.requestAuthorization(options: [.alert, .sound, .provisional]) { granted, _ in
-                DispatchQueue.main.async {
-                    guard granted else { return }
-                    UserDefaults.standard.set(true, forKey: onKey)
-                    reschedule(progress)
-                }
-            }
-        }
     }
 
     /// Asks iOS for full banners; `completion(true)` when reminders are on.
