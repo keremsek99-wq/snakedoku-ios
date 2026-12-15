@@ -149,7 +149,7 @@ enum Badges {
               rule: .levels(100), points: 20, head: .round, hex: 0x5B7DB1, glyph: .text("100")),
         Badge(id: "levels_500", title: "500 patches", detail: "Stitch 500 levels.", hint: nil,
               rule: .levels(500), points: 50, head: .round, hex: 0x3D405B, glyph: .text("500")),
-        Badge(id: "levels_1000", title: "A thousand patches", detail: "Stitch all 1,000 levels.", hint: nil,
+        Badge(id: "levels_1000", title: "A thousand patches", detail: "Stitch 1,000 levels.", hint: nil,
               rule: .levels(1000), points: 100, head: .star, hex: 0x2E3A66, glyph: .text("1000")),
         Badge(id: "first_gold", title: "First gold stitch", detail: "Finish a level with all 3 spools.", hint: nil,
               rule: .gold(1), points: 5, head: .round, hex: goldHex,
