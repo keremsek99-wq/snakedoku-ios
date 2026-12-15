@@ -2,7 +2,7 @@ import Foundation
 
 /// Numbers that can change without an App Store release (1.3.1).
 ///
-/// The app reads `config/remote.json` from this repository's main branch, so a change
+/// The app reads `Config/remote.json` from this repository's main branch, so a change
 /// is a pull request like any other. The file is fetched once per launch, cached on the
 /// device and clamped to safe ranges; with no network or a bad file the shipped
 /// defaults below apply. Whatever the file says, interstitials never come in the
@@ -55,10 +55,12 @@ struct RemoteValues: Codable, Equatable {
 
 enum RemoteConfig {
     static let cacheKey = "remoteConfig"
-    static let url = URL(string: "https://raw.githubusercontent.com/keremsek99-wq/snakedoku-ios/main/config/remote.json")!
+    static let url = URL(string: "https://raw.githubusercontent.com/keremsek99-wq/snakedoku-ios/main/Config/remote.json")!
 
     /// Once per launch. Keeps the cached file when the new one can't be read.
     static func refresh() {
+        // Not under unit tests (the app is their host).
+        guard ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] == nil else { return }
         #if DEBUG
         if ProcessInfo.processInfo.arguments.contains("-seedState") { return }
         #endif

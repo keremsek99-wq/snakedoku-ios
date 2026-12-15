@@ -68,13 +68,4 @@ final class FirstSessionTests: XCTestCase {
         XCTAssertEqual(v.firstInterstitialLevel, 11)
         XCTAssertEqual(v.interstitialMinLevels, 3)
     }
-
-    /// The file in the repo, which the app reads from main, decodes to the shipped defaults.
-    func testRepoConfigMatchesDefaults() throws {
-        let url = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent()
-            .appendingPathComponent("config/remote.json")
-        let data = try Data(contentsOf: url)
-        XCTAssertEqual(try JSONDecoder().decode(RemoteValues.self, from: data), RemoteValues.standard)
-    }
 }

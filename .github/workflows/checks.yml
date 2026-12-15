@@ -24,6 +24,20 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: Remote config stays in its safe ranges
+        run: |
+          python - <<'PY'
+          import json
+          v = json.load(open("Config/remote.json"))
+          ranges = {"firstInterstitialLevel": (11, 200), "interstitialMinSeconds": (60, 900),
+                    "interstitialMinLevels": (2, 20), "noAdsOfferAfter": (1, 30)}
+          unknown = set(v) - set(ranges)
+          assert not unknown, f"unknown keys: {unknown}"
+          for key, value in v.items():
+              lo, hi = ranges[key]
+              assert lo <= value <= hi, f"{key}={value} outside {lo}..{hi} (the app would clamp it)"
+          print("Config/remote.json ok:", v)
+          PY
       - name: Validate bundled level packs
         run: python pipeline/check_packs.py
       - name: Generator is deterministic

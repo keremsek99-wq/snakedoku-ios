@@ -35,7 +35,7 @@ Yardımcı olaylar: `ad_interstitial_unavailable`, `ad_rewarded_skipped`, `Needl
 
 ## Eşikleri değiştirmek (remote config)
 
-`config/remote.json` main dalından okunur. Değişiklik sadece PR ile yapılır. Uygulama her açılışta dosyayı çeker, son geçerli dosyayı saklar ve değerleri güvenli aralıkta tutar:
+`Config/remote.json` main dalından okunur. Değişiklik sadece PR ile yapılır. Uygulama her açılışta dosyayı çeker, son geçerli dosyayı saklar ve değerleri güvenli aralıkta tutar:
 
 | Anahtar | Varsayılan | Aralık |
 |---|---|---|
