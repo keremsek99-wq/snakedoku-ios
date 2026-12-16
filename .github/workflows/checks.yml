@@ -52,14 +52,22 @@ jobs:
           # The ladder is reordered by difficulty after generation (build_packs.py --order):
           # intro levels keep their place, the rest must exist somewhere in the pack.
           def body(lv):
-              return json.dumps({k: v for k, v in lv.items() if k != "n"}, sort_keys=True)
+              return json.dumps({k: v for k, v in lv.items() if k not in ("n", "kind")}, sort_keys=True)
           bundled = {body(lv) for lv in levels}
           for n in (1, 13, 61, 250, 999):
               made = make_level(n)
               if n <= INTRO_LEVELS:
-                  assert made == levels[n - 1], n
+                  assert made == {k: v for k, v in levels[n - 1].items() if k != "kind"}, n
               else:
                   assert body(made) in bundled, n
+          # 1.4 boards with pieces regenerate from their seed.
+          from ladder14 import make as make14
+          new = [lv for lv in levels if "seed" in lv]
+          for lv in new[:: max(1, len(new) // 6)]:
+              slot = {"new": lv["tier"], "kind": lv["kind"], "n": lv["n"]}
+              if "piece" in lv:
+                  slot["piece"] = lv["piece"]
+              assert make14(slot) == lv, lv["n"]
           for i in (0, 100, 400):
               d = dt.date.fromisoformat(days[i]["date"])
               assert make_daily(d.toordinal()) == days[i], days[i]["date"]

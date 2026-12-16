@@ -6,10 +6,10 @@ TelemetryDeck'e giden oyun olayları. Kişisel veri yok; kullanıcı kimliği ci
 
 | Olay | Ne zaman | Parametreler |
 |---|---|---|
-| `level_start` | Seviye açılınca (her seviye, örnekleme yok) | `level`, `tier` |
-| `level_complete` | Son delik dikilince | `level`, `seconds`, `moves`, `needles`, `tangles`, `flawless` |
-| `level_fail` | Düğüm (çıkmaz, makara gider). Purl'de "oyun bitti" yok | `level` (günlükte `daily`), `spoolsLeft` |
-| `level_restart` | Baştan başla düğmesi | `level`, `holes` |
+| `level_start` | Seviye açılınca (her seviye, örnekleme yok) | `level`, `tier`, `kind` |
+| `level_complete` | Son delik dikilince | `level`, `seconds`, `moves`, `needles`, `tangles`, `flawless`, `kind` |
+| `level_fail` | Düğüm (çıkmaz, makara gider). Purl'de "oyun bitti" yok | `level` (günlükte `daily`), `spoolsLeft`, `kind` |
+| `level_restart` | Baştan başla düğmesi | `level`, `holes`, `kind` |
 | `hint_used` | İğne kullanıldı | `level`, `needlesLeft` |
 | `needle_balance_zero` | Son iğne kullanıldı | `level` |
 | `ad_interstitial_shown` | Yama kartından sonra, Next'te geçiş reklamı | `level` |
@@ -17,7 +17,7 @@ TelemetryDeck'e giden oyun olayları. Kişisel veri yok; kullanıcı kimliği ci
 | `offer_shown` | Teklif göründü | `offer` (`noads`, `needle_box`), `source` |
 | `purchase` | Satın alma adımı | `step` (`tapped`, `bought`, `failed`, `restored`, `notFound`), `product` |
 
-Yardımcı olaylar: `ad_interstitial_unavailable`, `ad_rewarded_skipped`, `Needle.freeBox`, `Board.undo`, `Daily.*`, `Chapter.completed`, `Memory.viewed`, `Collection.*`, `Badge.*`, `Reminder.answered`, `DeepLink.opened`.
+Yardımcı olaylar: `ad_interstitial_unavailable`, `ad_rewarded_skipped`, `Needle.freeBox`, `Board.undo`, `Board.thimbleBump`, `Daily.*`, `Chapter.completed`, `Memory.viewed`, `Collection.*`, `Badge.*`, `Reminder.answered`, `DeepLink.opened`.
 
 ## D1 / D7 nasıl okunur
 
@@ -43,3 +43,12 @@ Yardımcı olaylar: `ad_interstitial_unavailable`, `ad_rewarded_skipped`, `Needl
 | `interstitialMinSeconds` | 90 | 60–900 |
 | `interstitialMinLevels` | 3 | 2–20 |
 | `noAdsOfferAfter` | 3 | 1–30 |
+
+## 1.4: seviye türüne göre okuma (`kind`)
+
+`kind` değerleri: `regular`, `hard`, `veryhard`, `breather`, `teach-thimble|ribbon|button|tunnel`, `piece-thimble|ribbon|button|tunnel`. Günlük yama ve 1.4 öncesi sürümler `regular` gönderir.
+
+- **Ritim çalışıyor mu:** `level_complete.seconds` medyanı türe göre. Beklenen sıra: breather < regular < hard < veryhard. Hard medyanı regular'ın 3 katını geçiyorsa hard'lar duvar oluyor.
+- **Boss sonrası kayıp:** `level_start.kind = hard|veryhard` gönderen ama aynı seviyede `level_complete` göndermeyen kullanıcı oranı. Regular'daki orandan 2 katı fazlaysa eşik (remote config değil, paket) gözden geçirilir.
+- **Öğretim tutuyor mu:** `teach-*` seviyelerinde `level_fail` ve `hint_used` oranı; yüksük için ek olarak seviye başına `Board.thimbleBump`. Teach seviyesinde oyuncu başına 3'ten fazla çarpma = ders anlaşılmıyor.
+

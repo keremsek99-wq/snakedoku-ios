@@ -8,7 +8,7 @@ enum Session: Hashable {
 
 /// States CI opens straight into for screenshots.
 enum DebugScene: String, Hashable {
-    case tangle, spools, needleBox, patch, chapter, memory, midway, reward
+    case tangle, spools, needleBox, patch, chapter, memory, midway, reward, knock
 }
 
 struct GameView: View {
@@ -30,6 +30,7 @@ struct GameView: View {
     @State private var reveal: Double = 0
     @State private var hintCells: Set<Int> = []
     @State private var flashCell: Int? = nil
+    @State private var bumpedThimble: Int? = nil
     @State private var tracking = false
     @State private var mood: PurlMood = .normal
     @State private var kittenVisible = false
@@ -48,6 +49,9 @@ struct GameView: View {
     @State private var showPrologue = false
     /// Finished drags and cuts on this board, for analytics.
     @State private var moves = 0
+    /// The needle box card opened by itself the first time the needles ran out (1.4).
+    @State private var needleOffer = false
+    static let needleOfferKey = "needleOfferShown"
     @Environment(\.requestReview) private var requestReview
     @State private var showChapter = false
     @State private var showMemory = false
@@ -112,6 +116,29 @@ struct GameView: View {
             return PatchDesign.forDaily(puzzle, key: key)
         case .levels:
             return PatchDesign.forLevel(levelNumber) ?? PatchDesign(puzzle: puzzle, palette: chapter.palette)
+        }
+    }
+
+    /// Teaching levels (1.4): the hand traces the line through the first piece, and the
+    /// pieces breathe, until the yarn gets there. No words.
+    private var pieceGuide: [Int] {
+        guard !isDaily, puzzle.kind == .teach, !solved, let i = firstPieceIndex, board.path.count <= i else { return [] }
+        let lo = max(0, i - 2)
+        let hi = min(puzzle.solution.count - 1, i + 2)
+        return Array(puzzle.solution[lo...hi])
+    }
+
+    private var piecePulse: [Int] {
+        guard !isDaily, puzzle.kind == .teach, !solved else { return [] }
+        let cells = puzzle.thimbles.union(puzzle.straights).union(puzzle.ribbons.keys).union(puzzle.tunnels.keys)
+        return cells.filter { !board.contains($0) }.sorted()
+    }
+
+    /// Where the solution first meets a piece (for a thimble: first passes beside it).
+    private var firstPieceIndex: Int? {
+        puzzle.solution.firstIndex { cell in
+            if puzzle.ribbons[cell] != nil || puzzle.straights.contains(cell) || puzzle.tunnels[cell] != nil { return true }
+            return puzzle.neighbours(of: cell).contains { puzzle.thimbles.contains($0) }
         }
     }
 
@@ -248,23 +275,47 @@ struct GameView: View {
                 .foregroundStyle(Theme.quiet)
                 .lineLimit(1)
                 .minimumScaleFactor(0.7)
+            if !isDaily && puzzle.kind.isBoss {
+                bossBadge
+            }
             HStack(spacing: 10) {
                 ThreadBar(fraction: board.filledFraction, color: Theme.yarn)
-                Text("\(board.path.count) / \(puzzle.cellCount)")
+                Text("\(board.path.count) / \(puzzle.openCount)")
                     .font(Theme.ui(14, .heavy).monospacedDigit())
                     .foregroundStyle(Theme.quiet)
             }
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel("\(board.path.count) of \(puzzle.cellCount) holes stitched")
+            .accessibilityLabel("\(board.path.count) of \(puzzle.openCount) holes stitched")
         }
         .padding(.horizontal, 24)
         .padding(.top, 20)
+    }
+
+    /// Every 10th level is a hard patch, every 30th a very hard one (1.4): it says what it pays.
+    private var bossBadge: some View {
+        HStack(spacing: 6) {
+            Image(systemName: puzzle.kind == .veryhard ? "star.circle.fill" : "star.fill")
+                .foregroundStyle(Theme.buttonDark)
+            Text(puzzle.kind == .veryhard ? "Very hard patch" : "Hard patch")
+                .font(Theme.ui(13, .heavy))
+                .foregroundStyle(Theme.ink)
+            Text(verbatim: "·").foregroundStyle(Theme.quiet)
+            NeedleIcon(size: 16)
+            Text(verbatim: "+\(puzzle.kind.bonusNeedles)")
+                .font(Theme.ui(13, .heavy))
+                .foregroundStyle(Theme.ink)
+        }
+        .padding(.horizontal, 12)
+        .padding(.vertical, 5)
+        .background(Theme.button.opacity(0.22), in: Capsule())
+        .overlay(Capsule().stroke(Theme.button, lineWidth: 1.5))
     }
 
     private var boardArea: some View {
         BoardView(puzzle: puzzle, path: board.path, reveal: reveal, design: design, hintCells: hintCells,
                   flashCell: flashCell, mood: mood, yarn: progress.yarn,
                   needle: progress.equipped(.needle), buttons: progress.equipped(.buttons), guide: guide,
+                  pieceGuide: pieceGuide, piecePulse: piecePulse,
                   onTouch: { cell, first in touch(cell, first: first) },
                   onRelease: release)
             .padding(.horizontal, 20)
@@ -484,6 +535,15 @@ struct GameView: View {
                 celebrate(added)
             })
             .padding(.top, 4)
+            // The one-time offer when needles first run out (1.4) also names No Ads.
+            if needleOffer && !store.noAds {
+                Button("Remove ads") {
+                    withAnimation(.easeInOut(duration: 0.25)) { showNeedleBox = false }
+                    showNoAds = true
+                }
+                .font(Theme.ui(15, .heavy))
+                .foregroundStyle(Theme.sewn)
+            }
             Button("Not now") {
                 withAnimation(.easeInOut(duration: 0.25)) { showNeedleBox = false }
             }
@@ -527,7 +587,7 @@ struct GameView: View {
         if !isDaily { ads.levelOpened(levelNumber, noAds: store.noAds) }
         switch session {
         case .levels:
-            Track.levelStarted(levelNumber, tier: puzzle.tier.rawValue)
+            Track.levelStarted(levelNumber, tier: puzzle.tier.rawValue, kind: puzzle.kindLabel)
             if let run = progress.savedRun(for: levelNumber) {
                 board.restore(run.path)
                 spools = min(GameView.spoolsPerLevel, max(0, run.spools))
@@ -562,6 +622,8 @@ struct GameView: View {
             }
             spools = 0
         case .needleBox:
+            // CI: `-needleOffer YES` shows the one-time first-empty offer (1.4).
+            needleOffer = UserDefaults.standard.bool(forKey: "needleOffer")
             showNeedleBox = true
         case .patch:
             board.applyHint(steps: puzzle.cellCount)
@@ -571,7 +633,15 @@ struct GameView: View {
             }
             finish()
         case .midway:
-            board.applyHint(steps: puzzle.solution.count * 11 / 20)
+            // CI: `-midwayPercent N` sews N% of the line (default 55).
+            let percent = UserDefaults.standard.integer(forKey: "midwayPercent")
+            board.applyHint(steps: puzzle.solution.count * (percent > 0 ? min(percent, 95) : 55) / 100)
+        case .knock:
+            // The yarn has just knocked into a thimble: sew up to the first hole beside one.
+            if let i = puzzle.solution.firstIndex(where: { cell in puzzle.thimbles.contains { puzzle.adjacent($0, cell) } }) {
+                board.applyHint(steps: i)
+            }
+            flashCell = puzzle.thimbles.first { puzzle.adjacent($0, board.head) } ?? puzzle.thimbles.min()
         case .chapter:
             board.applyHint(steps: puzzle.cellCount)
             finalSeconds = 60
@@ -626,6 +696,7 @@ struct GameView: View {
     private func release() {
         tracking = false
         pendingCut = nil
+        bumpedThimble = nil
         if let start = touchStartLine, start != board.path {
             remember(start)
             moves += 1
@@ -665,7 +736,19 @@ struct GameView: View {
                 }
             }
             let step = board.move(to: next)
+            if step == .ignored && puzzle.thimbles.contains(next) && puzzle.adjacent(board.head, next) {
+                bumpThimble(next)
+                break
+            }
+            // Through a needle hole: the yarn came out somewhere else. The finger is
+            // still on the first hole, so this drag ends; the next touch starts at Purl.
+            let jumped = step != .retracted && board.head != next
             if !react(to: step, cell: next) { break }
+            if jumped {
+                tracking = false
+                Haptics.number()
+                break
+            }
         }
     }
 
@@ -704,8 +787,19 @@ struct GameView: View {
         return false
     }
 
+    /// The yarn tried to go into a thimble: a soft knock and a blush on the thimble,
+    /// once per push, so the rule teaches itself without words.
+    private func bumpThimble(_ cell: Int) {
+        guard bumpedThimble != cell else { return }
+        bumpedThimble = cell
+        Haptics.blocked()
+        Sound.shared.blocked()
+        flash(cell)
+        Track.thimbleBump(level: isDaily ? nil : levelNumber)
+    }
+
     private func flash(_ cell: Int) {
-        guard puzzle.numbers[cell] != nil else { return }
+        guard puzzle.numbers[cell] != nil || puzzle.thimbles.contains(cell) else { return }
         flashCell = cell
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.35) {
             if flashCell == cell { flashCell = nil }
@@ -729,7 +823,7 @@ struct GameView: View {
         }
         tangles += 1
         progress.recordTangle()
-        Track.levelFail(level: isDaily ? nil : levelNumber, spoolsLeft: spools)
+        Track.levelFail(level: isDaily ? nil : levelNumber, spoolsLeft: spools, kind: puzzle.kindLabel)
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.8) {
             board.rewindToLastButton()
             hintCells = []
@@ -757,7 +851,7 @@ struct GameView: View {
 
     /// Restart can be undone like any other move.
     private func restart() {
-        Track.levelRestart(level: isDaily ? nil : levelNumber, holes: board.path.count)
+        Track.levelRestart(level: isDaily ? nil : levelNumber, holes: board.path.count, kind: puzzle.kindLabel)
         remember(board.path)
         board.reset()
         hintCells = []
@@ -774,7 +868,20 @@ struct GameView: View {
             return
         }
         Track.hintUsed(level: isDaily ? nil : levelNumber, needlesLeft: progress.data.needles)
-        if progress.data.needles == 0 { Track.needleBalanceZero(level: isDaily ? nil : levelNumber) }
+        if progress.data.needles == 0 {
+            Track.needleBalanceZero(level: isDaily ? nil : levelNumber)
+            // Once ever, right after the last needle: the box with the packs and No Ads.
+            // No random offers anywhere else; the rewarded box stays as it is.
+            if !UserDefaults.standard.bool(forKey: GameView.needleOfferKey) && !Ads.screenshotMode {
+                UserDefaults.standard.set(true, forKey: GameView.needleOfferKey)
+                DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
+                    guard !solved else { return }
+                    Track.offerShown("needle_offer", source: "first_zero")
+                    needleOffer = true
+                    withAnimation(.easeInOut(duration: 0.3)) { showNeedleBox = true }
+                }
+            }
+        }
         hintsUsed += 1
         remember(board.path)
         let added = board.applyHint(steps: 3)
@@ -816,9 +923,19 @@ struct GameView: View {
             }
         case .levels:
             Track.levelCompleted(levelNumber, seconds: seconds, moves: moves, needles: hintsUsed,
-                                 tangles: tangles, flawless: flawless)
-            if progress.recordLevel(levelNumber, hints: hintsUsed, flawless: flawless) {
+                                 tangles: tangles, flawless: flawless, kind: puzzle.kindLabel)
+            // 1.4: a hard or very hard patch pays needles and always earns its gold stitch.
+            let boss = puzzle.kind.isBoss && firstSolve
+            if progress.recordLevel(levelNumber, hints: hintsUsed, flawless: flawless || puzzle.kind.isBoss) {
                 Track.chapterCompleted(chapter.number)
+            }
+            if boss {
+                progress.addNeedles(puzzle.kind.bonusNeedles)
+                Analytics.signal("boss_reward", ["level": "\(levelNumber)", "kind": puzzle.kind.rawValue,
+                                                 "needles": "\(puzzle.kind.bonusNeedles)"])
+                DispatchQueue.main.asyncAfter(deadline: .now() + revealDuration + 1.0) {
+                    celebrate(puzzle.kind.bonusNeedles)
+                }
             }
         }
         GameCenter.shared.levelFinished(rows: puzzle.rows, cols: puzzle.cols, seconds: seconds,
@@ -961,7 +1078,8 @@ struct GameView: View {
         undoneHoles = 0
         tangledAtLastHole = false
         moves = 0
-        Track.levelStarted(level, tier: nextPuzzle.tier.rawValue)
+        needleOffer = false
+        Track.levelStarted(level, tier: nextPuzzle.tier.rawValue, kind: nextPuzzle.kindLabel)
         finalSeconds = nil
         hintsUsed = 0
         hintCells = []

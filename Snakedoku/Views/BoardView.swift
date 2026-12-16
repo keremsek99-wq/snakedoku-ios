@@ -16,6 +16,9 @@ struct BoardView: View, Animatable {
     var buttons: SewingItem? = nil
     /// Cells the tutorial hand traces before the first stitch (levels 1–3).
     var guide: [Int] = []
+    /// Teaching levels (1.4): the hand's route through a piece, and the pieces that breathe.
+    var pieceGuide: [Int] = []
+    var piecePulse: [Int] = []
     var onTouch: (Int, Bool) -> Void = { _, _ in }
     var onRelease: () -> Void = {}
 
@@ -41,6 +44,24 @@ struct BoardView: View, Animatable {
                     }
                 }
                 .frame(width: width, height: height)
+                if reveal == 0 {
+                    ForEach(piecePulse, id: \.self) { cell in
+                        StartPulse(diameter: unit * 0.9, color: Theme.buttonDark)
+                            .position(x: (CGFloat(puzzle.col(of: cell)) + 0.5) * unit,
+                                      y: (CGFloat(puzzle.row(of: cell)) + 0.5) * unit)
+                    }
+                    if pieceGuide.count > 1 && !(path.count == 1 && guide.count > 1) {
+                        TutorialHand(points: pieceGuide.map { cell in
+                            CGPoint(x: (CGFloat(puzzle.col(of: cell)) + 0.5) * unit,
+                                    y: (CGFloat(puzzle.row(of: cell)) + 0.5) * unit)
+                        }, unit: unit, color: Theme.buttonDark,
+                                     jumps: Set(pieceGuide.indices.dropFirst().filter {
+                                         !puzzle.adjacent(pieceGuide[$0 - 1], pieceGuide[$0])
+                                     }))
+                        .frame(width: width, height: height)
+                        .allowsHitTesting(false)
+                    }
+                }
                 if path.count == 1 && reveal == 0 {
                     StartPulse(diameter: unit * 0.86, color: yarn.main)
                         .position(x: (CGFloat(puzzle.col(of: puzzle.startCell)) + 0.5) * unit,
@@ -75,7 +96,7 @@ struct BoardView: View, Animatable {
         }
         .aspectRatio(CGFloat(puzzle.cols) / CGFloat(puzzle.rows), contentMode: .fit)
         .accessibilityElement()
-        .accessibilityLabel("Board, \(puzzle.rows) by \(puzzle.cols), \(path.count) of \(puzzle.cellCount) holes stitched")
+        .accessibilityLabel("Board, \(puzzle.rows) by \(puzzle.cols), \(path.count) of \(puzzle.openCount) holes stitched")
     }
 }
 
@@ -113,26 +134,46 @@ struct TutorialHand: View {
     let points: [CGPoint]
     let unit: CGFloat
     let color: Color
+    /// Indices `i` where the step from `points[i - 1]` to `points[i]` is a needle-hole
+    /// jump: no thread is drawn across it and the hand pops straight over.
+    var jumps: Set<Int> = []
 
     private let cycle = 2.8
 
     var body: some View {
+        // Screenshots hold the hand three quarters of the way along, so CI shots are stable.
+        let pinned = Ads.screenshotMode
         TimelineView(.animation) { timeline in
-            let phase = timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: cycle)
+            let phase = pinned
+                ? 1.7 : timeline.date.timeIntervalSinceReferenceDate.truncatingRemainder(dividingBy: cycle)
             let travel = min(1, max(0, (phase - 0.4) / 1.7))
             let fade = phase < 0.3 ? phase / 0.3 : (phase > cycle - 0.4 ? max(0, (cycle - phase) / 0.4) : 1)
-            let tip = TutorialHand.point(along: points, at: travel)
+            let tip = TutorialHand.point(along: points, at: travel, jumps: jumps)
             ZStack(alignment: .topLeading) {
                 Canvas { context, _ in
                     guard points.count > 1 else { return }
                     var ghost = Path()
                     ghost.move(to: points[0])
-                    for p in points.dropFirst() { ghost.addLine(to: p) }
+                    for (i, p) in points.enumerated().dropFirst() {
+                        if jumps.contains(i) { ghost.move(to: p) } else { ghost.addLine(to: p) }
+                    }
                     context.stroke(ghost, with: .color(color.opacity(0.35)),
                                    style: StrokeStyle(lineWidth: unit * 0.18, lineCap: .round, lineJoin: .round,
                                                       dash: [unit * 0.12, unit * 0.16]))
                     context.stroke(ghost.trimmedPath(from: 0, to: CGFloat(travel)), with: .color(color.opacity(0.55)),
                                    style: StrokeStyle(lineWidth: unit * 0.32, lineCap: .round, lineJoin: .round))
+                    // A jump shows as a light arc between the two needle holes.
+                    for i in jumps where i > 0 && i < points.count {
+                        let a = points[i - 1], b = points[i]
+                        var arc = Path()
+                        arc.move(to: a)
+                        let mid = CGPoint(x: (a.x + b.x) / 2 - (b.y - a.y) * 0.25,
+                                          y: (a.y + b.y) / 2 + (b.x - a.x) * 0.25)
+                        arc.addQuadCurve(to: b, control: mid)
+                        context.stroke(arc, with: .color(color.opacity(0.3)),
+                                       style: StrokeStyle(lineWidth: unit * 0.06, lineCap: .round,
+                                                          dash: [unit * 0.05, unit * 0.1]))
+                    }
                 }
                 Image(systemName: "hand.point.up.left.fill")
                     .font(.system(size: unit * 0.62))
@@ -147,12 +188,12 @@ struct TutorialHand: View {
     }
 
     /// Point at fraction `t` (0...1) of the polyline's length.
-    static func point(along points: [CGPoint], at t: Double) -> CGPoint {
+    static func point(along points: [CGPoint], at t: Double, jumps: Set<Int> = []) -> CGPoint {
         guard let first = points.first else { return .zero }
         guard points.count > 1 else { return first }
         var lengths: [CGFloat] = []
         for i in 1..<points.count {
-            lengths.append(hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y))
+            lengths.append(jumps.contains(i) ? 0 : hypot(points[i].x - points[i - 1].x, points[i].y - points[i - 1].y))
         }
         var remaining = CGFloat(max(0, min(1, t))) * lengths.reduce(0, +)
         for i in 1..<points.count {
@@ -247,7 +288,9 @@ struct BoardPainter {
         // Empty holes.
         var holes = Path()
         let hr = unit * 0.05
-        for cell in 0..<puzzle.cellCount where !onLine.contains(cell) && puzzle.numbers[cell] == nil {
+        for cell in 0..<puzzle.cellCount where !onLine.contains(cell) && puzzle.numbers[cell] == nil
+            && !puzzle.thimbles.contains(cell) && puzzle.straights.contains(cell) == false
+            && puzzle.ribbons[cell] == nil && puzzle.tunnels[cell] == nil {
             let p = center(cell)
             holes.addEllipse(in: CGRect(x: p.x - hr, y: p.y - hr, width: hr * 2, height: hr * 2))
         }
@@ -276,11 +319,19 @@ struct BoardPainter {
         context.stroke(seams, with: .color(Theme.seam),
                        style: StrokeStyle(lineWidth: unit * 0.08, lineCap: .round, dash: [unit * 0.14, unit * 0.1]))
 
-        // Purl's yarn.
+        // Sewing-box pieces (1.4), under the yarn.
+        PiecePainter.paint(&context, puzzle: puzzle, onLine: onLine, unit: unit, center: center, rect: cellRect,
+                           flashCell: flashCell)
+
+        // Purl's yarn. A needle-hole tunnel is a jump, not a line across the cloth.
         if path.count > 1 {
             var line = Path()
             line.move(to: center(path[0]))
-            for cell in path.dropFirst() { line.addLine(to: center(cell)) }
+            var last = path[0]
+            for cell in path.dropFirst() {
+                if puzzle.adjacent(last, cell) { line.addLine(to: center(cell)) } else { line.move(to: center(cell)) }
+                last = cell
+            }
             let fade = 1 - min(1, reveal) * 0.92
             context.stroke(line, with: .color(yarn.dark.opacity(fade)),
                            style: StrokeStyle(lineWidth: unit * 0.56, lineCap: .round, lineJoin: .round))
@@ -329,8 +380,124 @@ struct BoardPainter {
             let head = path[path.count - 1]
             let a = center(path[path.count - 2])
             let b = center(head)
-            let direction = CGVector(dx: (b.x - a.x) / unit, dy: (b.y - a.y) / unit)
+            let length = max(0.001, hypot(b.x - a.x, b.y - a.y))
+            let direction = CGVector(dx: (b.x - a.x) / length, dy: (b.y - a.y) / length)
             Art.purlHead(context, center: b, radius: unit * 0.38, direction: direction, mood: mood, yarn: yarn, needle: needle)
         }
+    }
+}
+
+/// Draws the 1.4 pieces: thimbles on closed holes, ribbons pointing the way out,
+/// two-hole buttons the line passes straight through, needle holes in matching pairs.
+enum PiecePainter {
+    /// Pair colours for needle holes, in pair order.
+    static let tunnelColors: [Color] = [Theme.sewn, Theme.sageDark, Theme.wood]
+
+    static func paint(_ context: inout GraphicsContext, puzzle: Puzzle, onLine: Set<Int>, unit: CGFloat,
+                      center: (Int) -> CGPoint, rect: (Int) -> CGRect, flashCell: Int? = nil) {
+        for cell in puzzle.thimbles.sorted() {
+            thimble(&context, at: center(cell), unit: unit, knocked: flashCell == cell)
+        }
+        for (cell, direction) in puzzle.ribbons where !onLine.contains(cell) {
+            ribbon(&context, at: center(cell), direction: direction, unit: unit)
+        }
+        for cell in puzzle.straights.sorted() where !onLine.contains(cell) {
+            twoHoleButton(&context, at: center(cell), unit: unit)
+        }
+        var pairIndex: [Int: Int] = [:]
+        for cell in puzzle.tunnels.keys.sorted() where pairIndex[cell] == nil {
+            let index = pairIndex.count / 2
+            pairIndex[cell] = index
+            if let partner = puzzle.tunnels[cell] { pairIndex[partner] = index }
+        }
+        for (cell, index) in pairIndex {
+            needleHole(&context, at: center(cell), unit: unit,
+                       color: tunnelColors[index % tunnelColors.count], sewn: onLine.contains(cell))
+        }
+    }
+
+    /// `knocked`: the yarn just bumped into it; it blushes like a refused button.
+    static func thimble(_ context: inout GraphicsContext, at p: CGPoint, unit: CGFloat, knocked: Bool = false) {
+        if knocked {
+            let r = unit * 0.44
+            context.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)),
+                         with: .color(Theme.rose.opacity(0.35)))
+        }
+        let w = unit * 0.5
+        let h = unit * 0.56
+        let body = CGRect(x: p.x - w / 2, y: p.y - h / 2, width: w, height: h)
+        var dome = Path()
+        dome.move(to: CGPoint(x: body.minX, y: body.maxY))
+        dome.addLine(to: CGPoint(x: body.minX + w * 0.06, y: body.minY + w * 0.42))
+        dome.addQuadCurve(to: CGPoint(x: body.maxX - w * 0.06, y: body.minY + w * 0.42),
+                          control: CGPoint(x: p.x, y: body.minY - h * 0.18))
+        dome.addLine(to: CGPoint(x: body.maxX, y: body.maxY))
+        dome.closeSubpath()
+        context.fill(dome, with: .color(knocked ? Theme.rose : Theme.hole))
+        context.stroke(dome, with: .color(knocked ? Theme.yarnDark : Theme.wood.opacity(0.7)), lineWidth: unit * 0.035)
+        var dots = Path()
+        let r = unit * 0.028
+        for row in 0..<3 {
+            for col in 0..<3 {
+                let x = body.minX + w * (0.28 + 0.22 * CGFloat(col))
+                let y = body.minY + h * (0.42 + 0.17 * CGFloat(row))
+                dots.addEllipse(in: CGRect(x: x - r, y: y - r, width: r * 2, height: r * 2))
+            }
+        }
+        context.fill(dots, with: .color(Theme.wood.opacity(0.45)))
+        let rim = CGRect(x: body.minX - unit * 0.03, y: body.maxY - unit * 0.07, width: w + unit * 0.06, height: unit * 0.09)
+        context.fill(Path(roundedRect: rim, cornerRadius: unit * 0.04), with: .color(Theme.wood.opacity(0.75)))
+    }
+
+    static func ribbon(_ context: inout GraphicsContext, at p: CGPoint, direction: Direction, unit: CGFloat) {
+        let angle: CGFloat
+        switch direction {
+        case .right: angle = 0
+        case .down: angle = .pi / 2
+        case .left: angle = .pi
+        case .up: angle = -.pi / 2
+        }
+        var shape = Path()
+        // A ribbon tail and a bold chevron pointing the way out.
+        shape.move(to: CGPoint(x: -0.26, y: -0.12))
+        shape.addLine(to: CGPoint(x: -0.02, y: -0.12))
+        shape.addLine(to: CGPoint(x: -0.02, y: -0.24))
+        shape.addLine(to: CGPoint(x: 0.28, y: 0))
+        shape.addLine(to: CGPoint(x: -0.02, y: 0.24))
+        shape.addLine(to: CGPoint(x: -0.02, y: 0.12))
+        shape.addLine(to: CGPoint(x: -0.26, y: 0.12))
+        shape.addLine(to: CGPoint(x: -0.18, y: 0))
+        shape.closeSubpath()
+        let transform = CGAffineTransform(translationX: p.x, y: p.y)
+            .rotated(by: angle)
+            .scaledBy(x: unit, y: unit)
+        let placed = shape.applying(transform)
+        context.fill(placed, with: .color(Theme.rose))
+        context.stroke(placed, with: .color(Theme.yarnDark.opacity(0.8)), lineWidth: unit * 0.03)
+    }
+
+    static func twoHoleButton(_ context: inout GraphicsContext, at p: CGPoint, unit: CGFloat) {
+        let r = unit * 0.27
+        let disc = Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2))
+        context.fill(disc, with: .color(Theme.thread))
+        context.stroke(disc, with: .color(Theme.sageDark), lineWidth: unit * 0.045)
+        let inner = Path(ellipseIn: CGRect(x: p.x - r * 0.72, y: p.y - r * 0.72, width: r * 1.44, height: r * 1.44))
+        context.stroke(inner, with: .color(Theme.sage.opacity(0.6)), lineWidth: unit * 0.02)
+        var holes = Path()
+        let hr = unit * 0.05
+        for dx in [-r * 0.36, r * 0.36] {
+            holes.addEllipse(in: CGRect(x: p.x + dx - hr, y: p.y - hr, width: hr * 2, height: hr * 2))
+        }
+        context.fill(holes, with: .color(Theme.sageDark))
+    }
+
+    static func needleHole(_ context: inout GraphicsContext, at p: CGPoint, unit: CGFloat, color: Color, sewn: Bool) {
+        let r = unit * 0.3
+        let ring = Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2))
+        context.stroke(ring, with: .color(color.opacity(sewn ? 0.5 : 1)),
+                       style: StrokeStyle(lineWidth: unit * 0.07, dash: [unit * 0.1, unit * 0.07]))
+        let hr = unit * 0.13
+        let hole = Path(ellipseIn: CGRect(x: p.x - hr, y: p.y - hr, width: hr * 2, height: hr * 2))
+        context.fill(hole, with: .color(color.opacity(sewn ? 0.4 : 0.85)))
     }
 }

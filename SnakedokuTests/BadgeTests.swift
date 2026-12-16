@@ -34,7 +34,7 @@ final class BadgeTests: XCTestCase {
                 XCTAssertNil(d.rangeOfCharacter(from: CharacterSet(charactersIn: "aA")), badge.id)
             }
         }
-        XCTAssertEqual(PackStore.shared.levels.count, 1000, "levels_1000 assumes 1,000 levels")
+        XCTAssertGreaterThanOrEqual(PackStore.shared.levels.count, 1000, "levels_1000 needs at least 1,000 levels")
     }
 
     func testOldSaveFilesLoadWithEmptyPincushion() throws {

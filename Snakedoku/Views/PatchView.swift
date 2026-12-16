@@ -51,7 +51,13 @@ enum PatchPainter {
             return CGPoint(x: r.midX, y: r.midY)
         }
 
+        // Thimble holes (1.4) are not part of the line: they stay plain linen.
+        let sewn = Set(design.solution)
         for cell in 0..<(design.rows * design.cols) where cell < design.run.count {
+            guard sewn.isEmpty || sewn.contains(cell) else {
+                context.fill(Path(rect(cell)), with: .color(Theme.linen))
+                continue
+            }
             let run = design.run[cell]
             fabric(context, rect: rect(cell).insetBy(dx: -0.3, dy: -0.3), color: design.colors[run], motif: design.motifs[run])
         }
@@ -76,7 +82,13 @@ enum PatchPainter {
         if design.solution.count > 1 {
             var stitch = Path()
             stitch.move(to: center(design.solution[0]))
-            for cell in design.solution.dropFirst() { stitch.addLine(to: center(cell)) }
+            var last = design.solution[0]
+            for cell in design.solution.dropFirst() {
+                // A needle-hole tunnel (1.4) is a jump, not a stitch across the patch.
+                let adjacent = abs(cell / design.cols - last / design.cols) + abs(cell % design.cols - last % design.cols) == 1
+                if adjacent { stitch.addLine(to: center(cell)) } else { stitch.move(to: center(cell)) }
+                last = cell
+            }
             context.stroke(stitch, with: .color(Theme.thread),
                            style: StrokeStyle(lineWidth: max(0.8, unit * 0.08), lineCap: .round, lineJoin: .round,
                                               dash: [unit * 0.2, unit * 0.13]))

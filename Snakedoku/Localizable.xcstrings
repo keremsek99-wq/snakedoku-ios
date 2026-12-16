@@ -14571,49 +14571,49 @@
         }
       }
     },
-    "Stitch all 1,000 levels.": {
+    "Stitch 1,000 levels.": {
       "extractionState": "manual",
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Stitch all 1,000 levels."
+            "value": "Stitch 1,000 levels."
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "1.000 seviyenin hepsini dik."
+            "value": "1.000 seviye dik."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nähe alle 1.000 Level."
+            "value": "Nähe 1.000 Level."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cousez les 1 000 niveaux."
+            "value": "Cousez 1 000 niveaux."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cose los 1000 niveles."
+            "value": "Cose 1000 niveles."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "1000レベルすべてを縫う。"
+            "value": "1000レベルを縫う。"
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "레벨 1,000개를 모두 꿰매요."
+            "value": "레벨 1,000개를 꿰매요."
           }
         }
       }
@@ -16118,6 +16118,100 @@
           "stringUnit": {
             "state": "translated",
             "value": "바늘함으로"
+          }
+        }
+      }
+    },
+    "Hard patch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hard patch"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zor yama"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Schwerer Flicken"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pièce difficile"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parche difícil"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "難しいパッチ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "어려운 조각"
+          }
+        }
+      }
+    },
+    "Very hard patch": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Very hard patch"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Çok zor yama"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sehr schwerer Flicken"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pièce très difficile"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parche muy difícil"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "とても難しいパッチ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "아주 어려운 조각"
           }
         }
       }

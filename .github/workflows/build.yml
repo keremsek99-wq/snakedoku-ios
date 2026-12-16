@@ -24,7 +24,7 @@ permissions:
 jobs:
   simulator-build:
     runs-on: macos-15
-    timeout-minutes: 60
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v4
 
@@ -222,6 +222,31 @@ jobs:
           shot 91-reward 5 -seedState sample -screen reward -level 64
           shot 92-reward-tr 5 -seedState sample -screen reward -level 64 -AppleLanguages "(tr)" -AppleLocale tr_TR
           shot 93-needlebox-first 7 -seedState sample -screen needlebox -level 64 -firstSession YES
+          # 1.4: sewing-box pieces (teaching levels: the hand and the breathing pieces),
+          # a very hard patch mid-play, a hard patch's badge, and the one-time empty-box offer.
+          shot 100-teach-thimble 7 -seedState sample -screen level -level 49
+          shot 101-teach-ribbon 7 -seedState sample -screen level -level 73
+          shot 102-teach-button 7 -seedState sample -screen level -level 97
+          shot 103-teach-tunnel 7 -seedState sample -screen level -level 123
+          shot 104-veryhard-midway 7 -seedState sample -screen midway -level 60
+          shot 105-hard-badge 7 -seedState sample -screen level -level 50
+          shot 106-mixed-midway 7 -seedState sample -screen midway -level 165
+          shot 107-needle-offer 7 -seedState sample -screen needlebox -level 64 -needleOffer YES
+          shot 108-teach-tunnel-tr 7 -seedState sample -screen level -level 123 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          # A hard patch's first solve (gold stitch + needle burst) and the yarn knocking a thimble.
+          shot 109-boss-reward 10 -seedState sample -screen patch -level 70
+          shot 110-thimble-knock 7 -seedState sample -screen knock -level 49
+          # Store screenshots (1.4 set): very hard boards that carry all four pieces, a third sewn,
+          # and the hard patch's reward in every language.
+          shot 111-allpieces-150 7 -seedState sample -screen midway -level 150 -midwayPercent 35
+          shot 112-allpieces-240 7 -seedState sample -screen midway -level 240 -midwayPercent 35
+          shot 113-allpieces-390 7 -seedState sample -screen midway -level 390 -midwayPercent 35
+          shot 109-boss-reward-tr 10 -seedState sample -screen patch -level 70 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 109-boss-reward-de 10 -seedState sample -screen patch -level 70 -AppleLanguages "(de)" -AppleLocale de_DE
+          shot 109-boss-reward-fr 10 -seedState sample -screen patch -level 70 -AppleLanguages "(fr)" -AppleLocale fr_FR
+          shot 109-boss-reward-es 10 -seedState sample -screen patch -level 70 -AppleLanguages "(es)" -AppleLocale es_ES
+          shot 109-boss-reward-ja 10 -seedState sample -screen patch -level 70 -AppleLanguages "(ja)" -AppleLocale ja_JP
+          shot 109-boss-reward-ko 10 -seedState sample -screen patch -level 70 -AppleLanguages "(ko)" -AppleLocale ko_KR
           # Store screenshots: the dress-up and pins screens in every language.
           shot 87-kitten-cap-tr 6 -seedState sample -screen threads -sewingTab kitten -pins secrets -wear kitten.cap -AppleLanguages "(tr)" -AppleLocale tr_TR
           shot 88-pins-tr 6 -seedState sample -screen pins -pins night_owl,cat_nap,show_off,levels_100,lightning -AppleLanguages "(tr)" -AppleLocale tr_TR

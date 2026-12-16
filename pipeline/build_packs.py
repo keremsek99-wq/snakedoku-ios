@@ -3,7 +3,9 @@
   python3 pipeline/build_packs.py            # writes Snakedoku/Resources/levels.json + daily.json
   python3 pipeline/build_packs.py --order    # re-sorts the existing levels.json only (no regeneration)
 
-Endless ladder: 1,000 levels. Daily: one puzzle per calendar day, 2026-12-07 .. 2028-12-31.
+Endless ladder: 1,000 levels. Since 1.4 the bundled pack is built in two steps:
+this script (the 1,000 original boards, version 1), then pipeline/ladder14.py, which
+re-slots them into the 1.4 rhythm and adds boards with sewing-box pieces (version 2). Daily: one puzzle per calendar day, 2026-12-07 .. 2028-12-31.
 Weekday sets difficulty (Mon/Tue easy, Wed-Fri medium, Sat/Sun hard).
 
 Ladder order (since 1.2.1): every slot keeps the tier ladder_tier() gives it, so the
