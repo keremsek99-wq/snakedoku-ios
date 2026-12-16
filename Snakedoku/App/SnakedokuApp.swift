@@ -122,6 +122,7 @@ struct SnakedokuApp: App {
         case "noads": return [.noAds]
         case "memory": return [.scene(level, .memory)]
         case "midway": return [.scene(level, .midway)]
+        case "knock": return [.scene(level, .knock)]
         case "firstlaunch": return [.level(1)]
         case "reward": return [.scene(level, .reward)]
         case "dailydone": return [.dailyScene(PackStore.dayKey(Date()), .patch)]

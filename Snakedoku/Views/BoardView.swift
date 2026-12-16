@@ -320,7 +320,8 @@ struct BoardPainter {
                        style: StrokeStyle(lineWidth: unit * 0.08, lineCap: .round, dash: [unit * 0.14, unit * 0.1]))
 
         // Sewing-box pieces (1.4), under the yarn.
-        PiecePainter.paint(&context, puzzle: puzzle, onLine: onLine, unit: unit, center: center, rect: cellRect)
+        PiecePainter.paint(&context, puzzle: puzzle, onLine: onLine, unit: unit, center: center, rect: cellRect,
+                           flashCell: flashCell)
 
         // Purl's yarn. A needle-hole tunnel is a jump, not a line across the cloth.
         if path.count > 1 {
@@ -393,9 +394,9 @@ enum PiecePainter {
     static let tunnelColors: [Color] = [Theme.sewn, Theme.sageDark, Theme.wood]
 
     static func paint(_ context: inout GraphicsContext, puzzle: Puzzle, onLine: Set<Int>, unit: CGFloat,
-                      center: (Int) -> CGPoint, rect: (Int) -> CGRect) {
+                      center: (Int) -> CGPoint, rect: (Int) -> CGRect, flashCell: Int? = nil) {
         for cell in puzzle.thimbles.sorted() {
-            thimble(&context, at: center(cell), unit: unit)
+            thimble(&context, at: center(cell), unit: unit, knocked: flashCell == cell)
         }
         for (cell, direction) in puzzle.ribbons where !onLine.contains(cell) {
             ribbon(&context, at: center(cell), direction: direction, unit: unit)
@@ -415,7 +416,13 @@ enum PiecePainter {
         }
     }
 
-    static func thimble(_ context: inout GraphicsContext, at p: CGPoint, unit: CGFloat) {
+    /// `knocked`: the yarn just bumped into it; it blushes like a refused button.
+    static func thimble(_ context: inout GraphicsContext, at p: CGPoint, unit: CGFloat, knocked: Bool = false) {
+        if knocked {
+            let r = unit * 0.44
+            context.fill(Path(ellipseIn: CGRect(x: p.x - r, y: p.y - r, width: r * 2, height: r * 2)),
+                         with: .color(Theme.rose.opacity(0.35)))
+        }
         let w = unit * 0.5
         let h = unit * 0.56
         let body = CGRect(x: p.x - w / 2, y: p.y - h / 2, width: w, height: h)
@@ -426,8 +433,8 @@ enum PiecePainter {
                           control: CGPoint(x: p.x, y: body.minY - h * 0.18))
         dome.addLine(to: CGPoint(x: body.maxX, y: body.maxY))
         dome.closeSubpath()
-        context.fill(dome, with: .color(Theme.hole))
-        context.stroke(dome, with: .color(Theme.wood.opacity(0.7)), lineWidth: unit * 0.035)
+        context.fill(dome, with: .color(knocked ? Theme.rose : Theme.hole))
+        context.stroke(dome, with: .color(knocked ? Theme.yarnDark : Theme.wood.opacity(0.7)), lineWidth: unit * 0.035)
         var dots = Path()
         let r = unit * 0.028
         for row in 0..<3 {

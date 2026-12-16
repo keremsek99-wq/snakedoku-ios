@@ -233,6 +233,9 @@ jobs:
           shot 106-mixed-midway 7 -seedState sample -screen midway -level 165
           shot 107-needle-offer 7 -seedState sample -screen needlebox -level 64 -needleOffer YES
           shot 108-teach-tunnel-tr 7 -seedState sample -screen level -level 123 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          # A hard patch's first solve (gold stitch + needle burst) and the yarn knocking a thimble.
+          shot 109-boss-reward 10 -seedState sample -screen patch -level 70
+          shot 110-thimble-knock 7 -seedState sample -screen knock -level 49
           # Store screenshots: the dress-up and pins screens in every language.
           shot 87-kitten-cap-tr 6 -seedState sample -screen threads -sewingTab kitten -pins secrets -wear kitten.cap -AppleLanguages "(tr)" -AppleLocale tr_TR
           shot 88-pins-tr 6 -seedState sample -screen pins -pins night_owl,cat_nap,show_off,levels_100,lightning -AppleLanguages "(tr)" -AppleLocale tr_TR

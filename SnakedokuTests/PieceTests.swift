@@ -85,4 +85,15 @@ final class PieceTests: XCTestCase {
         XCTAssertEqual(TutorialHand.point(along: points, at: 0.5, jumps: [2]), CGPoint(x: 1, y: 0))
         XCTAssertEqual(TutorialHand.point(along: points, at: 0.75, jumps: [2]), CGPoint(x: 5.5, y: 5))
     }
+
+    /// Analytics reads level types from one label.
+    func testKindLabel() {
+        var puzzle = grid(numbers: [3: 1, 5: 2], solution: [3, 0, 1, 4, 5])
+        XCTAssertEqual(puzzle.kindLabel, "regular")
+        puzzle.kind = .teach
+        puzzle.piece = .thimble
+        XCTAssertEqual(puzzle.kindLabel, "teach-thimble")
+        puzzle.kind = .hard
+        XCTAssertEqual(puzzle.kindLabel, "hard")
+    }
 }

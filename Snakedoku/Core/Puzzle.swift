@@ -88,6 +88,13 @@ struct Puzzle: Identifiable, Hashable {
     /// The piece a teaching level shows (its first 3 levels in a chapter).
     var piece: SewingPiece? = nil
 
+    /// Level type for analytics: "regular", "hard", "veryhard", "breather",
+    /// or "teach-<piece>" / "piece-<piece>" on sewing-box boards.
+    var kindLabel: String {
+        guard kind == .teach || kind == .piece, let piece else { return kind.rawValue }
+        return "\(kind.rawValue)-\(piece.rawValue)"
+    }
+
     var cellCount: Int { rows * cols }
     /// Holes the line has to fill (thimbles do not count).
     var openCount: Int { cellCount - thimbles.count }

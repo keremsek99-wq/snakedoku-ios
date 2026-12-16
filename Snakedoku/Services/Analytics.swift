@@ -48,30 +48,37 @@ enum Track {
         level.map(String.init) ?? "daily"
     }
 
-    static func levelStarted(_ level: Int, tier: String) {
-        Analytics.signal("level_start", ["level": "\(level)", "tier": tier])
+    /// kind: Puzzle.kindLabel (1.4 rhythm: hard, breather, teach-thimble, ...).
+    static func levelStarted(_ level: Int, tier: String, kind: String = "regular") {
+        Analytics.signal("level_start", ["level": "\(level)", "tier": tier, "kind": kind])
     }
 
     /// seconds: start to last hole · moves: finished drags and cuts · needles: hints used ·
     /// flawless: all three spools kept (gold stitch).
-    static func levelCompleted(_ level: Int, seconds: Int, moves: Int, needles: Int, tangles: Int, flawless: Bool) {
+    static func levelCompleted(_ level: Int, seconds: Int, moves: Int, needles: Int, tangles: Int, flawless: Bool,
+                               kind: String = "regular") {
         Analytics.signal("level_complete", ["level": "\(level)", "seconds": "\(seconds)", "moves": "\(moves)",
                                             "needles": "\(needles)", "tangles": "\(tangles)",
-                                            "flawless": flawless ? "yes" : "no"])
+                                            "flawless": flawless ? "yes" : "no", "kind": kind])
     }
 
     /// Purl has no game over: a fail is a tangle (a dead end that costs a spool).
-    static func levelFail(level: Int?, spoolsLeft: Int) {
-        Analytics.signal("level_fail", ["level": levelName(level), "spoolsLeft": "\(spoolsLeft)"])
+    static func levelFail(level: Int?, spoolsLeft: Int, kind: String = "regular") {
+        Analytics.signal("level_fail", ["level": levelName(level), "spoolsLeft": "\(spoolsLeft)", "kind": kind])
     }
 
     /// holes: how long the line was when the player started over.
-    static func levelRestart(level: Int?, holes: Int) {
-        Analytics.signal("level_restart", ["level": levelName(level), "holes": "\(holes)"])
+    static func levelRestart(level: Int?, holes: Int, kind: String = "regular") {
+        Analytics.signal("level_restart", ["level": levelName(level), "holes": "\(holes)", "kind": kind])
     }
 
     static func hintUsed(level: Int?, needlesLeft: Int) {
         Analytics.signal("hint_used", ["level": levelName(level), "needlesLeft": "\(needlesLeft)"])
+    }
+
+    /// The yarn knocked into a thimble (1.4). Many knocks on a teach level = the lesson isn't landing.
+    static func thimbleBump(level: Int?) {
+        Analytics.signal("Board.thimbleBump", ["level": levelName(level)])
     }
 
     /// The last needle was just used.
