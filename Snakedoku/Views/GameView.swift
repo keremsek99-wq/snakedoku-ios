@@ -1152,8 +1152,9 @@ struct GameView: View {
                     withAnimation(.spring(response: 0.5, dampingFraction: 0.86)) { showPatch = true }
                 } else {
                     withAnimation(.spring(response: 0.45, dampingFraction: 0.86)) { showCompactPatch = true }
-                    // 1.5: once, when the gold thread first reaches 2, a card over the board says what it is.
-                    if goldStep?.after == GoldThread.introAt && !progress.data.seenGoldThreadTip {
+                    // 1.5: once, when the gold thread first grows to 2 or more on this small panel,
+                    // a card over the board says what it is (a full card at 2 moves it to the next one).
+                    if let step = goldStep, step.grew, step.after >= GoldThread.introAt, !progress.data.seenGoldThreadTip {
                         progress.markGoldThreadTipSeen()
                         withAnimation(.easeOut(duration: 0.25).delay(0.4)) { showGoldIntro = true }
                     }

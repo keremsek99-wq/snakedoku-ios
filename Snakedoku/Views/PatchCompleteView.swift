@@ -174,6 +174,8 @@ struct PatchCompleteView: View {
         .onDisappear {
             // Pieces are announced on one screen only; a chapter's last patch hands them to the chapter screen.
             if !progress.newSewing.isEmpty && !holdsSewingForChapter { progress.newSewing = SewingUpdate() }
+            // So is a new tack (1.5): reopening today's patch shows the streak, not "+1 tack" again.
+            if isDaily { progress.newTeyels = 0 }
         }
         .onAppear {
             if isDaily && !late {
