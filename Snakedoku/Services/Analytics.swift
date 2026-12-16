@@ -108,6 +108,34 @@ enum Track {
         Analytics.signal("Daily.completed", ["seconds": "\(seconds)", "needles": "\(needles)", "streak": "\(streak)"])
     }
 
+    // MARK: 1.5 retention
+
+    /// A first solve moved the gold thread: grew (with any needles it paid) or snapped.
+    static func goldThread(_ step: GoldThreadStep, level: Int) {
+        if step.grew {
+            Analytics.signal("gold_thread_grew", ["length": "\(step.after)", "needles": "\(step.needles)", "level": levelName(level)])
+        } else if step.snapped {
+            Analytics.signal("gold_thread_snapped", ["length": "\(step.before)", "level": levelName(level)])
+        }
+    }
+
+    static func teyelEarned(_ count: Int, holding: Int) {
+        Analytics.signal("teyel_earned", ["count": "\(count)", "holding": "\(holding)"])
+    }
+
+    static func teyelUsed(_ count: Int, streak: Int) {
+        Analytics.signal("teyel_used", ["count": "\(count)", "streak": "\(streak)"])
+    }
+
+    /// The rewarded ad offered after a tangle that would cut the gold thread (1.5).
+    static func spoolRestore(_ result: String, level: Int, thread: Int) {
+        Analytics.signal("spool_restore", ["result": result, "level": levelName(level), "thread": "\(thread)"])
+    }
+
+    static func hardIntroShown(level: Int) {
+        Analytics.signal("hard_intro_shown", ["level": levelName(level)])
+    }
+
     static func chapterCompleted(_ chapter: Int) {
         Analytics.signal("Chapter.completed", ["chapter": "\(chapter)"])
     }

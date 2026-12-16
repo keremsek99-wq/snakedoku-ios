@@ -53,6 +53,8 @@ struct SnakedokuApp: App {
     ///   -sewingTab threads|needles|buttons|thimbles|kitten|pins, -wear id,id|all, -demoNewPiece id
     ///   -pins id,id|all|secrets, -demoBadge id, -screen pins, -exportBadgeArt YES
     ///   -level N
+    ///   -progressLevel N, -goldThread N, -tacks N, -missedYesterday YES, -demoNewTack YES (1.5)
+    ///   -screen threadtangle|goldintro (1.5)
     private static func makeProgress() -> ProgressStore {
         #if DEBUG
         let defaults = UserDefaults.standard
@@ -75,6 +77,23 @@ struct SnakedokuApp: App {
             if defaults.bool(forKey: "dailyDone") {
                 data.daily[PackStore.dayKey(Date())] = DailyResult(seconds: 94, hints: 0)
             }
+            // 1.5 shots: -progressLevel N (next unsolved level), -goldThread N, -tacks N,
+            // -missedYesterday YES (yesterday not stitched: home mends it with a tack if one is held).
+            let progressLevel = defaults.integer(forKey: "progressLevel")
+            if progressLevel > 1 {
+                data.level = progressLevel
+                data.levelsSolved = progressLevel - 1
+                data.flawless = data.flawless.filter { $0 < progressLevel }
+            }
+            data.goldThread = defaults.integer(forKey: "goldThread")
+            data.goldThreadBest = data.goldThread
+            data.seenGoldThreadTip = data.goldThread >= 2
+            data.teyels = min(Teyel.cap, defaults.integer(forKey: "tacks"))
+            if defaults.bool(forKey: "missedYesterday"),
+               let yesterday = calendar.date(byAdding: .day, value: -1, to: Date()) {
+                data.daily[PackStore.dayKey(yesterday)] = nil
+            }
+            data.teyelsGranted = data.daily.values.filter { !$0.isLate }.count / Teyel.perDailies
             let store = ProgressStore(fileURL: nil, seed: data)
             // CI shots of the sewing box: -wear needle.moon,buttons.buoy,kitten.crown -demoNewPiece needle.brass
             if let wear = defaults.string(forKey: "wear") {
@@ -97,6 +116,8 @@ struct SnakedokuApp: App {
             if let id = defaults.string(forKey: "demoBadge"), let badge = Badges.find(id) {
                 store.newBadges = [badge]
             }
+            // The daily done card with a tack just earned: -demoNewTack YES (1.5).
+            if defaults.bool(forKey: "demoNewTack") { store.debugNewTack() }
             return store
         default:
             break
@@ -123,6 +144,8 @@ struct SnakedokuApp: App {
         case "memory": return [.scene(level, .memory)]
         case "midway": return [.scene(level, .midway)]
         case "knock": return [.scene(level, .knock)]
+        case "threadtangle": return [.scene(level, .threadTangle)]
+        case "goldintro": return [.scene(level, .goldIntro)]
         case "firstlaunch": return [.level(1)]
         case "reward": return [.scene(level, .reward)]
         case "dailydone": return [.dailyScene(PackStore.dayKey(Date()), .patch)]

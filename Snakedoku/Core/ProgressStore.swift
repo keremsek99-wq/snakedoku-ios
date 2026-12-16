@@ -60,6 +60,17 @@ struct ProgressData: Codable, Equatable {
     /// The weekly leaderboard's week (its Monday's day key) and first-time solves in it.
     var weekKey: String = ""
     var weekLevels: Int = 0
+    /// 1.5 gold thread: current length, longest ever, and whether its first card was shown.
+    var goldThread: Int = 0
+    var goldThreadBest: Int = 0
+    var seenGoldThreadTip: Bool = false
+    /// 1.5 teyels: how many the player holds, the missed days they covered, and how many
+    /// were due so far (one per 5 on-time daily patches). -1: not set yet (older file).
+    var teyels: Int = 0
+    var teyelDays: Set<String> = []
+    var teyelsGranted: Int = 0
+    /// 1.5: the one-time card before the first hard patch.
+    var seenHardIntro: Bool = false
 
     static let startingNeedles = 3
     static let needlesPerChapter = 3
@@ -98,6 +109,14 @@ struct ProgressData: Codable, Equatable {
         tunePlays = try c.decodeIfPresent(Int.self, forKey: .tunePlays) ?? 0
         weekKey = try c.decodeIfPresent(String.self, forKey: .weekKey) ?? ""
         weekLevels = try c.decodeIfPresent(Int.self, forKey: .weekLevels) ?? 0
+        goldThread = try c.decodeIfPresent(Int.self, forKey: .goldThread) ?? 0
+        goldThreadBest = try c.decodeIfPresent(Int.self, forKey: .goldThreadBest) ?? 0
+        seenGoldThreadTip = try c.decodeIfPresent(Bool.self, forKey: .seenGoldThreadTip) ?? false
+        teyels = try c.decodeIfPresent(Int.self, forKey: .teyels) ?? 0
+        teyelDays = try c.decodeIfPresent(Set<String>.self, forKey: .teyelDays) ?? []
+        // A file from before 1.5 starts counting from now: no teyels for old dailies.
+        teyelsGranted = try c.decodeIfPresent(Int.self, forKey: .teyelsGranted) ?? -1
+        seenHardIntro = try c.decodeIfPresent(Bool.self, forKey: .seenHardIntro) ?? false
     }
 }
 
@@ -117,6 +136,8 @@ final class ProgressStore: ObservableObject {
     @Published var waitingInBox = SewingUpdate()
     /// Pins earned while playing, shown one by one as a small note at the top (1.3).
     @Published var newBadges: [Badge] = []
+    /// Teyels the last daily patch added, for the daily card (1.5).
+    @Published var newTeyels = 0
     private let fileURL: URL?
 
     init(fileURL: URL? = ProgressStore.defaultURL(), seed: ProgressData? = nil) {
@@ -130,6 +151,7 @@ final class ProgressStore: ObservableObject {
         } else {
             data = ProgressData()
         }
+        if data.teyelsGranted < 0 { data.teyelsGranted = onTimeDailies / Teyel.perDailies }
         // Players coming from 1.0/1.1 get what their progress already earned.
         // Shown as one "waiting in the box" note, not as a card per item.
         // Pins their progress already earned wait in the pincushion with a "new" dot.
@@ -172,8 +194,86 @@ final class ProgressStore: ObservableObject {
             data.daily[key] = DailyResult(seconds: seconds, hints: hints, late: late ? true : nil)
         }
         data.hintsUsed += hints
+        newTeyels = late ? 0 : grantTeyels()
         save()
         refreshSewing()
+    }
+
+    // MARK: Gold thread and teyels (1.5)
+
+    /// A first solve from level 10 on lengthens the thread (all spools kept) or cuts it.
+    /// Replays, the daily patch and the tutorial chapter leave it alone (nil).
+    @discardableResult
+    func recordGoldThread(level: Int, flawless: Bool, firstTime: Bool, paysNeedles: Bool) -> GoldThreadStep? {
+        guard firstTime, level >= GoldThread.startLevel else { return nil }
+        let before = data.goldThread
+        let after = flawless ? before + 1 : 0
+        let needles = flawless && paysNeedles ? GoldThread.needles(at: after) : 0
+        data.goldThread = after
+        data.goldThreadBest = max(data.goldThreadBest, after)
+        data.needles += needles
+        save()
+        return GoldThreadStep(before: before, after: after, needles: needles)
+    }
+
+    func markGoldThreadTipSeen() {
+        guard !data.seenGoldThreadTip else { return }
+        data.seenGoldThreadTip = true
+        save()
+    }
+
+    func markHardIntroSeen() {
+        guard !data.seenHardIntro else { return }
+        data.seenHardIntro = true
+        save()
+    }
+
+    /// Daily patches finished on their own day.
+    var onTimeDailies: Int { data.daily.values.filter { !$0.isLate }.count }
+
+    /// One teyel per 5 on-time daily patches, kept up to the cap. Returns how many were added.
+    @discardableResult
+    func grantTeyels() -> Int {
+        let due = onTimeDailies / Teyel.perDailies
+        var added = 0
+        while data.teyelsGranted < due {
+            data.teyelsGranted += 1
+            if data.teyels < Teyel.cap {
+                data.teyels += 1
+                added += 1
+            }
+        }
+        return added
+    }
+
+    /// Covers the missed days just before today with teyels, when there are enough of them
+    /// and a streak runs on behind the gap. Returns how many were used.
+    @discardableResult
+    func mendStreak(today: Date = Date(), calendar: Calendar = PackStore.dailyCalendar) -> Int {
+        guard data.teyels > 0, let yesterday = calendar.date(byAdding: .day, value: -1, to: calendar.startOfDay(for: today)) else {
+            return 0
+        }
+        var missed: [String] = []
+        var day = yesterday
+        while !counts(day, calendar: calendar) {
+            missed.append(PackStore.dayKey(day, calendar: calendar))
+            guard missed.count <= data.teyels,
+                  let previous = calendar.date(byAdding: .day, value: -1, to: day) else { return 0 }
+            day = previous
+        }
+        guard !missed.isEmpty else { return 0 }
+        data.teyelDays.formUnion(missed)
+        data.teyels -= missed.count
+        save()
+        return missed.count
+    }
+
+    /// A day that keeps the streak going: stitched on time, or held by a teyel.
+    private func counts(_ day: Date, calendar: Calendar) -> Bool {
+        let key = PackStore.dayKey(day, calendar: calendar)
+        if data.teyelDays.contains(key) { return true }
+        guard let result = data.daily[key] else { return false }
+        return !result.isLate
     }
 
     func recordTangle() {
@@ -348,6 +448,12 @@ final class ProgressStore: ObservableObject {
     }
 
     /// Screenshots only: owns and wears the given items.
+    /// CI: the daily done card right after a tack was earned (1.5).
+    func debugNewTack() {
+        data.teyels = max(data.teyels, 1)
+        newTeyels = 1
+    }
+
     func debugWear(_ ids: [String]) {
         for id in ids {
             guard let item = SewingBox.find(id) else { continue }
@@ -465,9 +571,10 @@ final class ProgressStore: ObservableObject {
             guard let yesterday = calendar.date(byAdding: .day, value: -1, to: day) else { return 0 }
             day = yesterday
         }
+        // A teyel day keeps the streak going without adding to it (1.5).
         var count = 0
-        while onTime(day) {
-            count += 1
+        while onTime(day) || data.teyelDays.contains(PackStore.dayKey(day, calendar: calendar)) {
+            if onTime(day) { count += 1 }
             guard let previous = calendar.date(byAdding: .day, value: -1, to: day) else { break }
             day = previous
         }

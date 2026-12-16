@@ -2,5 +2,7 @@
   "firstInterstitialLevel": 11,
   "interstitialMinSeconds": 90,
   "interstitialMinLevels": 3,
-  "noAdsOfferAfter": 3
+  "noAdsOfferAfter": 3,
+  "goldThreadNeedles": true,
+  "spoolRestoreAd": true
 }

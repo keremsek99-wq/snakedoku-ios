@@ -236,6 +236,25 @@ jobs:
           # A hard patch's first solve (gold stitch + needle burst) and the yarn knocking a thimble.
           shot 109-boss-reward 10 -seedState sample -screen patch -level 70
           shot 110-thimble-knock 7 -seedState sample -screen knock -level 49
+          # 1.5 retention: gold thread on home, board, tangle and patch; tacks; the first hard patch.
+          shot 120-home-gold 6 -seedState sample -screen home -goldThread 4 -tacks 1
+          shot 121-home-mend 6 -seedState sample -screen home -missedYesterday YES -tacks 1
+          shot 122-level-gold 7 -seedState sample -screen level -level 64 -goldThread 4
+          shot 123-thread-tangle 7 -seedState sample -screen threadtangle -level 64 -goldThread 4
+          shot 124-patch-gold 10 -seedState sample -screen patch -level 64 -goldThread 4
+          shot 125-patch-snap 10 -seedState sample -screen patch -level 64 -goldThread 6 -spoolsLeft 2
+          shot 126-gold-intro 7 -seedState sample -screen goldintro -level 64
+          shot 127-hard-intro 7 -seedState sample -screen level -level 50 -progressLevel 50
+          shot 128-daily-tack 7 -seedState sample -screen dailydone -dailyDone YES -demoNewTack YES
+          shot 120-home-gold-tr 6 -seedState sample -screen home -goldThread 4 -tacks 1 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 121-home-mend-tr 6 -seedState sample -screen home -missedYesterday YES -tacks 1 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 122-level-gold-tr 7 -seedState sample -screen level -level 64 -goldThread 4 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 123-thread-tangle-tr 7 -seedState sample -screen threadtangle -level 64 -goldThread 4 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 124-patch-gold-tr 10 -seedState sample -screen patch -level 64 -goldThread 4 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 125-patch-snap-tr 10 -seedState sample -screen patch -level 64 -goldThread 6 -spoolsLeft 2 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 126-gold-intro-tr 7 -seedState sample -screen goldintro -level 64 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 127-hard-intro-tr 7 -seedState sample -screen level -level 50 -progressLevel 50 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 128-daily-tack-tr 7 -seedState sample -screen dailydone -dailyDone YES -demoNewTack YES -AppleLanguages "(tr)" -AppleLocale tr_TR
           # Store screenshots (1.4 set): very hard boards that carry all four pieces, a third sewn,
           # and the hard patch's reward in every language.
           shot 111-allpieces-150 7 -seedState sample -screen midway -level 150 -midwayPercent 35
@@ -334,6 +353,11 @@ jobs:
           small 15-threads 6 -seedState sample -screen threads
           small 78-pins 6 -seedState sample -screen pins -pins night_owl,cat_nap,levels_100
           small 81-toast-level 5 -seedState sample -screen level -level 64 -demoBadge patience
+          # 1.5 on the small phone: home chip and week row, the tangle card, the patch with the gold thread card, daily tack.
+          small 120-home-gold-tr 7 -seedState sample -screen home -goldThread 4 -tacks 1 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          small 123-thread-tangle-tr 7 -seedState sample -screen threadtangle -level 64 -goldThread 4 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          small 124-patch-gold-tr 10 -seedState sample -screen patch -level 64 -goldThread 4 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          small 128-daily-tack-tr 7 -seedState sample -screen dailydone -dailyDone YES -demoNewTack YES -AppleLanguages "(tr)" -AppleLocale tr_TR
 
       - name: Publish screenshots to ci-screenshots branch
         if: success()

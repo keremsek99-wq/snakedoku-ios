@@ -11,6 +11,8 @@ struct PatchCompleteView: View {
     var flawless = false
     /// A missed day stitched later from the album: no leaderboard, no streak (1.3).
     var late = false
+    /// What this finish did to the gold thread (1.5; levels only).
+    var goldThread: GoldThreadStep? = nil
     let onNext: () -> Void
     let onDone: () -> Void
     let onReplayTune: () -> Void
@@ -98,9 +100,7 @@ struct PatchCompleteView: View {
                         .font(Theme.ui(18, .heavy).monospacedDigit())
                         .foregroundStyle(Theme.ink)
                         .padding(.top, 12)
-                    Text(monthLine)
-                        .font(Theme.ui(14, .bold))
-                        .foregroundStyle(Theme.quiet)
+                    dailyLine
                         .padding(.top, 4)
                     MonthQuiltView(month: month, results: progress.data.daily, todayKey: dayKey, cell: 22, gap: 3)
                         .padding(.top, 10)
@@ -119,6 +119,20 @@ struct PatchCompleteView: View {
                     }
                 } else {
                     spoolLine.padding(.top, 10)
+                    if let step = goldThread, step.grew, step.after >= GoldThread.showFrom {
+                        GoldThreadCard(step: step)
+                            .padding(.horizontal, 24)
+                            .padding(.top, 10)
+                    } else if let step = goldThread, step.snapped {
+                        Label {
+                            Text("Gold thread snapped at \(step.before)")
+                        } icon: {
+                            Image(systemName: "star.slash")
+                        }
+                        .font(Theme.ui(13, .heavy))
+                        .foregroundStyle(Theme.goldText)
+                        .padding(.top, 8)
+                    }
                     strip.padding(.top, 12)
                     if offerNoAds && !store.noAds {
                         noAdsCard.padding(.top, 12)
@@ -160,6 +174,8 @@ struct PatchCompleteView: View {
         .onDisappear {
             // Pieces are announced on one screen only; a chapter's last patch hands them to the chapter screen.
             if !progress.newSewing.isEmpty && !holdsSewingForChapter { progress.newSewing = SewingUpdate() }
+            // So is a new tack (1.5): reopening today's patch shows the streak, not "+1 tack" again.
+            if isDaily { progress.newTeyels = 0 }
         }
         .onAppear {
             if isDaily && !late {
@@ -176,6 +192,54 @@ struct PatchCompleteView: View {
             }
             withAnimation(.spring(response: 0.6, dampingFraction: 0.7).delay(0.2)) { landed = true }
         }
+    }
+
+    /// The daily's month line. On a streak milestone (7, 30, every 100) or a new tack it
+    /// becomes the month count plus a gold pill (1.5).
+    @ViewBuilder
+    private var dailyLine: some View {
+        let streak = progress.streak()
+        let tacks = late ? 0 : progress.newTeyels
+        if !late && (StreakMilestone.isMilestone(streak) || tacks > 0) {
+            VStack(spacing: 6) {
+                HStack(spacing: 8) {
+                    Text("\(month.stitched(in: progress.data.daily)) of \(month.dayCount()) days this month")
+                        .font(Theme.ui(13, .bold))
+                        .foregroundStyle(Theme.quiet)
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.8)
+                    Label {
+                        Text(verbatim: milestoneText(streak: streak, tacks: tacks))
+                    } icon: {
+                        Image(systemName: "star.fill").foregroundStyle(Theme.button)
+                    }
+                    .font(Theme.ui(13, .heavy))
+                    .foregroundStyle(Theme.goldText)
+                    .lineLimit(1)
+                    .fixedSize()
+                    .padding(.horizontal, 12)
+                    .frame(height: 28)
+                    .background(Theme.goldWash, in: Capsule())
+                    .overlay(Capsule().stroke(Theme.button, lineWidth: 1.5))
+                }
+                if tacks > 0 {
+                    Text("A tack keeps your streak if you miss a day.")
+                        .font(Theme.ui(12, .bold))
+                        .foregroundStyle(Theme.sageDark)
+                }
+            }
+        } else {
+            Text(monthLine)
+                .font(Theme.ui(14, .bold))
+                .foregroundStyle(Theme.quiet)
+        }
+    }
+
+    private func milestoneText(streak: Int, tacks: Int) -> String {
+        let days = String(localized: "\(streak)-day streak")
+        guard tacks > 0 else { return days }
+        let added = tacks == 1 ? String(localized: "+1 tack") : String(localized: "+\(tacks) tacks")
+        return "\(days) · \(added)"
     }
 
     /// What the spools were for: a gold stitch, or how to earn one.

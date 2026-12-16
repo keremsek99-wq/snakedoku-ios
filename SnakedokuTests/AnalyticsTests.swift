@@ -21,4 +21,15 @@ final class AnalyticsTests: XCTestCase {
         Track.purchase("tapped", product: "noads")
         XCTAssertFalse(Analytics.isOn)
     }
+
+    /// 1.5 retention events are safe with analytics off.
+    func testRetentionEventsAreNoOpsUnderTests() {
+        Track.goldThread(GoldThreadStep(before: 4, after: 5, needles: 2), level: 30)
+        Track.goldThread(GoldThreadStep(before: 4, after: 0, needles: 0), level: 31)
+        Track.spoolRestore("offered", level: 31, thread: 4)
+        Track.teyelEarned(1, holding: 1)
+        Track.teyelUsed(1, streak: 6)
+        Track.hardIntroShown(level: 50)
+        XCTAssertFalse(Analytics.isOn)
+    }
 }

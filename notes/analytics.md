@@ -52,3 +52,27 @@ Yardımcı olaylar: `ad_interstitial_unavailable`, `ad_rewarded_skipped`, `Needl
 - **Boss sonrası kayıp:** `level_start.kind = hard|veryhard` gönderen ama aynı seviyede `level_complete` göndermeyen kullanıcı oranı. Regular'daki orandan 2 katı fazlaysa eşik (remote config değil, paket) gözden geçirilir.
 - **Öğretim tutuyor mu:** `teach-*` seviyelerinde `level_fail` ve `hint_used` oranı; yüksük için ek olarak seviye başına `Board.thimbleBump`. Teach seviyesinde oyuncu başına 3'ten fazla çarpma = ders anlaşılmıyor.
 
+
+## 1.5: tutunma (altın iplik, teyel, ilk zor yama)
+
+Yeni sinyaller:
+
+| Sinyal | Alanlar | Ne zaman |
+|---|---|---|
+| `gold_thread_grew` | `length`, `needles`, `level` | Seviye 10+ ilk çözümde 3 makarayla bitiş (zor yamalar her zaman sayılır) |
+| `gold_thread_snapped` | `length`, `level` | Ekranda olan (3+) iplik makara kaybıyla koptu |
+| `spool_restore` | `result` = `offered` / `restored`, `level`, `thread` | İplik 3+ iken ilk makara kaybı; geri alma kartı |
+| `ad_rewarded_*` | `reward = spool` | Geri alma reklamı (No Ads sahiplerinde `free`) |
+| `teyel_earned` | `count`, `holding` | Her 5. zamanında günlük yamada (en çok 2 tutulur) |
+| `teyel_used` | `count`, `streak` | Ana ekran açılışında kaçan gün(ler) teyelle kapandı |
+| `hard_intro_shown` | `level` | İlk zor yama (seviye 50) öncesi bir kez |
+
+Uzaktan anahtarlar (`Config/remote.json`): `goldThreadNeedles` (iplik iğne ödülü), `spoolRestoreAd` (reklamla makara geri alma). İkisi de `true`; `false` yapılınca uygulama bir sonraki açılışta kapatır, iplik ve kart görünmeye devam eder.
+
+Okuma:
+
+- **İplik tutuyor mu:** `gold_thread_grew` gönderen kullanıcıların D7 dönüşü, göndermeyenlere göre. Hedef: fark +3 puan.
+- **Ekonomi:** kullanıcı başına günlük `gold_thread_grew.needles` toplamı. Günde 2 iğneyi geçerse iğne paketi satışı (`purchase`) düşüşüyle birlikte bak; gerekirse `goldThreadNeedles` kapatılır.
+- **Geri alma:** `spool_restore.restored / offered`. %15 altı = buton işe yaramıyor; %60 üstü ve interstitial geliri düşüyorsa geri alma reklamı interstitial'ı yiyor.
+- **Teyel:** `teyel_used` sonrası 7 gün içinde günlük yama oynayan oran. Teyel seriyi kurtarıyorsa bu oran teyelsiz kopan serilerden yüksek olmalı.
+- **Zor yama kartı:** `hard_intro_shown` gönderenlerde seviye 50 `level_complete` oranı, 1.4 kohortuna göre.
