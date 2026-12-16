@@ -236,7 +236,11 @@ jobs:
           # A hard patch's first solve (gold stitch + needle burst) and the yarn knocking a thimble.
           shot 109-boss-reward 10 -seedState sample -screen patch -level 70
           shot 110-thimble-knock 7 -seedState sample -screen knock -level 49
-          # Store screenshots (1.4 set): the hard patch's reward in every language.
+          # Store screenshots (1.4 set): very hard boards that carry all four pieces, a third sewn,
+          # and the hard patch's reward in every language.
+          shot 111-allpieces-150 7 -seedState sample -screen midway -level 150 -midwayPercent 35
+          shot 112-allpieces-240 7 -seedState sample -screen midway -level 240 -midwayPercent 35
+          shot 113-allpieces-390 7 -seedState sample -screen midway -level 390 -midwayPercent 35
           shot 109-boss-reward-tr 10 -seedState sample -screen patch -level 70 -AppleLanguages "(tr)" -AppleLocale tr_TR
           shot 109-boss-reward-de 10 -seedState sample -screen patch -level 70 -AppleLanguages "(de)" -AppleLocale de_DE
           shot 109-boss-reward-fr 10 -seedState sample -screen patch -level 70 -AppleLanguages "(fr)" -AppleLocale fr_FR

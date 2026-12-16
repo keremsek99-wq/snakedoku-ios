@@ -633,7 +633,9 @@ struct GameView: View {
             }
             finish()
         case .midway:
-            board.applyHint(steps: puzzle.solution.count * 11 / 20)
+            // CI: `-midwayPercent N` sews N% of the line (default 55).
+            let percent = UserDefaults.standard.integer(forKey: "midwayPercent")
+            board.applyHint(steps: puzzle.solution.count * (percent > 0 ? min(percent, 95) : 55) / 100)
         case .knock:
             // The yarn has just knocked into a thimble: sew up to the first hole beside one.
             if let i = puzzle.solution.firstIndex(where: { cell in puzzle.thimbles.contains { puzzle.adjacent($0, cell) } }) {
