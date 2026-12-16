@@ -500,11 +500,14 @@ struct GameView: View {
                     .font(Theme.ui(14, .heavy))
                     .foregroundStyle(Theme.buttonDark)
                     .multilineTextAlignment(.center)
+                    // Wrap, never truncate: on a small phone the gold thread card takes the room (1.5).
+                    .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("Finish with all 3 spools for a gold stitch.")
                     .font(Theme.ui(13, .bold))
                     .foregroundStyle(Theme.quiet)
                     .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
             if let step = goldStep {
                 if step.grew && step.after >= GoldThread.showFrom {
