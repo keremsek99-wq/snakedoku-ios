@@ -355,6 +355,11 @@ jobs:
           small 15-threads 6 -seedState sample -screen threads
           small 78-pins 6 -seedState sample -screen pins -pins night_owl,cat_nap,levels_100
           small 81-toast-level 5 -seedState sample -screen level -level 64 -demoBadge patience
+          # 1.5 on the small phone: home chip and week row, the tangle card, the patch with the gold thread card, daily tack.
+          small 120-home-gold-tr 7 -seedState sample -screen home -goldThread 4 -tacks 1 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          small 123-thread-tangle-tr 7 -seedState sample -screen threadtangle -level 64 -goldThread 4 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          small 124-patch-gold-tr 10 -seedState sample -screen patch -level 64 -goldThread 4 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          small 128-daily-tack-tr 7 -seedState sample -screen dailydone -dailyDone YES -demoNewTack YES -AppleLanguages "(tr)" -AppleLocale tr_TR
 
       - name: Publish screenshots to ci-screenshots branch
         if: success()

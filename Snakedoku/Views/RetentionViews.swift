@@ -11,20 +11,22 @@ extension Theme {
 struct GoldThreadChip: View {
     let text: String
     var snapped = false
+    /// Home header: shorter, so the chapter quilt keeps its size.
+    var compact = false
 
     var body: some View {
         HStack(spacing: 6) {
             Image(systemName: snapped ? "star.slash" : "star.fill")
-                .font(.system(size: 12, weight: .bold))
+                .font(.system(size: compact ? 10 : 12, weight: .bold))
                 .foregroundStyle(snapped ? Theme.quiet : Theme.button)
             Text(verbatim: text)
-                .font(Theme.ui(13, .heavy))
+                .font(Theme.ui(compact ? 12 : 13, .heavy))
                 .foregroundStyle(snapped ? Theme.quiet : Theme.goldText)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)
         }
-        .padding(.horizontal, 12)
-        .frame(height: 30)
+        .padding(.horizontal, compact ? 10 : 12)
+        .frame(height: compact ? 22 : 30)
         .background(snapped ? Theme.card : Theme.goldWash, in: Capsule())
         .overlay(Capsule().stroke(snapped ? Theme.grid : Theme.button, lineWidth: 1.5))
         .accessibilityElement(children: .ignore)

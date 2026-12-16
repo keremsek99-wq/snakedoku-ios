@@ -464,7 +464,7 @@ struct HomeView: View {
                     .foregroundStyle(Theme.quiet)
                 Spacer(minLength: 8)
                 if progress.data.goldThread >= GoldThread.showFrom {
-                    GoldThreadChip(text: String(localized: "Gold thread \(progress.data.goldThread)"))
+                    GoldThreadChip(text: String(localized: "Gold thread \(progress.data.goldThread)"), compact: true)
                 }
             }
             Text(chapter.title)
