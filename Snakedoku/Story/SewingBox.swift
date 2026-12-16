@@ -165,7 +165,8 @@ enum SewingBox {
             noNeedleSolves: data.noNeedleSolves,
             tangles: data.tangles,
             dailyCount: days.count,
-            bestStreak: longestRun(onTimeDays, calendar: calendar),
+            bestStreak: longestRun(onTimeDays, bridges: Set(data.teyelDays.compactMap { PackStore.date(fromKey: $0, calendar: calendar) }
+                .map { calendar.startOfDay(for: $0) }), calendar: calendar),
             bestMonth: months.values.max() ?? 0,
             fullMonth: months.contains { month, count in
                 calendar.range(of: .day, in: .month, for: month)?.count == count
@@ -174,15 +175,17 @@ enum SewingBox {
         )
     }
 
-    /// Longest run of consecutive days.
-    static func longestRun(_ days: Set<Date>, calendar: Calendar) -> Int {
+    /// Longest run of consecutive days. `bridges` (teyel days, 1.5) keep a run going
+    /// without adding to its length.
+    static func longestRun(_ days: Set<Date>, bridges: Set<Date> = [], calendar: Calendar) -> Int {
+        let all = days.union(bridges)
         var best = 0
-        for day in days {
-            guard let before = calendar.date(byAdding: .day, value: -1, to: day), !days.contains(before) else { continue }
-            var length = 1
+        for day in all {
+            guard let before = calendar.date(byAdding: .day, value: -1, to: day), !all.contains(before) else { continue }
+            var length = days.contains(day) ? 1 : 0
             var next = day
-            while let following = calendar.date(byAdding: .day, value: 1, to: next), days.contains(following) {
-                length += 1
+            while let following = calendar.date(byAdding: .day, value: 1, to: next), all.contains(following) {
+                if days.contains(following) { length += 1 }
                 next = following
             }
             best = max(best, length)
