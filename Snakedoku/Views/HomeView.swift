@@ -38,6 +38,9 @@ struct HomeView: View {
     @State private var checkedPrologue = false
     @State private var kittenAwake = false
     @State private var showReminderAsk = false
+    /// Tacks that held the streak this visit (1.5), for one line on the daily card.
+    @State private var tacksUsed = 0
+    @Environment(\.scenePhase) private var scenePhase
 
     init(initialRoutes: [Route] = [], prologue: Bool = false, settings: Bool = false) {
         _routes = State(initialValue: initialRoutes)
@@ -211,7 +214,11 @@ struct HomeView: View {
         .onReceive(NotificationCenter.default.publisher(for: .purlOpenDaily)) { _ in
             openDailyFromReminder()
         }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { mendStreak() }
+        }
         .onAppear {
+            mendStreak()
             Store.shared.attach(progress)
             GameCenter.shared.attach(progress)
             #if DEBUG
@@ -317,72 +324,83 @@ struct HomeView: View {
         let result = progress.result(for: todayKey)
         let streak = progress.streak()
         let tier = PackStore.shared.daily(forKey: todayKey)?.tier.label ?? ""
+        // 1.5: once the player has stitched a daily, this week's thread and the tacks
+        // sit under the card's first row, and the streak moves down to them.
+        let week = !progress.data.daily.isEmpty
         return Button {
             routes.append(.daily(todayKey))
         } label: {
-            HStack(spacing: 12) {
-                Group {
-                    if result != nil, let design = PatchDesign.forDay(todayKey) {
-                        PatchView(design: design)
-                            .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
-                    } else {
-                        RoundedRectangle(cornerRadius: 8, style: .continuous)
-                            .fill(Theme.blush)
-                            .overlay(
-                                RoundedRectangle(cornerRadius: 8, style: .continuous)
-                                    .stroke(Theme.yarn, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
-                            )
-                            .overlay(Image(systemName: "calendar").foregroundStyle(Theme.yarnDark))
-                    }
-                }
-                .frame(width: 46, height: 46)
-                VStack(alignment: .leading, spacing: 2) {
-                    Text(String(localized: "Today's patch").kicker)
-                        .font(Theme.ui(11, .heavy))
-                        .tracking(1.2)
-                        .foregroundStyle(Theme.quiet)
-                    if let result {
-                        Text("Stitched in \(clock(result.seconds))")
-                            .font(Theme.ui(16, .heavy))
-                            .foregroundStyle(Theme.ink)
-                    } else {
-                        Text(tier)
-                            .font(Theme.ui(16, .heavy))
-                            .foregroundStyle(Theme.ink)
-                    }
-                    HStack(spacing: 4) {
-                        if streak > 0 {
-                            Label("\(streak)-day streak", systemImage: "flame.fill")
-                                .foregroundStyle(Theme.yarnDark)
-                        } else if result == nil {
-                            Text("A new puzzle every day")
-                                .foregroundStyle(Theme.quiet)
+            VStack(alignment: .leading, spacing: 10) {
+                HStack(spacing: 12) {
+                    Group {
+                        if result != nil, let design = PatchDesign.forDay(todayKey) {
+                            PatchView(design: design)
+                                .clipShape(RoundedRectangle(cornerRadius: 8, style: .continuous))
+                        } else {
+                            RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                .fill(Theme.blush)
+                                .overlay(
+                                    RoundedRectangle(cornerRadius: 8, style: .continuous)
+                                        .stroke(Theme.yarn, style: StrokeStyle(lineWidth: 2, dash: [4, 3]))
+                                )
+                                .overlay(Image(systemName: "calendar").foregroundStyle(Theme.yarnDark))
                         }
-                        if result != nil {
-                            if streak > 0 {
-                                Text(verbatim: "·").foregroundStyle(Theme.quiet)
+                    }
+                    .frame(width: 46, height: 46)
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(String(localized: "Today's patch").kicker)
+                            .font(Theme.ui(11, .heavy))
+                            .tracking(1.2)
+                            .foregroundStyle(Theme.quiet)
+                        if let result {
+                            Text("Stitched in \(clock(result.seconds))")
+                                .font(Theme.ui(16, .heavy))
+                                .foregroundStyle(Theme.ink)
+                        } else {
+                            Text(tier)
+                                .font(Theme.ui(16, .heavy))
+                                .foregroundStyle(Theme.ink)
+                        }
+                        HStack(spacing: 4) {
+                            if week {
+                                if result != nil {
+                                    Text("New patch at \(nextDailyTime)")
+                                        .foregroundStyle(Theme.quiet)
+                                }
+                            } else if streak > 0 {
+                                Label("\(streak)-day streak", systemImage: "flame.fill")
+                                    .foregroundStyle(Theme.yarnDark)
+                            } else if result == nil {
+                                Text("A new puzzle every day")
+                                    .foregroundStyle(Theme.quiet)
                             }
-                            Text("New patch at \(nextDailyTime)")
-                                .foregroundStyle(Theme.quiet)
+                            if result != nil && !week {
+                                if streak > 0 {
+                                    Text(verbatim: "·").foregroundStyle(Theme.quiet)
+                                }
+                                Text("New patch at \(nextDailyTime)")
+                                    .foregroundStyle(Theme.quiet)
+                            }
                         }
+                        .font(Theme.ui(12, .bold))
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.75)
                     }
-                    .font(Theme.ui(12, .bold))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.75)
+                    Spacer(minLength: 4)
+                    if result != nil {
+                        Image(systemName: "checkmark.seal.fill")
+                            .font(.system(size: 22))
+                            .foregroundStyle(Theme.sewn)
+                    } else {
+                        Text("Play")
+                            .font(Theme.ui(14, .heavy))
+                            .foregroundStyle(.white)
+                            .padding(.horizontal, 14)
+                            .padding(.vertical, 8)
+                            .background(Theme.yarn, in: Capsule())
+                    }
                 }
-                Spacer(minLength: 4)
-                if result != nil {
-                    Image(systemName: "checkmark.seal.fill")
-                        .font(.system(size: 22))
-                        .foregroundStyle(Theme.sewn)
-                } else {
-                    Text("Play")
-                        .font(Theme.ui(14, .heavy))
-                        .foregroundStyle(.white)
-                        .padding(.horizontal, 14)
-                        .padding(.vertical, 8)
-                        .background(Theme.yarn, in: Capsule())
-                }
+                if week { weekRow(streak: streak) }
             }
             .padding(12)
             .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
@@ -404,12 +422,51 @@ struct HomeView: View {
         String(format: "%d:%02d", seconds / 60, seconds % 60)
     }
 
+    /// This week's thread, the streak and the tacks held (1.5).
+    private func weekRow(streak: Int) -> some View {
+        HStack(spacing: 10) {
+            WeekThread(marks: WeekThread.marks(daily: progress.data.daily, tacked: progress.data.teyelDays))
+            if tacksUsed > 0 {
+                Text("A tack held your streak")
+                    .font(Theme.ui(12, .heavy))
+                    .foregroundStyle(Theme.sageDark)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            } else if streak > 0 {
+                Text("\(streak)-day streak")
+                    .font(Theme.ui(12, .heavy))
+                    .foregroundStyle(Theme.yarnDark)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.75)
+            }
+            Spacer(minLength: 4)
+            if progress.data.teyels > 0 {
+                TackPill(text: TackPill.count(progress.data.teyels))
+            }
+        }
+        .accessibilityElement(children: .combine)
+    }
+
+    /// Missed days just before today are held by tacks, if there are enough (1.5).
+    private func mendStreak() {
+        let used = progress.mendStreak()
+        guard used > 0 else { return }
+        tacksUsed += used
+        Track.teyelUsed(used, streak: progress.streak())
+    }
+
     private var header: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text(String(localized: "Chapter \(chapter.number)").kicker)
-                .font(Theme.ui(13, .heavy))
-                .tracking(1.4)
-                .foregroundStyle(Theme.quiet)
+            HStack(alignment: .center) {
+                Text(String(localized: "Chapter \(chapter.number)").kicker)
+                    .font(Theme.ui(13, .heavy))
+                    .tracking(1.4)
+                    .foregroundStyle(Theme.quiet)
+                Spacer(minLength: 8)
+                if progress.data.goldThread >= GoldThread.showFrom {
+                    GoldThreadChip(text: String(localized: "Gold thread \(progress.data.goldThread)"))
+                }
+            }
             Text(chapter.title)
                 .font(Theme.title(28))
                 .foregroundStyle(Theme.ink)
