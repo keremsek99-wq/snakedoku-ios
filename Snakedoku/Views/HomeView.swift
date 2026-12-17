@@ -111,7 +111,8 @@ struct HomeView: View {
                             .transition(.opacity.combined(with: .move(edge: .top)))
                     }
                     header
-                    quilt(cell: HomeView.quiltCell(for: geo.size.height))
+                    // The week row (1.5) takes ~32 pt; the quilt gives it back so "Stitch" stays on a small phone's screen.
+                    quilt(cell: HomeView.quiltCell(for: geo.size.height - (showsWeek ? 32 : 0)))
                     if progress.sewingComplete {
                         // Signed under the quilt's right corner, like a finished piece.
                         NineSignature()
@@ -326,7 +327,7 @@ struct HomeView: View {
         let tier = PackStore.shared.daily(forKey: todayKey)?.tier.label ?? ""
         // 1.5: once the player has stitched a daily, this week's thread and the tacks
         // sit under the card's first row, and the streak moves down to them.
-        let week = !progress.data.daily.isEmpty
+        let week = showsWeek
         return Button {
             routes.append(.daily(todayKey))
         } label: {
@@ -480,8 +481,12 @@ struct HomeView: View {
     static func quiltCell(for height: CGFloat) -> CGFloat {
         if height >= 820 { return 58 }
         if height >= 700 { return 50 }
-        return 40
+        if height >= 640 { return 40 }
+        return 36
     }
+
+    /// The daily card shows this week's thread once a daily patch has been stitched (1.5).
+    private var showsWeek: Bool { !progress.data.daily.isEmpty }
 
     private func quilt(cell: CGFloat) -> some View {
         QuiltView(chapter: chapter, nextLevel: nextLevel, cell: cell, gap: cell * 0.1,

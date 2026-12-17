@@ -356,7 +356,8 @@ struct GameView: View {
                   onRelease: release)
             .padding(.horizontal, 20)
             .overlay(alignment: .topTrailing) {
-                if kittenVisible {
+                // The tangle card brings its own Düğüm; one cat at a time keeps the counter clear on small phones.
+                if kittenVisible && !showTangleTip {
                     ArtView.kittenPeek(accessory: progress.equipped(.kitten))
                         .frame(width: 96, height: 74)
                         .offset(x: -24, y: -60)

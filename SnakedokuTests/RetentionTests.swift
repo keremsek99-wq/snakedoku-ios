@@ -171,6 +171,14 @@ final class RetentionTests: XCTestCase {
         XCTAssertEqual(marks, [.stitched, .tacked, .today, .open, .open, .open, .open])
     }
 
+    /// Small phones give the week row's height back from the quilt (1.5).
+    func testQuiltCellShrinksOnlyOnSmallPhones() {
+        XCTAssertEqual(HomeView.quiltCell(for: 873), 58)   // Pro Max
+        XCTAssertEqual(HomeView.quiltCell(for: 761), 50)   // iPhone 15/16 with the week row
+        XCTAssertEqual(HomeView.quiltCell(for: 647), 40)   // SE without the week row
+        XCTAssertEqual(HomeView.quiltCell(for: 615), 36)   // SE with the week row
+    }
+
     // MARK: Switches
 
     func testRemoteSwitchesDefaultOnAndCanBeTurnedOff() throws {
