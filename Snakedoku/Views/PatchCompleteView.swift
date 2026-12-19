@@ -11,6 +11,8 @@ struct PatchCompleteView: View {
     var flawless = false
     /// A missed day stitched later from the album: no leaderboard, no streak (1.3).
     var late = false
+    /// Finished with all spools but with help, so no gold stitch (1.5.1).
+    var assisted = false
     /// What this finish did to the gold thread (1.5; levels only).
     var goldThread: GoldThreadStep? = nil
     let onNext: () -> Void
@@ -123,6 +125,9 @@ struct PatchCompleteView: View {
                         GoldThreadCard(step: step)
                             .padding(.horizontal, 24)
                             .padding(.top, 10)
+                    } else if let step = goldThread, step.held, step.before >= GoldThread.showFrom {
+                        GoldThreadHeldLine(length: step.before)
+                            .padding(.top, 8)
                     } else if let step = goldThread, step.snapped {
                         Label {
                             Text("Gold thread snapped at \(step.before)")
@@ -249,6 +254,13 @@ struct PatchCompleteView: View {
             Label("Flawless: all 3 spools. A gold stitch for the quilt.", systemImage: "sparkles")
                 .font(Theme.ui(14, .heavy))
                 .foregroundStyle(Theme.buttonDark)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(.horizontal, 28)
+        } else if assisted {
+            Text("Stitched with help: no gold stitch this time.")
+                .font(Theme.ui(13, .bold))
+                .foregroundStyle(Theme.quiet)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 28)

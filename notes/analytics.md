@@ -76,3 +76,10 @@ Okuma:
 - **Geri alma:** `spool_restore.restored / offered`. %15 altı = buton işe yaramıyor; %60 üstü ve interstitial geliri düşüyorsa geri alma reklamı interstitial'ı yiyor.
 - **Teyel:** `teyel_used` sonrası 7 gün içinde günlük yama oynayan oran. Teyel seriyi kurtarıyorsa bu oran teyelsiz kopan serilerden yüksek olmalı.
 - **Zor yama kartı:** `hard_intro_shown` gönderenlerde seviye 50 `level_complete` oranı, 1.4 kohortuna göre.
+
+## 1.5.1: yardım kuralı
+
+- `gold_thread_held` (`length`, `level`): yardımla (iğne / geri alınan makara) biten yama, iplik bekledi.
+- `boss_reward` artık her ilk zor yama çözümünde gelir: `needles` ödenen miktar, `helped` = true/false.
+- Uzaktan anahtar `assistBreaksThread` (varsayılan `false`): `true` olunca yardımlı yama ipliği koparır.
+- Okuma ve eşikler: `notes/economy.md`.

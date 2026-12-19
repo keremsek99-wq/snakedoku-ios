@@ -54,7 +54,7 @@ struct SnakedokuApp: App {
     ///   -pins id,id|all|secrets, -demoBadge id, -screen pins, -exportBadgeArt YES
     ///   -level N
     ///   -progressLevel N, -goldThread N, -tacks N, -missedYesterday YES, -demoNewTack YES (1.5)
-    ///   -screen threadtangle|goldintro (1.5)
+    ///   -screen threadtangle|goldintro (1.5), -screen needletip, -needlesUsed N (1.5.1)
     private static func makeProgress() -> ProgressStore {
         #if DEBUG
         let defaults = UserDefaults.standard
@@ -146,6 +146,7 @@ struct SnakedokuApp: App {
         case "knock": return [.scene(level, .knock)]
         case "threadtangle": return [.scene(level, .threadTangle)]
         case "goldintro": return [.scene(level, .goldIntro)]
+        case "needletip": return [.scene(level, .needleTip)]
         case "firstlaunch": return [.level(1)]
         case "reward": return [.scene(level, .reward)]
         case "dailydone": return [.dailyScene(PackStore.dayKey(Date()), .patch)]

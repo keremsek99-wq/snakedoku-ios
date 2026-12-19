@@ -11,6 +11,8 @@ enum DebugScene: String, Hashable {
     case tangle, spools, needleBox, patch, chapter, memory, midway, reward, knock
     /// 1.5 CI shots: a tangle that cuts the gold thread, the gold thread intro.
     case threadTangle, goldIntro
+    /// 1.5.1 CI shot: the one-time needle card.
+    case needleTip
 }
 
 struct GameView: View {
@@ -48,6 +50,7 @@ struct GameView: View {
     @State private var threadCut = false
     @State private var restoredSpool = false
     @State private var showHardIntro = false
+    @State private var showNeedleTip = false
     @State private var showNoAds = false
     /// 1.3: level 5's panel asked about reminders. 1.3.1 moved that ask to the home
     /// daily card, so this stays false outside old CI scenes.
@@ -115,6 +118,13 @@ struct GameView: View {
     }
     /// No spool lost on this level.
     private var flawless: Bool { !isDaily && spools == GameView.spoolsPerLevel }
+    /// 1.5.1: how this level is being finished. Help (a needle, a restored spool) costs the gold stitch.
+    private var grade: SolveGrade {
+        SolveGrade(spoolsLeft: spools, spoolsPerLevel: GameView.spoolsPerLevel, isBoss: !isDaily && puzzle.kind.isBoss,
+                   needlesUsed: hintsUsed, restoredSpool: restoredSpool)
+    }
+    /// A gold stitch is still possible here and a needle would cost it.
+    private var needleCostsGold: Bool { !isDaily && grade.goldStitch }
     private var locked: Bool {
         solved || mood == .tangled || showNeedleBox || showPatch || showChapter || showMemory || showHardIntro
     }
@@ -129,6 +139,9 @@ struct GameView: View {
     private var threadChipText: String {
         let length = progress.data.goldThread
         if spools < GameView.spoolsPerLevel { return String(localized: "Gold thread snapped at \(length)") }
+        if grade.assisted {
+            return "\(String(localized: "Gold thread \(length)")) · \(String(localized: "on hold"))"
+        }
         return "\(String(localized: "Gold thread \(length)")) · \(String(localized: "keep your spools"))"
     }
 
@@ -207,7 +220,8 @@ struct GameView: View {
             }
             if showPatch {
                 PatchCompleteView(session: session, level: levelNumber, design: design,
-                                  seconds: finalSeconds ?? 0, hints: hintsUsed, flawless: flawless, late: isLateDaily,
+                                  seconds: finalSeconds ?? 0, hints: hintsUsed, flawless: grade.goldStitch, late: isLateDaily,
+                                  assisted: grade.assisted && grade.keptSpools,
                                   goldThread: goldStep,
                                   onNext: next, onDone: { dismiss() },
                                   onReplayTune: replayTune)
@@ -337,9 +351,12 @@ struct GameView: View {
                 .foregroundStyle(Theme.ink)
             Text(verbatim: "·").foregroundStyle(Theme.quiet)
             NeedleIcon(size: 16)
+                .opacity(grade.assisted ? 0.45 : 1)
+            // 1.5.1: after a needle the reward is gone, and the badge shows it.
             Text(verbatim: "+\(puzzle.kind.bonusNeedles)")
                 .font(Theme.ui(13, .heavy))
-                .foregroundStyle(Theme.ink)
+                .strikethrough(grade.assisted)
+                .foregroundStyle(grade.assisted ? Theme.quiet : Theme.ink)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 5)
@@ -371,6 +388,13 @@ struct GameView: View {
                         .padding(.horizontal, 28)
                         .offset(y: -8)
                         .transition(.opacity.combined(with: .move(edge: .top)))
+                } else if showNeedleTip {
+                    NeedleTipCard(thread: threadAtStake ? progress.data.goldThread : 0) {
+                        withAnimation(.easeOut(duration: 0.2)) { showNeedleTip = false }
+                    }
+                    .padding(.horizontal, 28)
+                    .offset(y: -8)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
                 } else if showGoldIntro {
                     GoldThreadIntro { withAnimation(.easeOut(duration: 0.2)) { showGoldIntro = false } }
                         .padding(.horizontal, 28)
@@ -496,12 +520,18 @@ struct GameView: View {
             Text("Patch stitched")
                 .font(Theme.title(26))
                 .foregroundStyle(Theme.ink)
-            if flawless {
+            if !isDaily && grade.goldStitch {
                 Label("Flawless: all 3 spools. A gold stitch for the quilt.", systemImage: "sparkles")
                     .font(Theme.ui(14, .heavy))
                     .foregroundStyle(Theme.buttonDark)
                     .multilineTextAlignment(.center)
                     // Wrap, never truncate: on a small phone the gold thread card takes the room (1.5).
+                    .fixedSize(horizontal: false, vertical: true)
+            } else if !isDaily && grade.assisted && grade.keptSpools {
+                Text("Stitched with help: no gold stitch this time.")
+                    .font(Theme.ui(13, .bold))
+                    .foregroundStyle(Theme.quiet)
+                    .multilineTextAlignment(.center)
                     .fixedSize(horizontal: false, vertical: true)
             } else {
                 Text("Finish with all 3 spools for a gold stitch.")
@@ -513,6 +543,8 @@ struct GameView: View {
             if let step = goldStep {
                 if step.grew && step.after >= GoldThread.showFrom {
                     GoldThreadCard(step: step)
+                } else if step.held && step.before >= GoldThread.showFrom {
+                    GoldThreadHeldLine(length: step.before)
                 } else if step.snapped {
                     Label {
                         Text("Gold thread snapped at \(step.before)")
@@ -751,6 +783,8 @@ struct GameView: View {
             if let raw = UserDefaults.standard.string(forKey: "spoolsLeft"), let left = Int(raw) {
                 spools = min(GameView.spoolsPerLevel, max(0, left))
             }
+            // 1.5.1 CI: `-needlesUsed N` finishes the patch as if N needles were used.
+            hintsUsed = max(0, UserDefaults.standard.integer(forKey: "needlesUsed"))
             finish()
         case .midway:
             // CI: `-midwayPercent N` sews N% of the line (default 55).
@@ -785,6 +819,11 @@ struct GameView: View {
             kittenVisible = true
             threadCut = true
             showTangleTip = true
+        case .needleTip:
+            // CI: the first needle on a level with the gold thread on show.
+            board.applyHint(steps: 3)
+            hintsUsed = 1
+            showNeedleTip = true
         case .goldIntro:
             board.applyHint(steps: puzzle.cellCount)
             finalSeconds = 70
@@ -802,6 +841,9 @@ struct GameView: View {
         guard !locked else { return }
         if first && showTangleTip {
             withAnimation(.easeOut(duration: 0.2)) { showTangleTip = false }
+        }
+        if first && showNeedleTip {
+            withAnimation(.easeOut(duration: 0.2)) { showNeedleTip = false }
         }
         if first {
             touchStartLine = board.path
@@ -1037,6 +1079,11 @@ struct GameView: View {
             return
         }
         Track.hintUsed(level: isDaily ? nil : levelNumber, needlesLeft: progress.data.needles)
+        // 1.5.1: once ever, the first needle that costs a gold stitch says so.
+        if needleCostsGold && !progress.data.seenNeedleTip {
+            progress.markNeedleTipSeen()
+            withAnimation(.easeOut(duration: 0.25).delay(0.3)) { showNeedleTip = true }
+        }
         if progress.data.needles == 0 {
             Track.needleBalanceZero(level: isDaily ? nil : levelNumber)
             // Once ever, right after the last needle: the box with the packs and No Ads.
@@ -1094,22 +1141,26 @@ struct GameView: View {
         case .levels:
             Track.levelCompleted(levelNumber, seconds: seconds, moves: moves, needles: hintsUsed,
                                  tangles: tangles, flawless: flawless, kind: puzzle.kindLabel)
-            // 1.4: a hard or very hard patch pays needles and always earns its gold stitch.
+            // 1.4: a hard or very hard patch pays needles and earns its gold stitch whatever the spools.
+            // 1.5.1: only when finished without help (no needle, no restored spool).
             let boss = puzzle.kind.isBoss && firstSolve
-            let gold = flawless || puzzle.kind.isBoss
-            if progress.recordLevel(levelNumber, hints: hintsUsed, flawless: gold) {
+            let grade = self.grade
+            if progress.recordLevel(levelNumber, hints: hintsUsed, flawless: grade.goldStitch) {
                 Track.chapterCompleted(chapter.number)
             }
             var bonus = 0
             if boss {
-                progress.addNeedles(puzzle.kind.bonusNeedles)
-                bonus += puzzle.kind.bonusNeedles
+                let paid = grade.bossNeedles(puzzle.kind)
+                progress.addNeedles(paid)
+                bonus += paid
                 Analytics.signal("boss_reward", ["level": "\(levelNumber)", "kind": puzzle.kind.rawValue,
-                                                 "needles": "\(puzzle.kind.bonusNeedles)"])
+                                                 "needles": "\(paid)", "helped": grade.assisted ? "true" : "false"])
             }
             // 1.5: the gold thread follows the gold stitch, on first solves from level 10.
-            if let step = progress.recordGoldThread(level: levelNumber, flawless: gold, firstTime: firstSolve,
-                                                    paysNeedles: RemoteValues.current.goldThreadNeedles) {
+            if let step = progress.recordGoldThread(level: levelNumber, flawless: grade.keptSpools,
+                                                    assisted: grade.assisted, firstTime: firstSolve,
+                                                    paysNeedles: RemoteValues.current.goldThreadNeedles,
+                                                    assistBreaks: RemoteValues.current.assistBreaksThread) {
                 goldStep = step
                 bonus += step.needles
                 Track.goldThread(step, level: levelNumber)
@@ -1282,6 +1333,7 @@ struct GameView: View {
         showGoldIntro = false
         threadCut = false
         restoredSpool = false
+        showNeedleTip = false
         offerHardIntro()
         withAnimation(.easeInOut(duration: 0.3)) {
             showPatch = false

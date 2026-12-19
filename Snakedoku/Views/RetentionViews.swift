@@ -108,6 +108,68 @@ struct GoldThreadCard: View {
     }
 }
 
+/// The patch was finished with help: the thread neither grew nor snapped (1.5.1).
+struct GoldThreadHeldLine: View {
+    let length: Int
+
+    var body: some View {
+        Label {
+            Text("Gold thread holds at \(length): patches finished with help don't lengthen it.")
+                .fixedSize(horizontal: false, vertical: true)
+        } icon: {
+            Image(systemName: "pause.circle.fill").foregroundStyle(Theme.button)
+        }
+        .font(Theme.ui(13, .heavy))
+        .foregroundStyle(Theme.goldText)
+        .multilineTextAlignment(.leading)
+    }
+}
+
+/// Once ever, at the first needle that costs a gold stitch (1.5.1): help is fine, it just
+/// doesn't count for gold. Same card as the tangle tip and the gold thread intro.
+struct NeedleTipCard: View {
+    /// The gold thread on show over this level, or 0.
+    let thread: Int
+    let onOK: () -> Void
+    @EnvironmentObject var progress: ProgressStore
+
+    var body: some View {
+        HStack(alignment: .top, spacing: 10) {
+            ArtView.kittenPeek(accessory: progress.equipped(.kitten))
+                .frame(width: 44, height: 34)
+            VStack(alignment: .leading, spacing: 6) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text("A needle helps")
+                        .font(Theme.ui(14, .heavy))
+                        .foregroundStyle(Theme.ink)
+                    Spacer(minLength: 4)
+                    Button("OK", action: onOK)
+                        .font(Theme.ui(14, .heavy))
+                        .foregroundStyle(Theme.sewn)
+                }
+                Text("A patch finished with a needle gets no gold stitch and pays no needles.")
+                    .font(Theme.ui(13, .regular))
+                    .foregroundStyle(Theme.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+                if thread >= GoldThread.showFrom {
+                    Label {
+                        Text("Your gold thread won't snap: it waits at \(thread).")
+                    } icon: {
+                        Image(systemName: "star.fill").foregroundStyle(Theme.button)
+                    }
+                    .font(Theme.ui(13, .heavy))
+                    .foregroundStyle(Theme.goldText)
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+        .padding(12)
+        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.grid, lineWidth: 1.5))
+        .shadow(color: Theme.ink.opacity(0.12), radius: 8, y: 3)
+    }
+}
+
 /// Once, when the thread first reaches 2: what it is, before it shows anywhere.
 struct GoldThreadIntro: View {
     let onOK: () -> Void
@@ -127,7 +189,7 @@ struct GoldThreadIntro: View {
                         .font(Theme.ui(14, .heavy))
                         .foregroundStyle(Theme.sewn)
                 }
-                Text("Two patches in a row with all 3 spools. Keep going and the thread grows; lose a spool and it snaps.")
+                Text("Two patches in a row with all 3 spools and no needle. Keep going and the thread grows; lose a spool and it snaps.")
                     .font(Theme.ui(13, .regular))
                     .foregroundStyle(Theme.quiet)
                     .fixedSize(horizontal: false, vertical: true)
@@ -250,7 +312,7 @@ struct HardIntroSheet: View {
                 .font(Theme.title(26))
                 .foregroundStyle(Theme.ink)
                 .multilineTextAlignment(.center)
-            Text("Every 10th patch is a hard one. There is no timer, so take your time. The first time you finish one:")
+            Text("Every 10th patch is a hard one. There is no timer, so take your time. The first time you finish one without a needle:")
                 .font(Theme.ui(14, .bold))
                 .foregroundStyle(Theme.quiet)
                 .multilineTextAlignment(.center)

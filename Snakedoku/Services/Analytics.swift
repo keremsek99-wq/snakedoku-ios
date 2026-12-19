@@ -114,6 +114,8 @@ enum Track {
     static func goldThread(_ step: GoldThreadStep, level: Int) {
         if step.grew {
             Analytics.signal("gold_thread_grew", ["length": "\(step.after)", "needles": "\(step.needles)", "level": levelName(level)])
+        } else if step.held {
+            Analytics.signal("gold_thread_held", ["length": "\(step.before)", "level": levelName(level)])
         } else if step.snapped {
             Analytics.signal("gold_thread_snapped", ["length": "\(step.before)", "level": levelName(level)])
         }
