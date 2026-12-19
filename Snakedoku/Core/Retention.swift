@@ -29,12 +29,35 @@ enum GoldThread {
     }
 }
 
+/// How a level was finished (1.5.1). One rule for the gold stitch, the gold thread and the
+/// hard-patch needles: a patch finished with help (a needle, or a spool brought back with an
+/// ad) earns none of them. Help never costs what you already have: the thread holds.
+struct SolveGrade: Equatable {
+    /// All spools at the end. A hard patch counts as kept whatever the spools.
+    let keptSpools: Bool
+    /// A needle was used, or a lost spool was brought back.
+    let assisted: Bool
+
+    init(spoolsLeft: Int, spoolsPerLevel: Int, isBoss: Bool, needlesUsed: Int, restoredSpool: Bool) {
+        keptSpools = isBoss || spoolsLeft >= spoolsPerLevel
+        assisted = needlesUsed > 0 || restoredSpool
+    }
+
+    /// The quilt's gold stitch, the gold stitches leaderboard and the thread's growth.
+    var goldStitch: Bool { keptSpools && !assisted }
+
+    /// Needles a first solve of a hard patch pays.
+    func bossNeedles(_ kind: LevelKind) -> Int { assisted ? 0 : kind.bonusNeedles }
+}
+
 /// What one finished level did to the gold thread.
 struct GoldThreadStep: Equatable {
     var before: Int
     var after: Int
     /// Needles paid at this length (0 when it pays nothing or rewards are off).
     var needles: Int
+    /// Finished with help: the thread neither grew nor snapped (1.5.1).
+    var held = false
 
     var grew: Bool { after > before }
     /// The thread was long enough to be on screen, and this solve cut it.

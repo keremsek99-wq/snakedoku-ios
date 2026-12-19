@@ -4,5 +4,6 @@
   "interstitialMinLevels": 3,
   "noAdsOfferAfter": 3,
   "goldThreadNeedles": true,
-  "spoolRestoreAd": true
+  "spoolRestoreAd": true,
+  "assistBreaksThread": false
 }

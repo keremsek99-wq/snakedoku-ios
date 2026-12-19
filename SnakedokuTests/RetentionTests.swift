@@ -74,6 +74,63 @@ final class RetentionTests: XCTestCase {
         XCTAssertEqual(store.data.needles, before)
     }
 
+    // MARK: Help (1.5.1)
+
+    func testHelpCostsTheGoldStitchButNotTheSpools() {
+        let clean = SolveGrade(spoolsLeft: 3, spoolsPerLevel: 3, isBoss: false, needlesUsed: 0, restoredSpool: false)
+        XCTAssertTrue(clean.goldStitch)
+        let needle = SolveGrade(spoolsLeft: 3, spoolsPerLevel: 3, isBoss: false, needlesUsed: 1, restoredSpool: false)
+        XCTAssertTrue(needle.keptSpools)
+        XCTAssertFalse(needle.goldStitch)
+        let restored = SolveGrade(spoolsLeft: 3, spoolsPerLevel: 3, isBoss: false, needlesUsed: 0, restoredSpool: true)
+        XCTAssertFalse(restored.goldStitch)
+        let tangled = SolveGrade(spoolsLeft: 2, spoolsPerLevel: 3, isBoss: false, needlesUsed: 0, restoredSpool: false)
+        XCTAssertFalse(tangled.keptSpools)
+        XCTAssertFalse(tangled.goldStitch)
+    }
+
+    func testHardPatchesPayOnlyWithoutANeedle() {
+        let alone = SolveGrade(spoolsLeft: 1, spoolsPerLevel: 3, isBoss: true, needlesUsed: 0, restoredSpool: false)
+        XCTAssertTrue(alone.goldStitch, "a hard patch forgives lost spools")
+        XCTAssertEqual(alone.bossNeedles(.hard), 1)
+        XCTAssertEqual(alone.bossNeedles(.veryhard), 2)
+        let helped = SolveGrade(spoolsLeft: 3, spoolsPerLevel: 3, isBoss: true, needlesUsed: 2, restoredSpool: false)
+        XCTAssertFalse(helped.goldStitch)
+        XCTAssertEqual(helped.bossNeedles(.veryhard), 0)
+    }
+
+    func testAHelpedSolveHoldsTheThreadAndPaysNothing() {
+        var seed = ProgressData()
+        seed.goldThread = 4
+        let store = ProgressStore(fileURL: nil, seed: seed)
+        let before = store.data.needles
+        let step = store.recordGoldThread(level: 40, flawless: true, assisted: true, firstTime: true, paysNeedles: true)
+        XCTAssertEqual(step, GoldThreadStep(before: 4, after: 4, needles: 0, held: true))
+        XCTAssertFalse(step?.snapped ?? true)
+        XCTAssertEqual(store.data.goldThread, 4)
+        XCTAssertEqual(store.data.needles, before, "the 5 would have paid +2; help pays nothing")
+        // The next clean solve picks up where it waited.
+        XCTAssertEqual(store.recordGoldThread(level: 41, flawless: true, firstTime: true, paysNeedles: true)?.needles, 2)
+    }
+
+    func testTheBreakSwitchSnapsAHelpedThread() {
+        var seed = ProgressData()
+        seed.goldThread = 6
+        let store = ProgressStore(fileURL: nil, seed: seed)
+        let step = store.recordGoldThread(level: 40, flawless: true, assisted: true, firstTime: true,
+                                          paysNeedles: true, assistBreaks: true)
+        XCTAssertEqual(step?.after, 0)
+        XCTAssertTrue(step?.snapped ?? false)
+        XCTAssertFalse(step?.held ?? true)
+    }
+
+    func testALostSpoolSnapsTheThreadEvenWithHelp() {
+        var seed = ProgressData()
+        seed.goldThread = 5
+        let store = ProgressStore(fileURL: nil, seed: seed)
+        XCTAssertEqual(store.recordGoldThread(level: 40, flawless: false, assisted: true, firstTime: true, paysNeedles: true)?.after, 0)
+    }
+
     // MARK: Tacks
 
     func testEveryFifthOnTimeDailyGivesATackUpToTwo() {
@@ -185,6 +242,7 @@ final class RetentionTests: XCTestCase {
         let missing = try JSONDecoder().decode(RemoteValues.self, from: Data("{}".utf8))
         XCTAssertTrue(missing.goldThreadNeedles)
         XCTAssertTrue(missing.spoolRestoreAd)
+        XCTAssertFalse(missing.assistBreaksThread)
         let off = try JSONDecoder().decode(RemoteValues.self,
                                            from: Data(#"{"goldThreadNeedles": false, "spoolRestoreAd": false}"#.utf8))
         XCTAssertFalse(off.goldThreadNeedles)
@@ -198,5 +256,6 @@ final class RetentionTests: XCTestCase {
         let values = try JSONDecoder().decode(RemoteValues.self, from: raw)
         XCTAssertTrue(values.goldThreadNeedles)
         XCTAssertTrue(values.spoolRestoreAd)
+        XCTAssertFalse(values.assistBreaksThread)
     }
 }

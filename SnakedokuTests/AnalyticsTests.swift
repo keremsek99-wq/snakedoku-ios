@@ -26,6 +26,7 @@ final class AnalyticsTests: XCTestCase {
     func testRetentionEventsAreNoOpsUnderTests() {
         Track.goldThread(GoldThreadStep(before: 4, after: 5, needles: 2), level: 30)
         Track.goldThread(GoldThreadStep(before: 4, after: 0, needles: 0), level: 31)
+        Track.goldThread(GoldThreadStep(before: 4, after: 4, needles: 0, held: true), level: 32)
         Track.spoolRestore("offered", level: 31, thread: 4)
         Track.teyelEarned(1, holding: 1)
         Track.teyelUsed(1, streak: 6)
