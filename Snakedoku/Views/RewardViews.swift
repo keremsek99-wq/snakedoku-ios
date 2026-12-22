@@ -312,6 +312,8 @@ struct PatchRewardsRow: View {
                         .frame(maxWidth: .infinity)
                 }
             }
+            // Two buttons sit side by side, not at the panel's far edges.
+            .frame(maxWidth: CGFloat(tokens.count) * 124)
             if let nextGoal {
                 Text(verbatim: nextGoal)
                     .font(Theme.ui(12, .bold))

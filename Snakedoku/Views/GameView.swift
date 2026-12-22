@@ -483,12 +483,6 @@ struct GameView: View {
                     .fill(Theme.yarn)
                     .shadow(color: Theme.yarnDark, radius: 0, y: 2)
             )
-            .overlay(alignment: .topTrailing) {
-                // What it brings back: one spool.
-                SpoolIcon(full: true, size: 18, yarn: progress.yarn)
-                    .background(Circle().fill(Theme.card).frame(width: 20, height: 20))
-                    .offset(x: 6, y: -8)
-            }
         }
         .buttonStyle(.plain)
         .opacity(store.noAds || adReady ? 1 : 0.55)
