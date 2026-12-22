@@ -11,6 +11,8 @@ enum DebugScene: String, Hashable {
     case tangle, spools, needleBox, patch, chapter, memory, midway, reward, knock
     /// 1.5 CI shots: a tangle that cuts the gold thread, the gold thread intro.
     case threadTangle, goldIntro
+    /// 1.5.1 CI shot: the one-time needle card.
+    case needleTip
 }
 
 struct GameView: View {
@@ -44,10 +46,15 @@ struct GameView: View {
     /// 1.5 gold thread: what the finish did to it, the one-time intro, and the tangle
     /// card's gold line with its once-per-level spool restore.
     @State private var goldStep: GoldThreadStep? = nil
+    /// The buttons under "Patch stitched" (1.5.1).
+    @State private var patchTokens: [PatchToken] = []
+    /// A spool just lost or brought back: the top bar shows "−1" / "+1" over it.
+    @State private var spoolFx: SpoolFx? = nil
     @State private var showGoldIntro = false
     @State private var threadCut = false
     @State private var restoredSpool = false
     @State private var showHardIntro = false
+    @State private var showNeedleTip = false
     @State private var showNoAds = false
     /// 1.3: level 5's panel asked about reminders. 1.3.1 moved that ask to the home
     /// daily card, so this stays false outside old CI scenes.
@@ -115,6 +122,13 @@ struct GameView: View {
     }
     /// No spool lost on this level.
     private var flawless: Bool { !isDaily && spools == GameView.spoolsPerLevel }
+    /// 1.5.1: how this level is being finished. Help (a needle, a restored spool) costs the gold stitch.
+    private var grade: SolveGrade {
+        SolveGrade(spoolsLeft: spools, spoolsPerLevel: GameView.spoolsPerLevel, isBoss: !isDaily && puzzle.kind.isBoss,
+                   needlesUsed: hintsUsed, restoredSpool: restoredSpool)
+    }
+    /// A gold stitch is still possible here and a needle would cost it.
+    private var needleCostsGold: Bool { !isDaily && grade.goldStitch }
     private var locked: Bool {
         solved || mood == .tangled || showNeedleBox || showPatch || showChapter || showMemory || showHardIntro
     }
@@ -129,6 +143,9 @@ struct GameView: View {
     private var threadChipText: String {
         let length = progress.data.goldThread
         if spools < GameView.spoolsPerLevel { return String(localized: "Gold thread snapped at \(length)") }
+        if grade.assisted {
+            return "\(String(localized: "Gold thread \(length)")) · \(String(localized: "on hold"))"
+        }
         return "\(String(localized: "Gold thread \(length)")) · \(String(localized: "keep your spools"))"
     }
 
@@ -207,8 +224,8 @@ struct GameView: View {
             }
             if showPatch {
                 PatchCompleteView(session: session, level: levelNumber, design: design,
-                                  seconds: finalSeconds ?? 0, hints: hintsUsed, flawless: flawless, late: isLateDaily,
-                                  goldThread: goldStep,
+                                  seconds: finalSeconds ?? 0, hints: hintsUsed, flawless: grade.goldStitch, late: isLateDaily,
+                                  tokens: patchTokens,
                                   onNext: next, onDone: { dismiss() },
                                   onReplayTune: replayTune)
                     .transition(.move(edge: .bottom))
@@ -288,6 +305,14 @@ struct GameView: View {
                     HStack(spacing: 2) {
                         ForEach(0..<GameView.spoolsPerLevel, id: \.self) { i in
                             SpoolIcon(full: i < spools, yarn: progress.yarn)
+                                .scaleEffect(spoolScale(i))
+                                .rotationEffect(.degrees(spoolTilt(i)))
+                                .overlay(alignment: .bottom) {
+                                    if let fx = spoolFx, fx.index == i {
+                                        SpoolDelta(gained: fx.gained)
+                                            .id(fx.id)
+                                    }
+                                }
                         }
                     }
                     .accessibilityElement(children: .ignore)
@@ -298,6 +323,16 @@ struct GameView: View {
         }
         .padding(.horizontal, 20)
         .padding(.top, 8)
+    }
+
+    private func spoolScale(_ index: Int) -> CGFloat {
+        guard let fx = spoolFx, fx.index == index, fx.pulse else { return 1 }
+        return 1.35
+    }
+
+    private func spoolTilt(_ index: Int) -> Double {
+        guard let fx = spoolFx, fx.index == index, fx.pulse, !fx.gained else { return 0 }
+        return -18
     }
 
     private var ribbon: some View {
@@ -337,9 +372,12 @@ struct GameView: View {
                 .foregroundStyle(Theme.ink)
             Text(verbatim: "·").foregroundStyle(Theme.quiet)
             NeedleIcon(size: 16)
+                .opacity(grade.assisted ? 0.45 : 1)
+            // 1.5.1: after a needle the reward is gone, and the badge shows it.
             Text(verbatim: "+\(puzzle.kind.bonusNeedles)")
                 .font(Theme.ui(13, .heavy))
-                .foregroundStyle(Theme.ink)
+                .strikethrough(grade.assisted)
+                .foregroundStyle(grade.assisted ? Theme.quiet : Theme.ink)
         }
         .padding(.horizontal, 12)
         .padding(.vertical, 5)
@@ -356,7 +394,7 @@ struct GameView: View {
                   onRelease: release)
             .padding(.horizontal, 20)
             .overlay(alignment: .topTrailing) {
-                // The tangle card brings its own Düğüm; one cat at a time keeps the counter clear on small phones.
+                // Düğüm steps aside while the tangle card shows: its corner holds the OK, and small phones need the room.
                 if kittenVisible && !showTangleTip {
                     ArtView.kittenPeek(accessory: progress.equipped(.kitten))
                         .frame(width: 96, height: 74)
@@ -371,6 +409,13 @@ struct GameView: View {
                         .padding(.horizontal, 28)
                         .offset(y: -8)
                         .transition(.opacity.combined(with: .move(edge: .top)))
+                } else if showNeedleTip {
+                    NeedleTipCard(thread: threadAtStake ? progress.data.goldThread : 0) {
+                        withAnimation(.easeOut(duration: 0.2)) { showNeedleTip = false }
+                    }
+                    .padding(.horizontal, 28)
+                    .offset(y: -8)
+                    .transition(.opacity.combined(with: .move(edge: .top)))
                 } else if showGoldIntro {
                     GoldThreadIntro { withAnimation(.easeOut(duration: 0.2)) { showGoldIntro = false } }
                         .padding(.horizontal, 28)
@@ -380,50 +425,35 @@ struct GameView: View {
             }
     }
 
-    /// Once, at the first tangle: what happened and why spools matter.
+    /// Once, at the first tangle: what happened and why spools matter. When it cut the
+    /// gold thread, it says so and offers the spool back once (1.5).
     private var tangleTip: some View {
-        HStack(alignment: .top, spacing: 10) {
-            ArtView.kittenPeek(accessory: progress.equipped(.kitten))
-                .frame(width: 44, height: 34)
-            VStack(alignment: .leading, spacing: 3) {
-                Text("Purl got tangled")
-                    .font(Theme.ui(14, .heavy))
-                    .foregroundStyle(Theme.ink)
-                Text("No holes were left to go. The yarn winds back to the last button and Düğüm takes a spool. Keep all 3 for a gold stitch.")
-                    .font(Theme.ui(13, .regular))
-                    .foregroundStyle(Theme.quiet)
-                    .fixedSize(horizontal: false, vertical: true)
-                if threadCut {
-                    Label {
-                        Text("Gold thread snapped at \(progress.data.goldThread)")
-                    } icon: {
-                        Image(systemName: "star.fill").foregroundStyle(Theme.button)
-                    }
-                    .font(Theme.ui(13, .heavy))
-                    .foregroundStyle(Theme.goldText)
-                    .padding(.top, 2)
-                    HStack(spacing: 14) {
-                        if RemoteValues.current.spoolRestoreAd && !restoredSpool {
-                            restoreButton
-                        }
-                        Button("OK") { withAnimation(.easeOut(duration: 0.2)) { showTangleTip = false } }
-                            .font(Theme.ui(14, .heavy))
-                            .foregroundStyle(Theme.sewn)
-                    }
-                    .padding(.top, 4)
+        NoticeCard(tone: .loss, title: "Purl got tangled",
+                   message: "No holes were left to go. The yarn winds back to the last button and Düğüm takes a spool. Keep all 3 for a gold stitch.",
+                   showsOK: !threadCut,
+                   onOK: { withAnimation(.easeOut(duration: 0.2)) { showTangleTip = false } }) {
+            SpoolLostArt()
+        } extra: {
+            if threadCut {
+                Label {
+                    Text("Gold thread snapped at \(progress.data.goldThread)")
+                } icon: {
+                    Image(systemName: "scissors").foregroundStyle(Theme.buttonDark)
                 }
-            }
-            Spacer(minLength: 0)
-            if !threadCut {
-                Button("OK") { withAnimation(.easeOut(duration: 0.2)) { showTangleTip = false } }
-                    .font(Theme.ui(14, .heavy))
-                    .foregroundStyle(Theme.sewn)
+                .font(Theme.ui(13, .heavy))
+                .foregroundStyle(Theme.goldText)
+                .padding(.top, 2)
+                HStack(spacing: 14) {
+                    if RemoteValues.current.spoolRestoreAd && !restoredSpool {
+                        restoreButton
+                    }
+                    Button("OK") { withAnimation(.easeOut(duration: 0.2)) { showTangleTip = false } }
+                        .font(Theme.ui(14, .heavy))
+                        .foregroundStyle(Theme.sewn)
+                }
+                .padding(.top, 4)
             }
         }
-        .padding(12)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.grid, lineWidth: 1.5))
-        .shadow(color: Theme.ink.opacity(0.12), radius: 8, y: 3)
     }
 
     /// Brings the lost spool back once per level, so the gold thread holds (1.5).
@@ -443,14 +473,19 @@ struct GameView: View {
                     .font(.system(size: 11, weight: .heavy))
             }
             .font(Theme.ui(13, .heavy))
-            .foregroundStyle(Theme.yarnDark)
+            .foregroundStyle(.white)
             .lineLimit(1)
             .fixedSize()
             .padding(.horizontal, 14)
             .frame(height: 36)
-            .overlay(Capsule().stroke(Theme.yarn, lineWidth: 1.5))
+            .background(
+                Capsule()
+                    .fill(Theme.yarn)
+                    .shadow(color: Theme.yarnDark, radius: 0, y: 2)
+            )
         }
         .buttonStyle(.plain)
+        .opacity(store.noAds || adReady ? 1 : 0.55)
         .disabled(!store.noAds && !adReady)
     }
 
@@ -496,32 +531,8 @@ struct GameView: View {
             Text("Patch stitched")
                 .font(Theme.title(26))
                 .foregroundStyle(Theme.ink)
-            if flawless {
-                Label("Flawless: all 3 spools. A gold stitch for the quilt.", systemImage: "sparkles")
-                    .font(Theme.ui(14, .heavy))
-                    .foregroundStyle(Theme.buttonDark)
-                    .multilineTextAlignment(.center)
-                    // Wrap, never truncate: on a small phone the gold thread card takes the room (1.5).
-                    .fixedSize(horizontal: false, vertical: true)
-            } else {
-                Text("Finish with all 3 spools for a gold stitch.")
-                    .font(Theme.ui(13, .bold))
-                    .foregroundStyle(Theme.quiet)
-                    .multilineTextAlignment(.center)
-                    .fixedSize(horizontal: false, vertical: true)
-            }
-            if let step = goldStep {
-                if step.grew && step.after >= GoldThread.showFrom {
-                    GoldThreadCard(step: step)
-                } else if step.snapped {
-                    Label {
-                        Text("Gold thread snapped at \(step.before)")
-                    } icon: {
-                        Image(systemName: "star.slash")
-                    }
-                    .font(Theme.ui(13, .heavy))
-                    .foregroundStyle(Theme.goldText)
-                }
+            if !isDaily && !patchTokens.isEmpty {
+                PatchRewardsRow(tokens: patchTokens)
             }
             HStack(spacing: 12) {
                 PatchShareButton(design: design,
@@ -665,11 +676,16 @@ struct GameView: View {
         ads.rewardedReady || !ads.configured || Ads.screenshotMode
     }
 
-    /// Needles in the box: the burst, a beat after the box card slides away.
-    private func celebrate(_ amount: Int) {
+    /// Needles in the box: the reward card, a beat after the box card slides away. It names
+    /// where the needles came from (1.5.1) and counts the box up to its new total.
+    private func celebrate(_ amount: Int, parts: [NeedleReward.Part] = []) {
         guard amount > 0 else { return }
+        // CI: `-skipBurst YES` keeps the card off, so the patch buttons under it show.
+        if Ads.screenshotMode && UserDefaults.standard.bool(forKey: "skipBurst") { return }
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
-            withAnimation(.easeOut(duration: 0.2)) { reward = NeedleReward(amount: amount) }
+            withAnimation(.easeOut(duration: 0.2)) {
+                reward = NeedleReward(amount: amount, total: progress.data.needles, parts: parts)
+            }
         }
     }
 
@@ -751,6 +767,8 @@ struct GameView: View {
             if let raw = UserDefaults.standard.string(forKey: "spoolsLeft"), let left = Int(raw) {
                 spools = min(GameView.spoolsPerLevel, max(0, left))
             }
+            // 1.5.1 CI: `-needlesUsed N` finishes the patch as if N needles were used.
+            hintsUsed = max(0, UserDefaults.standard.integer(forKey: "needlesUsed"))
             finish()
         case .midway:
             // CI: `-midwayPercent N` sews N% of the line (default 55).
@@ -776,7 +794,8 @@ struct GameView: View {
             showMemory = true
         case .reward:
             board.applyHint(steps: puzzle.solution.count * 9 / 20)
-            reward = NeedleReward(amount: ProgressData.needlesPerBox)
+            reward = NeedleReward(amount: ProgressData.needlesPerBox,
+                                  total: progress.data.needles + ProgressData.needlesPerBox)
         case .threadTangle:
             // CI: the seeded gold thread (`-goldThread N`) is cut by a tangle; the card offers the spool back.
             if let demo = PathBoard.demoTangle(for: puzzle) { board = demo }
@@ -785,6 +804,11 @@ struct GameView: View {
             kittenVisible = true
             threadCut = true
             showTangleTip = true
+        case .needleTip:
+            // CI: the first needle on a level with the gold thread on show.
+            board.applyHint(steps: 3)
+            hintsUsed = 1
+            showNeedleTip = true
         case .goldIntro:
             board.applyHint(steps: puzzle.cellCount)
             finalSeconds = 70
@@ -802,6 +826,9 @@ struct GameView: View {
         guard !locked else { return }
         if first && showTangleTip {
             withAnimation(.easeOut(duration: 0.2)) { showTangleTip = false }
+        }
+        if first && showNeedleTip {
+            withAnimation(.easeOut(duration: 0.2)) { showNeedleTip = false }
         }
         if first {
             touchStartLine = board.path
@@ -954,7 +981,10 @@ struct GameView: View {
         // The first spool lost on a level with the gold thread on show cuts the thread (1.5):
         // the card says so and, once per level, offers the spool back.
         let cutsThread = threadAtStake && spools == GameView.spoolsPerLevel
-        if !isDaily { spools = max(0, spools - 1) }
+        if !isDaily && spools > 0 {
+            spools -= 1
+            flashSpool(at: spools, gained: false)
+        }
         if board.path.count == puzzle.solution.count - 1 { tangledAtLastHole = true }
         if cutsThread {
             threadCut = true
@@ -980,12 +1010,28 @@ struct GameView: View {
         }
     }
 
+    /// The spool in the top bar jolts and a "−1" (or "+1") rises from it.
+    private func flashSpool(at index: Int, gained: Bool) {
+        let fx = SpoolFx(index: index, gained: gained)
+        spoolFx = fx
+        withAnimation(.spring(response: 0.2, dampingFraction: 0.35)) { spoolFx?.pulse = true }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 0.25) {
+            guard spoolFx?.id == fx.id else { return }
+            withAnimation(.spring(response: 0.35, dampingFraction: 0.6)) { spoolFx?.pulse = false }
+        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.1) {
+            if spoolFx?.id == fx.id { spoolFx = nil }
+        }
+    }
+
     private func restoreSpool() {
         guard !restoredSpool else { return }
         let thread = progress.data.goldThread
         let give = {
             restoredSpool = true
+            let back = spools
             spools = min(GameView.spoolsPerLevel, spools + 1)
+            if spools > back { flashSpool(at: back, gained: true) }
             Track.spoolRestore("restored", level: levelNumber, thread: thread)
             Haptics.number()
             withAnimation(.easeOut(duration: 0.2)) {
@@ -1037,6 +1083,11 @@ struct GameView: View {
             return
         }
         Track.hintUsed(level: isDaily ? nil : levelNumber, needlesLeft: progress.data.needles)
+        // 1.5.1: once ever, the first needle that costs a gold stitch says so.
+        if needleCostsGold && !progress.data.seenNeedleTip {
+            progress.markNeedleTipSeen()
+            withAnimation(.easeOut(duration: 0.25).delay(0.3)) { showNeedleTip = true }
+        }
         if progress.data.needles == 0 {
             Track.needleBalanceZero(level: isDaily ? nil : levelNumber)
             // Once ever, right after the last needle: the box with the packs and No Ads.
@@ -1094,30 +1145,47 @@ struct GameView: View {
         case .levels:
             Track.levelCompleted(levelNumber, seconds: seconds, moves: moves, needles: hintsUsed,
                                  tangles: tangles, flawless: flawless, kind: puzzle.kindLabel)
-            // 1.4: a hard or very hard patch pays needles and always earns its gold stitch.
+            // 1.4: a hard or very hard patch pays needles and earns its gold stitch whatever the spools.
+            // 1.5.1: only when finished without help (no needle, no restored spool).
             let boss = puzzle.kind.isBoss && firstSolve
-            let gold = flawless || puzzle.kind.isBoss
-            if progress.recordLevel(levelNumber, hints: hintsUsed, flawless: gold) {
+            let grade = self.grade
+            if progress.recordLevel(levelNumber, hints: hintsUsed, flawless: grade.goldStitch) {
                 Track.chapterCompleted(chapter.number)
             }
             var bonus = 0
+            var parts: [NeedleReward.Part] = []
             if boss {
-                progress.addNeedles(puzzle.kind.bonusNeedles)
-                bonus += puzzle.kind.bonusNeedles
+                let paid = grade.bossNeedles(puzzle.kind)
+                progress.addNeedles(paid)
+                bonus += paid
+                if paid > 0 {
+                    let label = puzzle.kind == .veryhard ? String(localized: "Very hard patch") : String(localized: "Hard patch")
+                    parts.append(NeedleReward.Part(label: label, amount: paid))
+                }
                 Analytics.signal("boss_reward", ["level": "\(levelNumber)", "kind": puzzle.kind.rawValue,
-                                                 "needles": "\(puzzle.kind.bonusNeedles)"])
+                                                 "needles": "\(paid)", "helped": grade.assisted ? "true" : "false"])
             }
             // 1.5: the gold thread follows the gold stitch, on first solves from level 10.
-            if let step = progress.recordGoldThread(level: levelNumber, flawless: gold, firstTime: firstSolve,
-                                                    paysNeedles: RemoteValues.current.goldThreadNeedles) {
+            var threadStep: GoldThreadStep? = nil
+            if let step = progress.recordGoldThread(level: levelNumber, flawless: grade.keptSpools,
+                                                    assisted: grade.assisted, firstTime: firstSolve,
+                                                    paysNeedles: RemoteValues.current.goldThreadNeedles,
+                                                    assistBreaks: RemoteValues.current.assistBreaksThread) {
                 goldStep = step
+                threadStep = step
                 bonus += step.needles
+                if step.needles > 0 {
+                    parts.append(NeedleReward.Part(label: String(localized: "Gold thread \(step.after)"), amount: step.needles))
+                }
                 Track.goldThread(step, level: levelNumber)
             }
+            patchTokens = PatchTokens.make(grade: grade, kind: puzzle.kind, firstSolve: firstSolve, step: threadStep)
             if bonus > 0 {
                 let total = bonus
-                DispatchQueue.main.asyncAfter(deadline: .now() + revealDuration + 1.0) {
-                    celebrate(total)
+                let reasons = parts
+                // After the patch buttons are sewn on (1.5.1), not over them.
+                DispatchQueue.main.asyncAfter(deadline: .now() + revealDuration + 1.7) {
+                    celebrate(total, parts: reasons)
                 }
             }
         }
@@ -1279,9 +1347,12 @@ struct GameView: View {
         showTangleTip = false
         askReminder = false
         goldStep = nil
+        patchTokens = []
+        spoolFx = nil
         showGoldIntro = false
         threadCut = false
         restoredSpool = false
+        showNeedleTip = false
         offerHardIntro()
         withAnimation(.easeInOut(duration: 0.3)) {
             showPatch = false
@@ -1326,5 +1397,33 @@ struct OverlayCard<Content: View>: View {
                 .padding(.horizontal, 12)
                 .padding(.bottom, 12)
         }
+    }
+}
+
+/// A spool just lost or brought back (1.5.1).
+struct SpoolFx: Equatable {
+    let id = UUID()
+    let index: Int
+    let gained: Bool
+    var pulse = false
+}
+
+/// "−1" dropping from a lost spool, "+1" rising into a spool brought back.
+struct SpoolDelta: View {
+    let gained: Bool
+    @State private var moved = false
+
+    var body: some View {
+        Text(verbatim: gained ? "+1" : "−1")
+            .font(Theme.ui(14, .heavy))
+            .foregroundStyle(gained ? Theme.sageDark : Theme.yarnDark)
+            .fixedSize()
+            .offset(y: gained ? (moved ? 4 : 28) : (moved ? 36 : 16))
+            .opacity(moved ? 0 : 1)
+            .allowsHitTesting(false)
+            .accessibilityHidden(true)
+            .onAppear {
+                withAnimation(.easeOut(duration: 0.95)) { moved = true }
+            }
     }
 }

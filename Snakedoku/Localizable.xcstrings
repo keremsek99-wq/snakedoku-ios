@@ -10952,100 +10952,6 @@
         }
       }
     },
-    "Flawless: all 3 spools. A gold stitch for the quilt.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Flawless: all 3 spools. A gold stitch for the quilt."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Kusursuz: 3 makara da duruyor. Yorgana altın dikiş."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Makellos: alle 3 Spulen. Ein Goldstich für den Quilt."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Parfait : les 3 bobines. Un point doré pour la courtepointe."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Impecable: los 3 carretes. Una puntada dorada para la colcha."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "パーフェクト：糸巻き3つとも無事。キルトに金のステッチ。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "완벽해요: 실타래 3개 그대로. 퀼트에 금빛 바늘땀."
-          }
-        }
-      }
-    },
-    "Finish with all 3 spools for a gold stitch.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Finish with all 3 spools for a gold stitch."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Altın dikiş için seviyeyi 3 makarayla bitir."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Schaff es mit allen 3 Spulen für einen Goldstich."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Terminez avec les 3 bobines pour un point doré."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Termina con los 3 carretes para una puntada dorada."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "糸巻きを3つ残してクリアすると金のステッチ。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "실타래 3개를 다 지키면 금빛 바늘땀을 받아요."
-          }
-        }
-      }
-    },
     "No ads between levels. Free needle boxes.": {
       "extractionState": "manual",
       "localizations": {
@@ -16451,100 +16357,6 @@
         }
       }
     },
-    "+1 needle added to your box. Next goal: %lld.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+1 needle added to your box. Next goal: %lld."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+1 iğne kutuna eklendi. Sıradaki hedef: %lld."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+1 Nadel in deiner Dose. Nächstes Ziel: %lld."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+1 aiguille dans votre boîte. Prochain objectif : %lld."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+1 aguja en tu caja. Próxima meta: %lld."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "針箱に針+1本。次の目標は%lld⁠。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "바늘함에 바늘 +1개. 다음 목표: %lld."
-          }
-        }
-      }
-    },
-    "+%lld needles added to your box. Next goal: %lld.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%lld needles added to your box. Next goal: %lld."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$lld iğne kutuna eklendi. Sıradaki hedef: %2$lld."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$lld Nadeln in deiner Dose. Nächstes Ziel: %2$lld."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$lld aiguilles dans votre boîte. Prochain objectif : %2$lld."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "+%1$lld agujas en tu caja. Próxima meta: %2$lld."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "針箱に針+%1$lld⁠本。次の目標は%2$lld⁠。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "바늘함에 바늘 +%1$lld⁠개. 다음 목표: %2$lld."
-          }
-        }
-      }
-    },
     "At %lld: +1 needle.": {
       "extractionState": "manual",
       "localizations": {
@@ -16682,53 +16494,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "금실이 시작됐어요"
-          }
-        }
-      }
-    },
-    "Two patches in a row with all 3 spools. Keep going and the thread grows; lose a spool and it snaps.": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Two patches in a row with all 3 spools. Keep going and the thread grows; lose a spool and it snaps."
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "İki yamayı üst üste 3 makarayla bitirdin. Böyle devam ettikçe iplik uzar; bir makara kaybedersen kopar."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Zwei Flicken in Folge mit allen 3 Spulen. Mach so weiter, dann wächst der Faden; verlierst du eine Spule, reißt er."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Deux pièces d'affilée avec les 3 bobines. Continuez et le fil s'allonge ; perdez une bobine et il casse."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Dos parches seguidos con los 3 carretes. Sigue así y el hilo crece; si pierdes un carrete, se rompe."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "糸巻きを3つ残して2枚続けてクリア。続けるほど糸がのび、糸巻きを1つ失うと切れます。"
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "실타래 3개를 지키며 2개 연속 완성했어요. 계속하면 실이 길어지고, 실타래를 하나 잃으면 끊겨요."
           }
         }
       }
@@ -17109,53 +16874,6 @@
         }
       }
     },
-    "Every 10th patch is a hard one. There is no timer, so take your time. The first time you finish one:": {
-      "extractionState": "manual",
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Every 10th patch is a hard one. There is no timer, so take your time. The first time you finish one:"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Her 10 yamada bir zor yama var. Süre yok, acele etme. İlk bitirişte:"
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Jeder 10. Flicken ist ein schwerer. Es gibt keinen Timer, lass dir Zeit. Beim ersten Abschluss:"
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Une pièce sur 10 est difficile. Pas de chrono, prenez votre temps. La première fois que vous en finissez une :"
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cada 10 parches hay uno difícil. No hay reloj, tómate tu tiempo. La primera vez que termines uno:"
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "10枚ごとに難しいパッチがあります。時間制限はないので、ゆっくりどうぞ。初めてクリアすると："
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "10개마다 어려운 조각이 하나 있어요. 시간 제한은 없으니 천천히 하세요. 처음 완성하면:"
-          }
-        }
-      }
-    },
     "+1 needle": {
       "extractionState": "manual",
       "localizations": {
@@ -17340,6 +17058,570 @@
           "stringUnit": {
             "state": "translated",
             "value": "이 카드는 첫 어려운 조각 앞에서만 나와요."
+          }
+        }
+      }
+    },
+    "on hold": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "on hold"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bekliyor"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "pausiert"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en pause"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "en pausa"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "一時停止中"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "멈춤"
+          }
+        }
+      }
+    },
+    "A needle helps": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A needle helps"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İğne yardım eder"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eine Nadel hilft"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une aiguille aide"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Una aguja ayuda"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "針は助けになります"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "바늘이 도와줘요"
+          }
+        }
+      }
+    },
+    "A patch finished with a needle gets no gold stitch and pays no needles.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A patch finished with a needle gets no gold stitch and pays no needles."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İğneyle biten yama altın dikiş almaz, iğne de kazandırmaz."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ein Flicken, der mit einer Nadel fertig wird, bekommt keinen Goldstich und bringt keine Nadeln."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une pièce finie avec une aiguille n'a pas de point doré et ne rapporte pas d'aiguilles."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Un parche terminado con una aguja no lleva puntada dorada ni da agujas."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "針を使ったパッチは金のステッチがつかず、針ももらえません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "바늘을 쓴 조각은 금빛 바늘땀이 없고 바늘도 받지 못해요."
+          }
+        }
+      }
+    },
+    "Your gold thread won't snap: it waits at %lld.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Your gold thread won't snap: it waits at %lld."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altın ipliğin kopmaz, olduğu yerde bekler (%lld)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dein Goldfaden reißt nicht: Er wartet bei %lld."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Votre fil d'or ne casse pas : il attend à %lld."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tu hilo dorado no se rompe: espera en %lld."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金の糸は切れません：%lld⁠のまま待ちます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "금실은 끊기지 않아요: %lld⁠에서 기다려요."
+          }
+        }
+      }
+    },
+    "Two patches in a row with all 3 spools and no needle. Keep going and the thread grows; lose a spool and it snaps.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two patches in a row with all 3 spools and no needle. Keep going and the thread grows; lose a spool and it snaps."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İki yamayı üst üste 3 makarayla ve iğnesiz bitirdin. Böyle devam ettikçe iplik uzar; bir makara kaybedersen kopar."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zwei Flicken in Folge mit allen 3 Spulen und ohne Nadel. Mach so weiter, dann wächst der Faden; verlierst du eine Spule, reißt er."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deux pièces d'affilée avec les 3 bobines et sans aiguille. Continuez et le fil s'allonge ; perdez une bobine et il casse."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dos parches seguidos con los 3 carretes y sin aguja. Sigue así y el hilo crece; si pierdes un carrete, se rompe."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "糸巻きを3つ残し、針を使わずに2枚続けてクリア。続けるほど糸がのび、糸巻きを1つ失うと切れます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실타래 3개를 지키고 바늘 없이 2개 연속 완성했어요. 계속하면 실이 길어지고, 실타래를 하나 잃으면 끊겨요."
+          }
+        }
+      }
+    },
+    "Every 10th patch is a hard one. There is no timer, so take your time. The first time you finish one without a needle:": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Every 10th patch is a hard one. There is no timer, so take your time. The first time you finish one without a needle:"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Her 10 yamada bir zor yama var. Süre yok, acele etme. İğnesiz ilk bitirişte:"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeder 10. Flicken ist ein schwerer. Es gibt keinen Timer, lass dir Zeit. Beim ersten Abschluss ohne Nadel:"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Une pièce sur 10 est difficile. Pas de chrono, prenez votre temps. La première fois que vous en finissez une sans aiguille :"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cada 10 parches hay uno difícil. No hay reloj, tómate tu tiempo. La primera vez que termines uno sin aguja:"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10枚ごとに難しいパッチがあります。時間制限はないので、ゆっくりどうぞ。針を使わずに初めてクリアすると："
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "10개마다 어려운 조각이 하나 있어요. 시간 제한은 없으니 천천히 하세요. 바늘 없이 처음 완성하면:"
+          }
+        }
+      }
+    },
+    "Gold thread": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gold thread"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Altın iplik"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Goldfaden"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fil d'or"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hilo dorado"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "金の糸"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "금실"
+          }
+        }
+      }
+    },
+    "3 spools kept": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 spools kept"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 makara tam"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 Spulen behalten"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 bobines gardées"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 carretes intactos"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "糸巻き3つキープ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실타래 3개 지킴"
+          }
+        }
+      }
+    },
+    "needs 3 spools": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "needs 3 spools"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 makara gerek"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 Spulen nötig"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "3 bobines requises"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "faltan carretes"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "糸巻き3つが必要"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "실타래 3개 필요"
+          }
+        }
+      }
+    },
+    "with help": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "with help"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "yardımla"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "mit Hilfe"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "avec de l'aide"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "con ayuda"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手助けあり"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "도움 받음"
+          }
+        }
+      }
+    },
+    "grew": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "grew"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "uzadı"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "gewachsen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "allongé"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "creció"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "のびた"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "늘어남"
+          }
+        }
+      }
+    },
+    "snapped at %lld": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "snapped at %lld"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld yamada koptu"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "bei %lld gerissen"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "cassé à %lld"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "roto en %lld"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld⁠で切れた"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld⁠에서 끊김"
           }
         }
       }

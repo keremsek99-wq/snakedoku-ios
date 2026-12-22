@@ -71,6 +71,8 @@ struct ProgressData: Codable, Equatable {
     var teyelsGranted: Int = 0
     /// 1.5: the one-time card before the first hard patch.
     var seenHardIntro: Bool = false
+    /// 1.5.1: the one-time card at the first needle that costs a gold stitch.
+    var seenNeedleTip: Bool = false
 
     static let startingNeedles = 3
     static let needlesPerChapter = 3
@@ -117,6 +119,7 @@ struct ProgressData: Codable, Equatable {
         // A file from before 1.5 starts counting from now: no teyels for old dailies.
         teyelsGranted = try c.decodeIfPresent(Int.self, forKey: .teyelsGranted) ?? -1
         seenHardIntro = try c.decodeIfPresent(Bool.self, forKey: .seenHardIntro) ?? false
+        seenNeedleTip = try c.decodeIfPresent(Bool.self, forKey: .seenNeedleTip) ?? false
     }
 }
 
@@ -202,18 +205,36 @@ final class ProgressStore: ObservableObject {
     // MARK: Gold thread and teyels (1.5)
 
     /// A first solve from level 10 on lengthens the thread (all spools kept) or cuts it.
+    /// Finished with help (1.5.1), it holds where it is, or snaps when `assistBreaks` is on.
     /// Replays, the daily patch and the tutorial chapter leave it alone (nil).
     @discardableResult
-    func recordGoldThread(level: Int, flawless: Bool, firstTime: Bool, paysNeedles: Bool) -> GoldThreadStep? {
+    func recordGoldThread(level: Int, flawless: Bool, assisted: Bool = false, firstTime: Bool,
+                          paysNeedles: Bool, assistBreaks: Bool = false) -> GoldThreadStep? {
         guard firstTime, level >= GoldThread.startLevel else { return nil }
         let before = data.goldThread
-        let after = flawless ? before + 1 : 0
-        let needles = flawless && paysNeedles ? GoldThread.needles(at: after) : 0
+        var held = false
+        let after: Int
+        if !flawless {
+            after = 0
+        } else if assisted {
+            held = !assistBreaks
+            after = assistBreaks ? 0 : before
+        } else {
+            after = before + 1
+        }
+        let needles = after > before && paysNeedles ? GoldThread.needles(at: after) : 0
         data.goldThread = after
         data.goldThreadBest = max(data.goldThreadBest, after)
         data.needles += needles
         save()
-        return GoldThreadStep(before: before, after: after, needles: needles)
+        return GoldThreadStep(before: before, after: after, needles: needles, held: held)
+    }
+
+    /// The one-time card at the first needle that costs a gold stitch (1.5.1).
+    func markNeedleTipSeen() {
+        guard !data.seenNeedleTip else { return }
+        data.seenNeedleTip = true
+        save()
     }
 
     func markGoldThreadTipSeen() {

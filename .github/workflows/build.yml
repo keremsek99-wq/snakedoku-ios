@@ -255,6 +255,20 @@ jobs:
           shot 126-gold-intro-tr 7 -seedState sample -screen goldintro -level 64 -AppleLanguages "(tr)" -AppleLocale tr_TR
           shot 127-hard-intro-tr 7 -seedState sample -screen level -level 50 -progressLevel 50 -AppleLanguages "(tr)" -AppleLocale tr_TR
           shot 128-daily-tack-tr 7 -seedState sample -screen dailydone -dailyDone YES -demoNewTack YES -AppleLanguages "(tr)" -AppleLocale tr_TR
+          # 1.5.1 help rule: a needle holds the thread, costs the gold stitch and the hard-patch needles.
+          shot 130-patch-held-tr 10 -seedState sample -screen patch -level 64 -goldThread 4 -needlesUsed 1 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 131-needle-tip-tr 7 -seedState sample -screen needletip -level 64 -goldThread 4 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 131-needle-tip 7 -seedState sample -screen needletip -level 64 -goldThread 4
+          shot 132-boss-helped-tr 10 -seedState sample -screen patch -level 70 -needlesUsed 1 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          # 1.5.1 look: patch buttons, the reward card that names its source, the notes over the board.
+          shot 140-patch-tokens-tr 10 -seedState sample -screen patch -level 64 -goldThread 4 -skipBurst YES -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 141-boss-tokens-tr 10 -seedState sample -screen patch -level 70 -goldThread 4 -skipBurst YES -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 141-boss-tokens-de 10 -seedState sample -screen patch -level 70 -goldThread 4 -skipBurst YES -AppleLanguages "(de)" -AppleLocale de_DE
+          shot 141-boss-tokens-ja 10 -seedState sample -screen patch -level 70 -goldThread 4 -skipBurst YES -AppleLanguages "(ja)" -AppleLocale ja_JP
+          shot 142-reward-parts-tr 10 -seedState sample -screen patch -level 70 -goldThread 4 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 143-patch-full-tokens-tr 10 -seedState sample -screen patch -level 64 -goldThread 4 -demoNewPiece needle.brass -skipBurst YES -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 144-patch-snap-tokens-tr 10 -seedState sample -screen patch -level 64 -goldThread 6 -spoolsLeft 2 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          shot 145-tangle-note-tr 7 -seedState sample -screen tangle -level 64 -AppleLanguages "(tr)" -AppleLocale tr_TR
           # Store screenshots (1.4 set): very hard boards that carry all four pieces, a third sewn,
           # and the hard patch's reward in every language.
           shot 111-allpieces-150 7 -seedState sample -screen midway -level 150 -midwayPercent 35
@@ -358,6 +372,10 @@ jobs:
           small 123-thread-tangle-tr 7 -seedState sample -screen threadtangle -level 64 -goldThread 4 -AppleLanguages "(tr)" -AppleLocale tr_TR
           small 124-patch-gold-tr 10 -seedState sample -screen patch -level 64 -goldThread 4 -AppleLanguages "(tr)" -AppleLocale tr_TR
           small 128-daily-tack-tr 7 -seedState sample -screen dailydone -dailyDone YES -demoNewTack YES -AppleLanguages "(tr)" -AppleLocale tr_TR
+          small 131-needle-tip-tr 7 -seedState sample -screen needletip -level 64 -goldThread 4 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          small 141-boss-tokens-tr 10 -seedState sample -screen patch -level 70 -goldThread 4 -skipBurst YES -AppleLanguages "(tr)" -AppleLocale tr_TR
+          small 142-reward-parts-tr 10 -seedState sample -screen patch -level 70 -goldThread 4 -AppleLanguages "(tr)" -AppleLocale tr_TR
+          small 143-patch-full-tokens-tr 10 -seedState sample -screen patch -level 64 -goldThread 4 -demoNewPiece needle.brass -skipBurst YES -AppleLanguages "(tr)" -AppleLocale tr_TR
 
       - name: Publish screenshots to ci-screenshots branch
         if: success()

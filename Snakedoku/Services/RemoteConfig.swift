@@ -20,12 +20,14 @@ struct RemoteValues: Codable, Equatable {
     var goldThreadNeedles = true
     /// 1.5: after a tangle with the gold thread at 3 or more, a rewarded ad can bring the spool back.
     var spoolRestoreAd = true
+    /// 1.5.1: a patch finished with help snaps the gold thread instead of holding it.
+    var assistBreaksThread = false
 
     static let standard = RemoteValues()
 
     enum CodingKeys: String, CodingKey {
         case firstInterstitialLevel, interstitialMinSeconds, interstitialMinLevels, noAdsOfferAfter
-        case goldThreadNeedles, spoolRestoreAd
+        case goldThreadNeedles, spoolRestoreAd, assistBreaksThread
     }
 
     init() {}
@@ -40,6 +42,7 @@ struct RemoteValues: Codable, Equatable {
         noAdsOfferAfter = try c.decodeIfPresent(Int.self, forKey: .noAdsOfferAfter) ?? d.noAdsOfferAfter
         goldThreadNeedles = try c.decodeIfPresent(Bool.self, forKey: .goldThreadNeedles) ?? d.goldThreadNeedles
         spoolRestoreAd = try c.decodeIfPresent(Bool.self, forKey: .spoolRestoreAd) ?? d.spoolRestoreAd
+        assistBreaksThread = try c.decodeIfPresent(Bool.self, forKey: .assistBreaksThread) ?? d.assistBreaksThread
     }
 
     /// The ranges a remote file may move within.
