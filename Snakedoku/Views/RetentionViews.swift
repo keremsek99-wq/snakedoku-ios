@@ -34,178 +34,177 @@ struct GoldThreadChip: View {
     }
 }
 
-/// Under "Patch stitched": the thread just grew. Five knots up to this length, the
-/// reward knot as a star, and what it paid or what the next goal pays.
-struct GoldThreadCard: View {
-    let step: GoldThreadStep
+/// The colour a note over the board carries (1.5.1): a loss, the gold thread, or a tip.
+enum NoticeTone {
+    case loss, gold, tip
 
-    private var knots: [Int] {
-        let last = step.after
-        return Array(max(1, last - 4)...last)
-    }
-
-    private var line: String {
-        let next = GoldThread.nextReward(after: step.after)
-        if step.needles == 1 {
-            return String(localized: "+1 needle added to your box. Next goal: \(next).")
+    var color: Color {
+        switch self {
+        case .loss: return Theme.yarn
+        case .gold: return Theme.button
+        case .tip: return Theme.sewn
         }
-        if step.needles > 1 {
-            return String(localized: "+\(step.needles) needles added to your box. Next goal: \(next).")
-        }
-        let pays = GoldThread.needles(at: next)
-        return pays == 1 ? String(localized: "At \(next): +1 needle.")
-                         : String(localized: "At \(next): +\(pays) needles.")
-    }
-
-    var body: some View {
-        VStack(alignment: .leading, spacing: 8) {
-            HStack(spacing: 10) {
-                Text("Gold thread \(step.after)")
-                    .font(Theme.title(17))
-                    .foregroundStyle(Theme.buttonText)
-                    .lineLimit(1)
-                    .fixedSize()
-                ZStack {
-                    Rectangle().fill(Theme.button).frame(height: 3).padding(.horizontal, 10)
-                    HStack {
-                        ForEach(Array(knots.enumerated()), id: \.offset) { index, length in
-                            if index > 0 { Spacer(minLength: 0) }
-                            knot(length)
-                        }
-                    }
-                }
-            }
-            Text(verbatim: line)
-                .font(Theme.ui(13, .bold))
-                .foregroundStyle(Theme.goldText)
-                .fixedSize(horizontal: false, vertical: true)
-        }
-        .padding(.horizontal, 14)
-        .padding(.vertical, 10)
-        .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Theme.goldWash, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.button.opacity(0.7), lineWidth: 1.5))
-        .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text(verbatim: "\(String(localized: "Gold thread \(step.after)")). \(line)"))
-    }
-
-    private func knot(_ length: Int) -> some View {
-        ZStack {
-            Circle().fill(Theme.button)
-                .shadow(color: Theme.buttonDark, radius: 0, y: 2)
-            if length == step.after && step.needles > 0 {
-                Image(systemName: "star.fill")
-                    .font(.system(size: 12, weight: .heavy))
-                    .foregroundStyle(Theme.card)
-            } else {
-                Text(verbatim: "\(length)")
-                    .font(Theme.ui(12, .heavy).monospacedDigit())
-                    .foregroundStyle(Theme.buttonText)
-                    .minimumScaleFactor(0.6)
-            }
-        }
-        .frame(width: 26, height: 26)
     }
 }
 
-/// The patch was finished with help: the thread neither grew nor snapped (1.5.1).
-struct GoldThreadHeldLine: View {
-    let length: Int
+/// One look for every note over the board (1.5.1): a stripe in the note's colour, a small
+/// picture of what happened, a title and a line or two. The tangle card, the needle card and
+/// the gold thread intro all use it, so a player learns to read them at a glance.
+struct NoticeCard<Art: View, Extra: View>: View {
+    let tone: NoticeTone
+    let title: LocalizedStringKey
+    let message: LocalizedStringKey
+    var showsOK = true
+    let onOK: () -> Void
+    @ViewBuilder let art: Art
+    @ViewBuilder let extra: Extra
 
     var body: some View {
-        Label {
-            Text("Gold thread holds at \(length): patches finished with help don't lengthen it.")
-                .fixedSize(horizontal: false, vertical: true)
-        } icon: {
-            Image(systemName: "pause.circle.fill").foregroundStyle(Theme.button)
+        HStack(alignment: .top, spacing: 12) {
+            art
+                .frame(width: 46, height: 46)
+                .background(tone.color.opacity(0.14), in: Circle())
+            VStack(alignment: .leading, spacing: 5) {
+                HStack(alignment: .firstTextBaseline, spacing: 6) {
+                    Text(title)
+                        .font(Theme.ui(15, .heavy))
+                        .foregroundStyle(Theme.ink)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Spacer(minLength: 4)
+                    if showsOK {
+                        Button("OK", action: onOK)
+                            .font(Theme.ui(14, .heavy))
+                            .foregroundStyle(Theme.sewn)
+                    }
+                }
+                Text(message)
+                    .font(Theme.ui(13, .regular))
+                    .foregroundStyle(Theme.quiet)
+                    .fixedSize(horizontal: false, vertical: true)
+                extra
+            }
         }
-        .font(Theme.ui(13, .heavy))
-        .foregroundStyle(Theme.goldText)
-        .multilineTextAlignment(.leading)
+        .padding(.leading, 17)
+        .padding(.trailing, 14)
+        .padding(.vertical, 12)
+        .background(Theme.card)
+        .overlay(alignment: .leading) {
+            tone.color.frame(width: 5)
+        }
+        .clipShape(RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.grid, lineWidth: 1.5))
+        .shadow(color: Theme.ink.opacity(0.14), radius: 10, y: 4)
+    }
+}
+
+extension NoticeCard where Extra == EmptyView {
+    init(tone: NoticeTone, title: LocalizedStringKey, message: LocalizedStringKey, showsOK: Bool = true,
+         onOK: @escaping () -> Void, @ViewBuilder art: () -> Art) {
+        self.init(tone: tone, title: title, message: message, showsOK: showsOK, onOK: onOK,
+                  art: art, extra: { EmptyView() })
+    }
+}
+
+/// A spool gone: the empty spool with a small "−1".
+struct SpoolLostArt: View {
+    var body: some View {
+        SpoolIcon(full: false, size: 30)
+            .overlay(alignment: .bottomTrailing) {
+                Text(verbatim: "−1")
+                    .font(Theme.ui(11, .heavy))
+                    .foregroundStyle(.white)
+                    .padding(.horizontal, 4)
+                    .frame(height: 16)
+                    .background(Theme.yarn, in: Capsule())
+                    .offset(x: 8, y: 4)
+            }
+    }
+}
+
+/// Help taken: the needle, and the thread waiting.
+struct NeedleHoldArt: View {
+    var body: some View {
+        NeedleIcon(size: 28)
+            .overlay(alignment: .bottomTrailing) {
+                Image(systemName: "pause.circle.fill")
+                    .font(.system(size: 15, weight: .bold))
+                    .foregroundStyle(Theme.button)
+                    .background(Circle().fill(Theme.card))
+                    .offset(x: 7, y: 5)
+            }
+    }
+}
+
+/// The gold thread: a strand with three knots and a sparkle at the end.
+struct GoldThreadArt: View {
+    var body: some View {
+        ZStack {
+            Capsule()
+                .fill(Theme.button)
+                .frame(width: 30, height: 3)
+            HStack(spacing: 4) {
+                ForEach(0..<3, id: \.self) { _ in
+                    Circle()
+                        .fill(Theme.button)
+                        .frame(width: 8, height: 8)
+                        .shadow(color: Theme.buttonDark, radius: 0, y: 1.5)
+                }
+            }
+        }
+        .overlay(alignment: .topTrailing) {
+            Sparkle()
+                .fill(Theme.yarnLight)
+                .frame(width: 11, height: 11)
+                .offset(x: 6, y: -9)
+        }
     }
 }
 
 /// Once ever, at the first needle that costs a gold stitch (1.5.1): help is fine, it just
-/// doesn't count for gold. Same card as the tangle tip and the gold thread intro.
+/// doesn't count for gold.
 struct NeedleTipCard: View {
     /// The gold thread on show over this level, or 0.
     let thread: Int
     let onOK: () -> Void
-    @EnvironmentObject var progress: ProgressStore
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            ArtView.kittenPeek(accessory: progress.equipped(.kitten))
-                .frame(width: 44, height: 34)
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("A needle helps")
-                        .font(Theme.ui(14, .heavy))
-                        .foregroundStyle(Theme.ink)
-                    Spacer(minLength: 4)
-                    Button("OK", action: onOK)
-                        .font(Theme.ui(14, .heavy))
-                        .foregroundStyle(Theme.sewn)
+        NoticeCard(tone: .tip, title: "A needle helps",
+                   message: "A patch finished with a needle gets no gold stitch and pays no needles.",
+                   onOK: onOK) {
+            NeedleHoldArt()
+        } extra: {
+            if thread >= GoldThread.showFrom {
+                Label {
+                    Text("Your gold thread won't snap: it waits at \(thread).")
+                } icon: {
+                    Image(systemName: "pause.circle.fill").foregroundStyle(Theme.button)
                 }
-                Text("A patch finished with a needle gets no gold stitch and pays no needles.")
-                    .font(Theme.ui(13, .regular))
-                    .foregroundStyle(Theme.quiet)
-                    .fixedSize(horizontal: false, vertical: true)
-                if thread >= GoldThread.showFrom {
-                    Label {
-                        Text("Your gold thread won't snap: it waits at \(thread).")
-                    } icon: {
-                        Image(systemName: "star.fill").foregroundStyle(Theme.button)
-                    }
-                    .font(Theme.ui(13, .heavy))
-                    .foregroundStyle(Theme.goldText)
-                    .fixedSize(horizontal: false, vertical: true)
-                }
+                .font(Theme.ui(13, .heavy))
+                .foregroundStyle(Theme.goldText)
+                .fixedSize(horizontal: false, vertical: true)
             }
         }
-        .padding(12)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.grid, lineWidth: 1.5))
-        .shadow(color: Theme.ink.opacity(0.12), radius: 8, y: 3)
     }
 }
 
 /// Once, when the thread first reaches 2: what it is, before it shows anywhere.
 struct GoldThreadIntro: View {
     let onOK: () -> Void
-    @EnvironmentObject var progress: ProgressStore
 
     var body: some View {
-        HStack(alignment: .top, spacing: 10) {
-            ArtView.kittenPeek(accessory: progress.equipped(.kitten))
-                .frame(width: 44, height: 34)
-            VStack(alignment: .leading, spacing: 6) {
-                HStack(alignment: .firstTextBaseline) {
-                    Text("Gold thread started")
-                        .font(Theme.ui(14, .heavy))
-                        .foregroundStyle(Theme.ink)
-                    Spacer(minLength: 4)
-                    Button("OK", action: onOK)
-                        .font(Theme.ui(14, .heavy))
-                        .foregroundStyle(Theme.sewn)
-                }
-                Text("Two patches in a row with all 3 spools and no needle. Keep going and the thread grows; lose a spool and it snaps.")
-                    .font(Theme.ui(13, .regular))
-                    .foregroundStyle(Theme.quiet)
-                    .fixedSize(horizontal: false, vertical: true)
-                Label {
-                    Text("At 3: +1 needle · at 5: +2 needles")
-                } icon: {
-                    Image(systemName: "star.fill").foregroundStyle(Theme.button)
-                }
-                .font(Theme.ui(13, .heavy))
-                .foregroundStyle(Theme.goldText)
+        NoticeCard(tone: .gold, title: "Gold thread started",
+                   message: "Two patches in a row with all 3 spools and no needle. Keep going and the thread grows; lose a spool and it snaps.",
+                   onOK: onOK) {
+            GoldThreadArt()
+        } extra: {
+            Label {
+                Text("At 3: +1 needle · at 5: +2 needles")
+            } icon: {
+                Image(systemName: "star.fill").foregroundStyle(Theme.button)
             }
+            .font(Theme.ui(13, .heavy))
+            .foregroundStyle(Theme.goldText)
         }
-        .padding(12)
-        .background(Theme.card, in: RoundedRectangle(cornerRadius: 16, style: .continuous))
-        .overlay(RoundedRectangle(cornerRadius: 16, style: .continuous).stroke(Theme.grid, lineWidth: 1.5))
-        .shadow(color: Theme.ink.opacity(0.12), radius: 8, y: 3)
     }
 }
 

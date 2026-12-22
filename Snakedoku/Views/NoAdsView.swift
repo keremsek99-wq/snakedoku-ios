@@ -245,7 +245,7 @@ struct NeedleShopView: View {
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.horizontal, 12)
-            NeedlePacksRow(onBought: { added in reward = NeedleReward(amount: added) })
+            NeedlePacksRow(onBought: { added in reward = NeedleReward(amount: added, total: progress.data.needles) })
                 .padding(.top, 10)
             Spacer()
         }

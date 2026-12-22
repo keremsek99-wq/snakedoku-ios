@@ -11,10 +11,8 @@ struct PatchCompleteView: View {
     var flawless = false
     /// A missed day stitched later from the album: no leaderboard, no streak (1.3).
     var late = false
-    /// Finished with all spools but with help, so no gold stitch (1.5.1).
-    var assisted = false
-    /// What this finish did to the gold thread (1.5; levels only).
-    var goldThread: GoldThreadStep? = nil
+    /// The buttons this finish earned or missed: gold stitch, gold thread, hard patch (1.5.1; levels only).
+    var tokens: [PatchToken] = []
     let onNext: () -> Void
     let onDone: () -> Void
     let onReplayTune: () -> Void
@@ -120,24 +118,9 @@ struct PatchCompleteView: View {
                         .padding(.top, 10)
                     }
                 } else {
-                    spoolLine.padding(.top, 10)
-                    if let step = goldThread, step.grew, step.after >= GoldThread.showFrom {
-                        GoldThreadCard(step: step)
-                            .padding(.horizontal, 24)
-                            .padding(.top, 10)
-                    } else if let step = goldThread, step.held, step.before >= GoldThread.showFrom {
-                        GoldThreadHeldLine(length: step.before)
-                            .padding(.top, 8)
-                    } else if let step = goldThread, step.snapped {
-                        Label {
-                            Text("Gold thread snapped at \(step.before)")
-                        } icon: {
-                            Image(systemName: "star.slash")
-                        }
-                        .font(Theme.ui(13, .heavy))
-                        .foregroundStyle(Theme.goldText)
-                        .padding(.top, 8)
-                    }
+                    PatchRewardsRow(tokens: tokens)
+                        .padding(.horizontal, 24)
+                        .padding(.top, 12)
                     strip.padding(.top, 12)
                     if offerNoAds && !store.noAds {
                         noAdsCard.padding(.top, 12)
@@ -245,33 +228,6 @@ struct PatchCompleteView: View {
         guard tacks > 0 else { return days }
         let added = tacks == 1 ? String(localized: "+1 tack") : String(localized: "+\(tacks) tacks")
         return "\(days) · \(added)"
-    }
-
-    /// What the spools were for: a gold stitch, or how to earn one.
-    @ViewBuilder
-    private var spoolLine: some View {
-        if flawless {
-            Label("Flawless: all 3 spools. A gold stitch for the quilt.", systemImage: "sparkles")
-                .font(Theme.ui(14, .heavy))
-                .foregroundStyle(Theme.buttonDark)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 28)
-        } else if assisted {
-            Text("Stitched with help: no gold stitch this time.")
-                .font(Theme.ui(13, .bold))
-                .foregroundStyle(Theme.quiet)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 28)
-        } else {
-            Text("Finish with all 3 spools for a gold stitch.")
-                .font(Theme.ui(13, .bold))
-                .foregroundStyle(Theme.quiet)
-                .multilineTextAlignment(.center)
-                .fixedSize(horizontal: false, vertical: true)
-                .padding(.horizontal, 28)
-        }
     }
 
     /// The one-time "Remove ads" offer, in place of the small link.

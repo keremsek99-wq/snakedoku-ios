@@ -76,6 +76,53 @@ final class RetentionTests: XCTestCase {
 
     // MARK: Help (1.5.1)
 
+    // MARK: - Patch buttons (1.5.1 visuals)
+
+    private func grade(spools: Int = 3, boss: Bool = false, needles: Int = 0, restored: Bool = false) -> SolveGrade {
+        SolveGrade(spoolsLeft: spools, spoolsPerLevel: 3, isBoss: boss, needlesUsed: needles, restoredSpool: restored)
+    }
+
+    func testAFlawlessSolveSewsTheGoldStitchAndTheGrownThread() {
+        let step = GoldThreadStep(before: 4, after: 5, needles: 2)
+        let tokens = PatchTokens.make(grade: grade(), kind: .regular, firstSolve: true, step: step)
+        XCTAssertEqual(tokens.map(\.kind), [.goldStitch, .goldThread])
+        XCTAssertEqual(tokens[0].status, .earned)
+        XCTAssertEqual(tokens[1].status, .earned)
+        XCTAssertEqual(tokens[1].length, 5)
+        XCTAssertEqual(tokens[1].needles, 2)
+    }
+
+    func testHelpLeavesEveryButtonEmptyAndTheThreadHeld() {
+        let step = GoldThreadStep(before: 4, after: 4, needles: 0, held: true)
+        let tokens = PatchTokens.make(grade: grade(boss: true, needles: 1), kind: .hard, firstSolve: true, step: step)
+        XCTAssertEqual(tokens.map(\.kind), [.goldStitch, .goldThread, .hardPatch])
+        XCTAssertEqual(tokens[0], PatchToken(kind: .goldStitch, status: .missed, reason: .help))
+        XCTAssertEqual(tokens[1], PatchToken(kind: .goldThread, status: .held, reason: .help, length: 4))
+        XCTAssertEqual(tokens[2], PatchToken(kind: .hardPatch, status: .missed, reason: .help))
+        // A spool brought back with an ad is help too.
+        let restored = PatchTokens.make(grade: grade(restored: true), kind: .regular, firstSolve: true, step: nil)
+        XCTAssertEqual(restored, [PatchToken(kind: .goldStitch, status: .missed, reason: .help)])
+    }
+
+    func testALostSpoolSnapsTheShownThreadAndNamesTheSpools() {
+        let step = GoldThreadStep(before: 6, after: 0, needles: 0)
+        let tokens = PatchTokens.make(grade: grade(spools: 2), kind: .regular, firstSolve: true, step: step)
+        XCTAssertEqual(tokens, [PatchToken(kind: .goldStitch, status: .missed, reason: .spools),
+                                PatchToken(kind: .goldThread, status: .missed, reason: .snapped, length: 6)])
+        // A thread too short to be on screen gets no button when it snaps.
+        let short = PatchTokens.make(grade: grade(spools: 2), kind: .regular, firstSolve: true,
+                                     step: GoldThreadStep(before: 2, after: 0, needles: 0))
+        XCTAssertEqual(short.map(\.kind), [.goldStitch])
+    }
+
+    func testHardPatchButtonsOnlyOnTheFirstSolve() {
+        let first = PatchTokens.make(grade: grade(spools: 1, boss: true), kind: .veryhard, firstSolve: true, step: nil)
+        XCTAssertEqual(first, [PatchToken(kind: .goldStitch, status: .earned),
+                               PatchToken(kind: .veryHardPatch, status: .earned, needles: 2)])
+        let replay = PatchTokens.make(grade: grade(boss: true), kind: .hard, firstSolve: false, step: nil)
+        XCTAssertEqual(replay.map(\.kind), [.goldStitch])
+    }
+
     func testHelpCostsTheGoldStitchButNotTheSpools() {
         let clean = SolveGrade(spoolsLeft: 3, spoolsPerLevel: 3, isBoss: false, needlesUsed: 0, restoredSpool: false)
         XCTAssertTrue(clean.goldStitch)

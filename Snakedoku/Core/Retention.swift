@@ -77,3 +77,51 @@ enum StreakMilestone {
         streak == 7 || streak == 30 || (streak >= 100 && streak % 100 == 0)
     }
 }
+
+/// What "Patch stitched" shows under the board (1.5.1): one sewing button per thing the
+/// patch could earn. Sewn on when earned, an empty outline when not, so a player sees what
+/// they got and what they missed in one look, without reading a sentence.
+struct PatchToken: Equatable, Identifiable {
+    enum Kind: Hashable { case goldStitch, goldThread, hardPatch, veryHardPatch }
+    enum Status: Equatable { case earned, held, missed }
+    /// Why a button stayed empty (or, for the thread, held or snapped).
+    enum Reason: Equatable { case help, spools, snapped }
+
+    let kind: Kind
+    let status: Status
+    var reason: Reason? = nil
+    /// The gold thread's length: after it grew, or where it held or snapped.
+    var length = 0
+    /// Needles this button paid into the box.
+    var needles = 0
+
+    var id: Kind { kind }
+}
+
+enum PatchTokens {
+    /// The buttons for a finished level, in the order they are sewn on. Daily patches have none.
+    static func make(grade: SolveGrade, kind: LevelKind, firstSolve: Bool, step: GoldThreadStep?) -> [PatchToken] {
+        var tokens: [PatchToken] = []
+        if grade.goldStitch {
+            tokens.append(PatchToken(kind: .goldStitch, status: .earned))
+        } else {
+            tokens.append(PatchToken(kind: .goldStitch, status: .missed, reason: grade.keptSpools ? .help : .spools))
+        }
+        if let step {
+            if step.grew && step.after >= GoldThread.showFrom {
+                tokens.append(PatchToken(kind: .goldThread, status: .earned, length: step.after, needles: step.needles))
+            } else if step.held && step.before >= GoldThread.showFrom {
+                tokens.append(PatchToken(kind: .goldThread, status: .held, reason: .help, length: step.before))
+            } else if step.snapped {
+                tokens.append(PatchToken(kind: .goldThread, status: .missed, reason: .snapped, length: step.before))
+            }
+        }
+        if kind.isBoss && firstSolve {
+            let boss: PatchToken.Kind = kind == .veryhard ? .veryHardPatch : .hardPatch
+            let paid = grade.bossNeedles(kind)
+            tokens.append(paid > 0 ? PatchToken(kind: boss, status: .earned, needles: paid)
+                                   : PatchToken(kind: boss, status: .missed, reason: .help))
+        }
+        return tokens
+    }
+}
