@@ -1,10 +1,11 @@
 name: funnel-worker
 
 # The studio's anonymous count server (funnel-worker/). Tests run on every change to it.
-# Deploying is a manual run ("Run workflow", deploy = true) and needs three repo secrets:
+# The live worker is deployed from the Cloudflare dashboard (funnel-worker/README.md, "Deploy").
+# This manual run ("Run workflow", deploy = true) is the optional GitHub route and needs:
 #   CLOUDFLARE_API_TOKEN   Cloudflare API token: Workers Scripts Edit + D1 Edit (+ Account Settings Read)
 #   CLOUDFLARE_ACCOUNT_ID  the Cloudflare account id
-#   FUNNEL_SUMMARY_TOKEN   a long random string; whoever holds it can read the totals
+#   FUNNEL_SUMMARY_TOKEN   optional; studio-hq reads /summary with a GitHub OIDC token instead
 on:
   pull_request:
     paths:
@@ -73,10 +74,10 @@ jobs:
       - name: Require the secrets
         run: |
           missing=0
-          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID FUNNEL_SUMMARY_TOKEN; do
+          for name in CLOUDFLARE_API_TOKEN CLOUDFLARE_ACCOUNT_ID; do
             if [ -z "${!name}" ]; then echo "::error::Repository secret $name is not set."; missing=1; fi
           done
-          if [ "${#FUNNEL_SUMMARY_TOKEN}" -lt 32 ]; then echo "::error::FUNNEL_SUMMARY_TOKEN should be at least 32 characters."; missing=1; fi
+          if [ -n "$FUNNEL_SUMMARY_TOKEN" ] && [ "${#FUNNEL_SUMMARY_TOKEN}" -lt 32 ]; then echo "::error::FUNNEL_SUMMARY_TOKEN should be at least 32 characters."; missing=1; fi
           exit $missing
 
       - name: Find or create the database
@@ -89,7 +90,7 @@ jobs:
             id="$(find_id)"
           fi
           if [ -z "$id" ]; then echo "::error::Could not find the purl-funnel database."; exit 1; fi
-          sed -i "s/00000000-0000-0000-0000-000000000000/$id/" wrangler.toml
+          sed -i "s/^database_id = .*/database_id = \"$id\"/" wrangler.toml
           echo "Database: purl-funnel ($id)"
 
       - name: Apply migrations
@@ -104,6 +105,7 @@ jobs:
           echo "Worker: $url"
 
       - name: Set the summary token
+        if: env.FUNNEL_SUMMARY_TOKEN != ''
         run: printf '%s' "$FUNNEL_SUMMARY_TOKEN" | npx wrangler secret put SUMMARY_TOKEN
 
       - name: Check the worker answers
@@ -112,9 +114,12 @@ jobs:
           test -n "$WORKER_URL"
           curl -fsS "$WORKER_URL/health"
           echo
-          code="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $FUNNEL_SUMMARY_TOKEN" "$WORKER_URL/summary?app=purl")"
-          echo "summary: $code"
-          test "$code" = "200"
+          if [ -n "$FUNNEL_SUMMARY_TOKEN" ]; then
+            code="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $FUNNEL_SUMMARY_TOKEN" "$WORKER_URL/summary?app=purl")"
+            echo "summary with token: $code"; test "$code" = "200"
+          fi
+          code="$(curl -s -o /dev/null -w '%{http_code}' "$WORKER_URL/summary?app=purl")"
+          echo "summary without token: $code"; test "$code" = "401"
           expected="https://purl-funnel.ilmek-oyun.workers.dev"
           if [ "$WORKER_URL" != "$expected" ]; then
             echo "::warning::The worker is at $WORKER_URL, but the app sends to $expected/e (Config/Info.plist PurlFunnelEndpoint). Change one of them before shipping."

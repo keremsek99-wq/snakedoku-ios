@@ -46,6 +46,7 @@ test("a level is required where the list has one, and must be 0 elsewhere", () =
 
 test("details follow their list or pattern", () => {
   assert.equal(one({ name: "app_open", detail: "d1" }).length, 1);
+  assert.equal(one({ name: "app_open", detail: "upgrade" }).length, 1, "players from before 1.5.2 open as upgrade");
   assert.equal(one({ name: "app_open", detail: "d9" }).length, 0);
   assert.equal(one({ name: "app_open" }).length, 0);
   assert.equal(one({ name: "solve_time", detail: "hard:60-120" }).length, 1);
@@ -111,4 +112,47 @@ test("the summary token compares safely", async () => {
   assert.equal(await tokenMatches("abc", "abc"), true);
   assert.equal(await tokenMatches("abd", "abc"), false);
   assert.equal(await tokenMatches("", "abc"), false);
+});
+
+// GitHub OIDC tokens for the summary.
+import { AUDIENCE, ISSUER, verifyGitHubToken } from "../src/oidc.ts";
+
+function b64url(bytes: Uint8Array | string): string {
+  const raw = typeof bytes === "string" ? new TextEncoder().encode(bytes) : bytes;
+  return Buffer.from(raw).toString("base64").replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+}
+
+async function signer() {
+  const pair = await crypto.subtle.generateKey(
+    { name: "RSASSA-PKCS1-v1_5", modulusLength: 2048, publicExponent: new Uint8Array([1, 0, 1]), hash: "SHA-256" },
+    true,
+    ["sign", "verify"],
+  );
+  const jwk = { ...(await crypto.subtle.exportKey("jwk", pair.publicKey)), kid: "k1" };
+  const sign = async (claims: Record<string, unknown>, kid = "k1") => {
+    const head = b64url(JSON.stringify({ alg: "RS256", kid, typ: "JWT" }));
+    const body = b64url(JSON.stringify(claims));
+    const sig = new Uint8Array(await crypto.subtle.sign("RSASSA-PKCS1-v1_5", pair.privateKey, new TextEncoder().encode(`${head}.${body}`)));
+    return `${head}.${body}.${b64url(sig)}`;
+  };
+  return { keys: async () => [jwk as JsonWebKey], sign };
+}
+
+test("a GitHub OIDC token from studio-hq reads the summary; others do not", async () => {
+  const { keys, sign } = await signer();
+  const now = Date.UTC(2026, 11, 28, 4, 13);
+  const base = { iss: ISSUER, aud: AUDIENCE, exp: now / 1000 + 300, nbf: now / 1000 - 5, repository: "keremsek99-wq/studio-hq" };
+  assert.equal(await verifyGitHubToken(await sign(base), keys, now), true);
+  assert.equal(await verifyGitHubToken(await sign({ ...base, repository: "someone/else" }), keys, now), false);
+  assert.equal(await verifyGitHubToken(await sign({ ...base, repository: "keremsek99-wq/snakedoku-ios" }), keys, now), false);
+  assert.equal(await verifyGitHubToken(await sign({ ...base, aud: "other" }), keys, now), false);
+  assert.equal(await verifyGitHubToken(await sign({ ...base, iss: "https://evil.example" }), keys, now), false);
+  assert.equal(await verifyGitHubToken(await sign({ ...base, exp: now / 1000 - 1 }), keys, now), false);
+  assert.equal(await verifyGitHubToken(await sign(base, "unknown-kid"), keys, now), false);
+  const token = await sign(base);
+  const [head, body] = token.split(".");
+  const other = await signer();
+  const forged = (await other.sign(base)).split(".")[2];
+  assert.equal(await verifyGitHubToken(`${head}.${body}.${forged}`, keys, now), false);
+  assert.equal(await verifyGitHubToken("not.a.jwt", keys, now), false);
 });

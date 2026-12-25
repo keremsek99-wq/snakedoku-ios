@@ -2,6 +2,7 @@ import { readLimited } from "./body.ts";
 import { WindowLimiter } from "./limit.ts";
 import { bearerToken, tokenMatches } from "./token.ts";
 import { summaryQuery } from "./summary.ts";
+import { verifyGitHubToken } from "./oidc.ts";
 import { MAX_BODY_BYTES, parseBatch, type IngestEvent } from "./validate.ts";
 
 /**
@@ -9,8 +10,9 @@ import { MAX_BODY_BYTES, parseBatch, type IngestEvent } from "./validate.ts";
  * app, event, version, region, language, distribution, UTC day, level, detail, and how many.
  * No person, device or IP address is stored.
  *
- * SUMMARY_TOKEN is a Worker secret (`wrangler secret put SUMMARY_TOKEN`); wrangler's
- * generated types only see bindings in wrangler.toml, so it is added here.
+ * The summary is read by a GitHub Actions run in studio-hq with a GitHub OIDC token (oidc.ts),
+ * so no password exists for it. SUMMARY_TOKEN, an optional Worker secret, is accepted too;
+ * wrangler's generated types only see bindings in wrangler.toml, so it is added here.
  */
 type FunnelEnv = Env & { SUMMARY_TOKEN?: string };
 
@@ -79,10 +81,12 @@ function bind(statement: D1PreparedStatement, event: IngestEvent): D1PreparedSta
 }
 
 async function summary(request: Request, env: FunnelEnv, url: URL): Promise<Response> {
-  const secret = env.SUMMARY_TOKEN ?? "";
-  if (secret.length === 0) return json({ error: "unavailable" }, 503);
   const provided = bearerToken(request.headers.get("Authorization"));
-  if (!provided || !(await tokenMatches(provided, secret))) return json({ error: "unauthorized" }, 401);
+  if (!provided) return json({ error: "unauthorized" }, 401);
+  const secret = env.SUMMARY_TOKEN ?? "";
+  const allowed =
+    (secret.length > 0 && (await tokenMatches(provided, secret))) || (await verifyGitHubToken(provided));
+  if (!allowed) return json({ error: "unauthorized" }, 401);
 
   const query = summaryQuery(url.searchParams);
   if (!query.ok) return json({ error: "invalid" }, 400);

@@ -36,21 +36,22 @@ The connecting IP is hashed and used only as an in-memory rate-limit key (120 re
 
 The phone adds up identical counts before sending, so `n` can be more than 1 (at most 1000). Returns `{"accepted": N}`; malformed JSON or an unknown app is `400`; a flood is `429`.
 
-`GET /summary?app=purl` needs `Authorization: Bearer <SUMMARY_TOKEN>`. Optional: `env=appstore`, `version=1.5.2`, `from=` / `to=` (days), `name=level_done`, `by=` any of `version,region,lang,env,day,level,detail` (default `level,detail,env`). Returns `{"group": [...], "rows": [...]}` with `n` summed per group, up to 5000 rows.
+`GET /summary?app=purl` needs `Authorization: Bearer <token>`. The token is a short-lived GitHub Actions OIDC token with audience `purl-funnel` whose `repository` claim is `keremsek99-wq/studio-hq` (`src/oidc.ts` checks issuer, audience, expiry, repository and the RS256 signature against GitHub's published keys). An optional `SUMMARY_TOKEN` secret, if one is ever set on the worker, is accepted too; none is set today. Optional: `env=appstore`, `version=1.5.2`, `from=` / `to=` (days), `name=level_done`, `by=` any of `version,region,lang,env,day,level,detail` (default `level,detail,env`). Returns `{"group": [...], "rows": [...]}` with `n` summed per group, up to 5000 rows.
 
 `GET /health` returns `{"ok":true}`.
 
 ## Deploy
 
-Deploys run from GitHub: Actions → **funnel-worker** → Run workflow → `deploy` = true. The run looks up the D1 database `purl-funnel` (creating it the first time), applies `migrations/`, deploys, sets `SUMMARY_TOKEN` and checks `/health` and `/summary`.
+The live worker was set up on 25.12.2026 from the Cloudflare dashboard (account "Kerem_sekerci@hotmail.com's Account"), with no API token:
 
-Repository secrets it needs:
+1. D1 → create `purl-funnel` (id in `wrangler.toml`) and run `migrations/0001_counts.sql` in its console.
+2. Workers → create `purl-funnel`, Settings → Observability → Workers Logs off, Bindings → D1 `DB` → `purl-funnel`.
+3. Edit code → paste the one-file bundle → Deploy. Build the bundle with `npx wrangler deploy --dry-run --outdir dist --minify` and paste `dist/index.js`.
+4. Check `/health` → `{"ok":true}`, a `POST /e` → `{"accepted":1}`, and `/summary` without a token → `401`.
 
-| Secret | What |
-|---|---|
-| `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens → Create token → "Edit Cloudflare Workers" template, plus **Account → D1 → Edit** |
-| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → Workers & Pages → Account ID |
-| `FUNNEL_SUMMARY_TOKEN` | Any random string of 32+ characters (for example `openssl rand -hex 32`). The same value goes into the studio-hq repo as `PURL_FUNNEL_SUMMARY_TOKEN`, which reads the weekly totals |
+A code change repeats step 3. A new table or column needs its migration run in the D1 console first.
+
+The **funnel-worker** workflow can deploy from GitHub instead (Run workflow → `deploy` = true) once the repo has `CLOUDFLARE_API_TOKEN` (Workers + D1 edit) and `CLOUDFLARE_ACCOUNT_ID`; it skips the summary token step when `FUNNEL_SUMMARY_TOKEN` is empty. Its test job runs on every push either way.
 
 The app sends to `https://purl-funnel.ilmek-oyun.workers.dev/e` (`PurlFunnelEndpoint` in `Config/Info.plist`). If the deploy reports another address, change that key before shipping. Clearing the key turns sending off.
 
@@ -60,7 +61,7 @@ Local work:
 
 ```bash
 npm ci
-npm test            # validation, summary query, rate limit, token compare
+npm test            # validation, summary query, rate limit, token compare, OIDC check
 npm run check       # wrangler types + tsc
 ```
 
