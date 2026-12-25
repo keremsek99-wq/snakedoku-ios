@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_ads_stays_with_account" formatted="false">Bir kez satın al. Tüm cihazlarında Google hesabına bağlı kalır.</string>
+    <string name="no_ads_payment_charged" formatted="false">Tek seferlik satın alma. Ödeme Google Play üzerinden tahsil edilir.</string>
+    <string name="no_ads_restore_none" formatted="false">Bu Google hesabı için geri yüklenecek bir satın alma yok.</string>
+</resources>

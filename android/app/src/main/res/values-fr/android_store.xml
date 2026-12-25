@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_ads_stays_with_account" formatted="false">Achat unique. Il reste lié à votre compte Google sur tous vos appareils.</string>
+    <string name="no_ads_payment_charged" formatted="false">Achat unique. Le paiement est effectué via Google Play.</string>
+    <string name="no_ads_restore_none" formatted="false">Aucun achat à restaurer pour ce compte Google.</string>
+</resources>

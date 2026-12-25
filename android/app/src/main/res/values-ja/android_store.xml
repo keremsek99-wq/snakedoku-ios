@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="no_ads_stays_with_account" formatted="false">一度の購入で、同じGoogleアカウントのすべてのデバイスで有効です。</string>
+    <string name="no_ads_payment_charged" formatted="false">1回限りの購入です。お支払いはGoogle Playを通じて行われます。</string>
+    <string name="no_ads_restore_none" formatted="false">このGoogleアカウントで復元できる購入はありません。</string>
+</resources>
