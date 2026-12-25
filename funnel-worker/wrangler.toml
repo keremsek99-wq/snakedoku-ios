@@ -1,0 +1,18 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "studio-funnel"
+main = "src/index.ts"
+compatibility_date = "2026-12-25"
+compatibility_flags = ["nodejs_compat"]
+
+# Workers Logs stay off: request logs could hold an IP address, and the privacy page says none is kept.
+[observability]
+enabled = false
+
+# database_id is filled in at deploy time by .github/workflows/funnel-worker.yml,
+# which looks the database up by name (and creates it the first time).
+# SUMMARY_TOKEN is a secret; it is never written in this file.
+[[d1_databases]]
+binding = "DB"
+database_name = "studio-funnel"
+database_id = "00000000-0000-0000-0000-000000000000"
+migrations_dir = "migrations"

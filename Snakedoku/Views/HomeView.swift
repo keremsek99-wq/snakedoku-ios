@@ -207,7 +207,7 @@ struct HomeView: View {
         }
         .onOpenURL { url in
             guard let route = DeepLink.route(for: url) else { return }
-            Analytics.signal("DeepLink.opened", ["target": url.host?.lowercased() ?? ""])
+            Track.deepLink(url.host?.lowercased() ?? "")
             // A first-time player sees the prologue first; the link waits for next time.
             guard progress.data.seenPrologue else { return }
             routes = [route]

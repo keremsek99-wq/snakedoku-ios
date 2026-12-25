@@ -1,0 +1,52 @@
+{
+  "comment": "The only counts the funnel worker stores. The app's unit tests read this same file, so an event the app sends but this list refuses fails CI. detail: a list is the allowed values, a string names a pattern below; no detail means it must be empty. level: [min, max]; no level means it must be 0.",
+  "patterns": {
+    "group": "^(regular|hard|veryhard|breather|teach|piece|daily)$",
+    "time": "^(regular|hard|veryhard|breather|teach|piece|daily):(lt30|30-60|60-120|120-300|300plus)$",
+    "pair": "^[a-z][a-z0-9_]{0,23}:[a-z][a-z0-9_.]{0,23}$",
+    "id": "^[a-z][a-z0-9_.-]{0,31}$"
+  },
+  "apps": {
+    "purl": {
+      "first_launch": {},
+      "app_open": {
+        "detail": ["d0", "d1", "d2", "d3", "d4", "d5", "d6", "d7", "d8-13", "d14", "d15-29", "d30", "d31plus"]
+      },
+      "level_start": { "level": [1, 2000] },
+      "level_done": { "level": [1, 2000] },
+      "level_complete": { "detail": "group" },
+      "solve_time": { "detail": "time" },
+      "solve_helped": { "detail": "group" },
+      "gold_stitch": { "detail": "group" },
+      "tangle": { "detail": "group" },
+      "restart": { "detail": "group" },
+      "hint_used": { "level": [0, 2000] },
+      "needle_zero": { "level": [0, 2000] },
+      "thimble_bump": { "level": [0, 2000] },
+      "undo": { "detail": ["back", "forward"] },
+      "needle_box": { "detail": ["ad", "free"] },
+      "needles_earned": { "detail": ["gold_thread", "hard", "veryhard", "chapter"] },
+      "daily_complete": { "detail": ["on_time", "late"] },
+      "daily_streak": { "detail": ["1", "2", "3", "4-6", "7", "8-13", "14", "15-29", "30plus"] },
+      "gold_thread": { "detail": ["grew", "held", "snapped"], "level": [1, 500] },
+      "boss_reward": { "detail": ["hard:paid", "hard:helped", "veryhard:paid", "veryhard:helped"] },
+      "spool_restore": { "detail": ["offered", "restored"] },
+      "teyel": { "detail": ["earned", "used"] },
+      "hard_intro": {},
+      "chapter_done": { "level": [1, 200] },
+      "memory": { "detail": ["viewed", "skipped"], "level": [1, 200] },
+      "ad_interstitial": { "detail": ["shown", "unavailable"] },
+      "ad_rewarded": { "detail": "pair" },
+      "offer_shown": { "detail": "pair" },
+      "purchase": { "detail": "pair" },
+      "collection_open": { "detail": "id" },
+      "collection_unlocked": { "detail": "id" },
+      "collection_equipped": { "detail": "id" },
+      "badge": { "detail": "id" },
+      "badge_backfill": {},
+      "reminder": { "detail": ["yes", "no"] },
+      "reminder_opened": { "detail": "id" },
+      "deep_link": { "detail": "id" }
+    }
+  }
+}

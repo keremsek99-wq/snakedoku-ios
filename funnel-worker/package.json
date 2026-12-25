@@ -1,0 +1,14 @@
+{
+  "name": "studio-funnel",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/funnel.test.ts",
+    "check": "wrangler types && tsc --noEmit",
+    "types": "wrangler types"
+  },
+  "devDependencies": {
+    "typescript": "^5.9.3",
+    "wrangler": "^4.54.0"
+  }
+}

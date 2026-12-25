@@ -17,7 +17,7 @@ struct SnakedokuApp: App {
         } else {
             firstRoutes = debug
         }
-        Analytics.start()
+        Analytics.start(hadProgress: store.data.levelsSolved > 0)
         RemoteConfig.refresh()
         NotificationRouter.shared.install()
         Ads.shared.attach(store)
@@ -34,9 +34,11 @@ struct SnakedokuApp: App {
                     if phase == .background {
                         Reminders.reschedule(progress)
                         PlaySession.wentToBackground()
+                        Analytics.wentToBackground()
                     }
                     if phase == .active {
                         PlaySession.becameActive()
+                        Analytics.becameActive(hadProgress: progress.data.levelsSolved > 0)
                         // A launch that asked before the app was active retries once it is.
                         Ads.shared.prepareIfNeeded()
                     }
