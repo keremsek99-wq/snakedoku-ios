@@ -1,0 +1,16 @@
+#:schema node_modules/wrangler/config-schema.json
+name = "purl-funnel"
+main = "src/index.ts"
+compatibility_date = "2026-12-25"
+
+# Workers Logs stay off: request logs could hold an IP address, and the privacy page says none is kept.
+[observability]
+enabled = false
+
+# The deployed D1 database. The summary is read with a GitHub OIDC token (src/oidc.ts);
+# an optional SUMMARY_TOKEN secret is never written in this file.
+[[d1_databases]]
+binding = "DB"
+database_name = "purl-funnel"
+database_id = "56a6dabb-e08a-4e28-9fda-5638786e17a5"
+migrations_dir = "migrations"

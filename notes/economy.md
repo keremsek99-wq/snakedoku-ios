@@ -68,11 +68,13 @@ Okuma:
 - Yama sonu: "Yardımla dikildi: bu sefer altın dikiş yok." ve "Altın iplik bekliyor (4)".
 - Altın iplik tanıtımı ve ilk zor yama kartı "iğnesiz" diyor.
 
-## Ölçülecek (TelemetryDeck)
+## Ölçülecek (1.5.2'den itibaren kendi sayaçlarımız, bkz. notes/analytics.md)
 
-| Soru | Sinyal | Eşik |
+1.5 ↔ 1.5.1 karşılaştırması TelemetryDeck'te kalıyor; 1.5.2 sonrası sayaçlarla okunur.
+
+| Soru | Sayaç | Eşik |
 |---|---|---|
-| Kural ipucu kullanımını öldürdü mü | `hint_used` / `level_complete`, 1.5 ↔ 1.5.1 | %20'den fazla düşüş: kart çok korkutuyor |
-| İğne talebi arttı mı | `ad_rewarded_*` (reward = needles), `purchase` | Rahat kohortta artış beklenir |
-| İplik hâlâ uzuyor mu | `gold_thread_grew` length dağılımı, `gold_thread_held` | medyan uzunluk 1.5'in yarısının altına inerse gözden geçir |
-| Zor yama sonrası bırakma | `boss_reward` helped=true sonrası 1 gün dönüş | 1.5'e göre düşüş |
+| Kural ipucu kullanımını öldürdü mü | `hint_used` / `level_complete`, `solve_helped` / `level_complete` | %20'den fazla düşüş: kart çok korkutuyor |
+| İğne talebi arttı mı | `needle_box` (`ad`, `free`), `purchase` (`bought:needles*`) | Rahat kohortta artış beklenir |
+| İplik hâlâ uzuyor mu | `gold_thread` `grew` uzunluk dağılımı, `held` | medyan uzunluk 1.5'in yarısının altına inerse gözden geçir |
+| Zor yama yardımla mı geçiliyor | `boss_reward` `hard:helped` / (`hard:paid` + `hard:helped`) | yarıdan fazlası yardımlıysa zor yamalar fazla zor |

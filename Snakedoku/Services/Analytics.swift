@@ -1,203 +1,270 @@
 import Foundation
-import TelemetryDeck
 
-/// Anonymous gameplay analytics (TelemetryDeck). The only file that imports the SDK.
+/// Anonymous aggregate counts (1.5.2), sent to our own worker (funnel-worker/ in this repo,
+/// deployed as purl-funnel) instead of an analytics company.
 ///
-/// Sends game events only: level numbers, times, needle and spool counts. No names,
-/// no free text, nothing typed by the player. The user id is hashed on the device and
-/// again on TelemetryDeck's side. Off when no app id is configured, in CI screenshot
-/// runs and under unit tests; Debug builds are marked as test signals by the SDK.
+/// A count is an event name, a level or a short detail, and a coarse context: app version,
+/// region, language, App Store / TestFlight / debug, and the UTC day. No user or device id,
+/// no advertising id, nothing typed. The allow-list is funnel-worker/events.json.
+/// Off when no endpoint is configured, in CI screenshot runs and under unit tests;
+/// Debug builds send only with the `purl.funnel.debug` default set, and are marked env=debug.
 @MainActor
 enum Analytics {
     private(set) static var isOn = false
+    private static var sender: FunnelSender?
+    /// Tests watch what would be counted, even with sending off.
+    static var observer: ((FunnelEvent) -> Void)?
 
-    static func start() {
-        guard !isOn, !Ads.screenshotMode, !runningTests, let appID else { return }
-        TelemetryDeck.initialize(config: TelemetryDeck.Config(appID: appID))
+    static func start(hadProgress: Bool = false) {
+        guard !isOn, !Ads.screenshotMode, !runningTests, sendingAllowed, let endpoint else { return }
+        sender = FunnelSender(endpoint: endpoint)
         isOn = true
+        sender?.noteOpen(context: context(), hadProgress: hadProgress)
     }
 
-    static func signal(_ name: String, _ parameters: [String: String] = [:]) {
+    /// Back in front: one open per UTC day, and leftovers go out.
+    static func becameActive(hadProgress: Bool) {
+        sender?.noteOpen(context: context(), hadProgress: hadProgress)
+    }
+
+    static func wentToBackground() {
+        sender?.flush()
+    }
+
+    static func count(_ name: String, level: Int = 0, detail: String = "", n: Int = 1, once: String? = nil) {
+        let event = FunnelEvent(name: name, level: level, detail: detail, n: n, onceKey: once)
+        observer?(event)
         guard isOn else { return }
-        TelemetryDeck.signal(name, parameters: parameters)
+        sender?.add(event, context: context())
     }
 
-    /// The app id from Info.plist (build setting TELEMETRYDECK_APP_ID); nil when unset.
-    nonisolated static var appID: String? {
-        guard let raw = Bundle.main.object(forInfoDictionaryKey: "PurlTelemetryAppID") as? String else { return nil }
-        let id = raw.trimmingCharacters(in: .whitespaces)
-        return id.isEmpty || id.hasPrefix("$(") ? nil : id
+    /// The endpoint from Info.plist (PurlFunnelEndpoint); nil when empty or not https. Clear it to stop sending.
+    nonisolated static var endpoint: URL? {
+        guard let raw = Bundle.main.object(forInfoDictionaryKey: "PurlFunnelEndpoint") as? String else { return nil }
+        let text = raw.trimmingCharacters(in: .whitespaces)
+        guard !text.isEmpty, !text.hasPrefix("$("), let url = URL(string: text), url.scheme == "https" else { return nil }
+        return url
+    }
+
+    private static var sendingAllowed: Bool {
+        #if DEBUG
+        return UserDefaults.standard.bool(forKey: "purl.funnel.debug")
+        #else
+        return true
+        #endif
     }
 
     private static var runningTests: Bool {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
+
+    static func context(now: Date = Date()) -> FunnelContext {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String ?? "0"
+        #if DEBUG
+        let env = "debug"
+        #else
+        // TestFlight installs carry a sandbox receipt; App Store installs do not.
+        let env = Bundle.main.appStoreReceiptURL?.lastPathComponent == "sandboxReceipt" ? "testflight" : "appstore"
+        #endif
+        return FunnelContext(version: version, region: region(Locale.current.region?.identifier),
+                             lang: language(Bundle.main.preferredLocalizations.first), env: env,
+                             day: FunnelBook.utcDay(now))
+    }
+
+    /// Two capital letters, or ZZ.
+    nonisolated static func region(_ code: String?) -> String {
+        guard let code, code.count == 2, code.allSatisfy({ $0.isASCII && $0.isUppercase }) else { return "ZZ" }
+        return code
+    }
+
+    /// The UI language's first subtag ("pt-BR" → "pt"), or "und".
+    nonisolated static func language(_ code: String?) -> String {
+        let first = (code ?? "").split(whereSeparator: { $0 == "-" || $0 == "_" }).first.map { String($0).lowercased() } ?? ""
+        guard (2...3).contains(first.count), first.allSatisfy({ $0.isASCII && $0.isLowercase }) else { return "und" }
+        return first
+    }
 }
 
-/// Signal names and parameters in one place, so the dashboard queries stay stable.
-///
-/// 1.3.1 event set (snake_case, every level, no sampling: at today's volume the
-/// free plan has room, and D1/D7 and "last level played" need every level):
-/// level_start, level_complete, level_fail, level_restart, hint_used,
-/// needle_balance_zero, ad_interstitial_shown, ad_rewarded_completed, offer_shown,
-/// purchase. How to read them: docs/analytics.md.
-/// `level` is the level number, or "daily" for the daily patch.
+/// Every count the app makes, in one place, so the worker's allow-list and the reports stay
+/// in step. How to read them: notes/analytics.md.
+/// `level` is the level number; daily patches use 0 (or the "daily" group).
 @MainActor
 enum Track {
-    private static func levelName(_ level: Int?) -> String {
-        level.map(String.init) ?? "daily"
+    private typealias B = FunnelBook
+
+    private static func levelOrZero(_ level: Int?) -> Int {
+        level.map(B.levelBucket) ?? 0
     }
 
-    /// kind: Puzzle.kindLabel (1.4 rhythm: hard, breather, teach-thimble, ...).
+    /// First time this install opens a level. kind: Puzzle.kindLabel.
     static func levelStarted(_ level: Int, tier: String, kind: String = "regular") {
-        Analytics.signal("level_start", ["level": "\(level)", "tier": tier, "kind": kind])
+        let bucket = B.levelBucket(level)
+        Analytics.count("level_start", level: bucket, once: "level_start.\(bucket)")
     }
 
-    /// seconds: start to last hole · moves: finished drags and cuts · needles: hints used ·
-    /// flawless: all three spools kept (gold stitch).
+    /// seconds: start to last hole · needles: hints used · flawless: the gold stitch was earned ·
+    /// helped: finished with a needle or a spool won back.
     static func levelCompleted(_ level: Int, seconds: Int, moves: Int, needles: Int, tangles: Int, flawless: Bool,
-                               kind: String = "regular") {
-        Analytics.signal("level_complete", ["level": "\(level)", "seconds": "\(seconds)", "moves": "\(moves)",
-                                            "needles": "\(needles)", "tangles": "\(tangles)",
-                                            "flawless": flawless ? "yes" : "no", "kind": kind])
+                               kind: String = "regular", helped: Bool = false) {
+        let group = B.kindGroup(kind)
+        let bucket = B.levelBucket(level)
+        Analytics.count("level_done", level: bucket, once: "level_done.\(bucket)")
+        Analytics.count("level_complete", detail: group)
+        Analytics.count("solve_time", detail: "\(group):\(B.secondsBucket(seconds))")
+        if helped || needles > 0 { Analytics.count("solve_helped", detail: group) }
+        if flawless { Analytics.count("gold_stitch", detail: group) }
     }
 
     /// Purl has no game over: a fail is a tangle (a dead end that costs a spool).
     static func levelFail(level: Int?, spoolsLeft: Int, kind: String = "regular") {
-        Analytics.signal("level_fail", ["level": levelName(level), "spoolsLeft": "\(spoolsLeft)", "kind": kind])
+        Analytics.count("tangle", detail: level == nil ? "daily" : B.kindGroup(kind))
     }
 
-    /// holes: how long the line was when the player started over.
     static func levelRestart(level: Int?, holes: Int, kind: String = "regular") {
-        Analytics.signal("level_restart", ["level": levelName(level), "holes": "\(holes)", "kind": kind])
+        Analytics.count("restart", detail: level == nil ? "daily" : B.kindGroup(kind))
     }
 
     static func hintUsed(level: Int?, needlesLeft: Int) {
-        Analytics.signal("hint_used", ["level": levelName(level), "needlesLeft": "\(needlesLeft)"])
+        Analytics.count("hint_used", level: levelOrZero(level))
     }
 
     /// The yarn knocked into a thimble (1.4). Many knocks on a teach level = the lesson isn't landing.
     static func thimbleBump(level: Int?) {
-        Analytics.signal("Board.thimbleBump", ["level": levelName(level)])
+        Analytics.count("thimble_bump", level: levelOrZero(level))
     }
 
     /// The last needle was just used.
     static func needleBalanceZero(level: Int?) {
-        Analytics.signal("needle_balance_zero", ["level": levelName(level)])
+        Analytics.count("needle_zero", level: levelOrZero(level))
     }
 
-    /// holes: change in line length. Negative: Undo took back a drag or a hint;
-    /// positive: it brought back a line that was cut or restarted.
+    /// holes < 0: Undo took back a drag or a hint; > 0: it brought back a cut or restarted line.
     static func undo(level: Int?, holes: Int) {
-        guard let level else { return }
-        Analytics.signal("Board.undo", ["level": "\(level)", "holes": "\(holes)"])
+        guard level != nil else { return }
+        Analytics.count("undo", detail: holes < 0 ? "back" : "forward")
     }
 
     /// A No Ads owner (or a first-session player) opened a needle box without an ad.
-    /// left: free boxes still open today.
     static func freeNeedleBox(left: Int) {
-        Analytics.signal("Needle.freeBox", ["left": "\(left)"])
+        Analytics.count("needle_box", detail: "free")
     }
 
     /// A missed day stitched later from the album (1.3).
     static func dailyLate(seconds: Int, needles: Int) {
-        Analytics.signal("Daily.late", ["seconds": "\(seconds)", "needles": "\(needles)"])
+        Analytics.count("daily_complete", detail: "late")
     }
 
     static func dailyCompleted(seconds: Int, needles: Int, streak: Int) {
-        Analytics.signal("Daily.completed", ["seconds": "\(seconds)", "needles": "\(needles)", "streak": "\(streak)"])
+        Analytics.count("daily_complete", detail: "on_time")
+        Analytics.count("daily_streak", detail: B.streakBucket(streak))
     }
 
     // MARK: 1.5 retention
 
-    /// A first solve moved the gold thread: grew (with any needles it paid) or snapped.
+    /// A first solve moved the gold thread: grew (with any needles it paid), held or snapped.
     static func goldThread(_ step: GoldThreadStep, level: Int) {
         if step.grew {
-            Analytics.signal("gold_thread_grew", ["length": "\(step.after)", "needles": "\(step.needles)", "level": levelName(level)])
+            Analytics.count("gold_thread", level: min(max(step.after, 1), 500), detail: "grew")
+            if step.needles > 0 { Analytics.count("needles_earned", detail: "gold_thread", n: step.needles) }
         } else if step.held {
-            Analytics.signal("gold_thread_held", ["length": "\(step.before)", "level": levelName(level)])
+            Analytics.count("gold_thread", level: min(max(step.before, 1), 500), detail: "held")
         } else if step.snapped {
-            Analytics.signal("gold_thread_snapped", ["length": "\(step.before)", "level": levelName(level)])
+            Analytics.count("gold_thread", level: min(max(step.before, 1), 500), detail: "snapped")
         }
     }
 
+    /// A hard or very hard patch's first solve: paid, or finished with help and paid nothing (1.5.1).
+    static func bossReward(kind: LevelKind, paid: Int) {
+        let name = kind == .veryhard ? "veryhard" : "hard"
+        Analytics.count("boss_reward", detail: "\(name):\(paid > 0 ? "paid" : "helped")")
+        if paid > 0 { Analytics.count("needles_earned", detail: name, n: paid) }
+    }
+
     static func teyelEarned(_ count: Int, holding: Int) {
-        Analytics.signal("teyel_earned", ["count": "\(count)", "holding": "\(holding)"])
+        Analytics.count("teyel", detail: "earned", n: max(1, count))
     }
 
     static func teyelUsed(_ count: Int, streak: Int) {
-        Analytics.signal("teyel_used", ["count": "\(count)", "streak": "\(streak)"])
+        Analytics.count("teyel", detail: "used", n: max(1, count))
     }
 
     /// The rewarded ad offered after a tangle that would cut the gold thread (1.5).
     static func spoolRestore(_ result: String, level: Int, thread: Int) {
-        Analytics.signal("spool_restore", ["result": result, "level": levelName(level), "thread": "\(thread)"])
+        Analytics.count("spool_restore", detail: result == "restored" ? "restored" : "offered")
     }
 
     static func hardIntroShown(level: Int) {
-        Analytics.signal("hard_intro_shown", ["level": levelName(level)])
+        Analytics.count("hard_intro", once: "hard_intro")
     }
 
     static func chapterCompleted(_ chapter: Int) {
-        Analytics.signal("Chapter.completed", ["chapter": "\(chapter)"])
+        let number = min(max(chapter, 1), 200)
+        Analytics.count("chapter_done", level: number, once: "chapter_done.\(number)")
+        Analytics.count("needles_earned", detail: "chapter", n: ProgressData.needlesPerChapter)
     }
 
     static func memoryViewed(chapter: Int, skipped: Bool) {
-        Analytics.signal("Memory.viewed", ["chapter": "\(chapter)", "skipped": skipped ? "true" : "false"])
+        Analytics.count("memory", level: min(max(chapter, 1), 200), detail: skipped ? "skipped" : "viewed")
     }
 
-    /// reward: needles · result: earned, free (ads off), closed, unavailable.
-    /// Earned and free go out as ad_rewarded_completed, the rest as ad_rewarded_skipped.
+    /// reward: needles, spool · result: earned, free (ads off), closed, unavailable.
     static func rewardedAd(reward: String, result: String) {
-        if result == "earned" || result == "free" {
-            Analytics.signal("ad_rewarded_completed", ["reward": reward, "free": result == "free" ? "yes" : "no"])
-        } else {
-            Analytics.signal("ad_rewarded_skipped", ["reward": reward, "result": result])
+        Analytics.count("ad_rewarded", detail: B.pair(reward, result))
+        if reward == "needles" && (result == "earned" || result == "free") {
+            Analytics.count("needle_box", detail: result == "free" ? "free" : "ad")
         }
     }
 
     /// After a patch card's Next, when the rules allow one. result: shown, unavailable.
     static func interstitial(level: Int, result: String) {
-        if result == "shown" {
-            Analytics.signal("ad_interstitial_shown", ["level": "\(level)"])
-        } else {
-            Analytics.signal("ad_interstitial_unavailable", ["level": "\(level)"])
-        }
+        Analytics.count("ad_interstitial", detail: result == "shown" ? "shown" : "unavailable")
     }
 
     /// offer: noads, needle_box, needle_offer · source: patch, settings, level, daily, ...
     static func offerShown(_ offer: String, source: String) {
-        Analytics.signal("offer_shown", ["offer": offer, "source": source])
+        Analytics.count("offer_shown", detail: B.pair(offer, source))
     }
 
     /// step: tapped, bought, failed, restored, notFound · product: noads, needles10/30/80.
     static func purchase(_ step: String, product: String) {
-        Analytics.signal("purchase", ["step": step, "product": product])
+        Analytics.count("purchase", detail: B.pair(step, product))
     }
 
     static func collectionOpened(tab: String, owned: Int) {
-        Analytics.signal("Collection.opened", ["tab": tab, "owned": "\(owned)"])
+        Analytics.count("collection_open", detail: B.clean(tab))
     }
 
     static func collectionUnlocked(_ items: [String]) {
-        for item in items { Analytics.signal("Collection.unlocked", ["item": item]) }
+        for item in items {
+            let id = B.clean(item)
+            Analytics.count("collection_unlocked", detail: id, once: "collection_unlocked.\(id)")
+        }
     }
 
     static func collectionEquipped(_ item: String) {
-        Analytics.signal("Collection.equipped", ["item": item])
+        Analytics.count("collection_equipped", detail: B.clean(item))
     }
 
     static func reminderAnswered(accepted: Bool) {
-        Analytics.signal("Reminder.answered", ["accepted": accepted ? "true" : "false"])
+        Analytics.count("reminder", detail: accepted ? "yes" : "no")
+    }
+
+    static func reminderOpened(kind: String) {
+        Analytics.count("reminder_opened", detail: B.clean(kind))
+    }
+
+    static func deepLink(_ target: String) {
+        Analytics.count("deep_link", detail: B.clean(target.isEmpty ? "none" : target))
     }
 
     /// A pin found while playing (1.3).
     static func badgeEarned(_ id: String) {
-        Analytics.signal("Badge.earned", ["badge": id, "secret": Badges.find(id)?.isSecret == true ? "true" : "false"])
+        let badge = B.clean(id)
+        Analytics.count("badge", detail: badge, once: "badge.\(badge)")
     }
 
     /// Pins an earlier version's progress already earned, found at launch.
     static func badgesBackfilled(_ count: Int) {
-        Analytics.signal("Badge.backfilled", ["count": "\(count)"])
+        Analytics.count("badge_backfill", n: max(1, count))
     }
 }

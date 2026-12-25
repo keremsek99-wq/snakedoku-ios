@@ -8,9 +8,6 @@ packages:
   GoogleMobileAds:
     url: https://github.com/googleads/swift-package-manager-google-mobile-ads.git
     from: 13.0.0
-  TelemetryDeck:
-    url: https://github.com/TelemetryDeck/SwiftSDK
-    from: 2.14.2
 targets:
   Snakedoku:
     type: application
@@ -23,7 +20,6 @@ targets:
         buildPhase: resources
     dependencies:
       - package: GoogleMobileAds
-      - package: TelemetryDeck
     scheme:
       testTargets:
         - SnakedokuTests
@@ -36,8 +32,8 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Config/Info.plist
         CODE_SIGN_ENTITLEMENTS: Config/Purl.entitlements
-        MARKETING_VERSION: "1.5.1"
-        CURRENT_PROJECT_VERSION: "23"
+        MARKETING_VERSION: "1.5.2"
+        CURRENT_PROJECT_VERSION: "24"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_CFBundleDisplayName: Purl
@@ -48,8 +44,6 @@ targets:
         TARGETED_DEVICE_FAMILY: "1"
         ENABLE_TESTABILITY: YES
         ENABLE_DEBUG_DYLIB: NO
-        # TelemetryDeck app id (anonymous analytics, org "Kerem Şekerci"). Empty = analytics off.
-        TELEMETRYDECK_APP_ID: 75FC73AA-9866-42C2-A6E9-FB659357C4AA
       configs:
         # Debug (simulator, CI): Google's public test app and test ad units.
         Debug:
@@ -67,6 +61,9 @@ targets:
     platform: iOS
     sources:
       - SnakedokuTests
+      # The worker's allow-list: tests check every count the app makes against it.
+      - path: funnel-worker/events.json
+        buildPhase: resources
     dependencies:
       - target: Snakedoku
     settings:

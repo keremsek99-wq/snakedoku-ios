@@ -247,7 +247,7 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
                                             withCompletionHandler completionHandler: @escaping () -> Void) {
         let kind = response.notification.request.content.userInfo["kind"] as? String ?? "daily"
         Task { @MainActor in
-            Analytics.signal("Reminder.opened", ["kind": kind])
+            Track.reminderOpened(kind: kind)
             NotificationRouter.shared.markPending()
             NotificationCenter.default.post(name: .purlOpenDaily, object: nil)
         }

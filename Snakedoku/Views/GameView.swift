@@ -1144,7 +1144,8 @@ struct GameView: View {
             }
         case .levels:
             Track.levelCompleted(levelNumber, seconds: seconds, moves: moves, needles: hintsUsed,
-                                 tangles: tangles, flawless: flawless, kind: puzzle.kindLabel)
+                                 tangles: tangles, flawless: self.grade.goldStitch, kind: puzzle.kindLabel,
+                                 helped: self.grade.assisted)
             // 1.4: a hard or very hard patch pays needles and earns its gold stitch whatever the spools.
             // 1.5.1: only when finished without help (no needle, no restored spool).
             let boss = puzzle.kind.isBoss && firstSolve
@@ -1162,8 +1163,7 @@ struct GameView: View {
                     let label = puzzle.kind == .veryhard ? String(localized: "Very hard patch") : String(localized: "Hard patch")
                     parts.append(NeedleReward.Part(label: label, amount: paid))
                 }
-                Analytics.signal("boss_reward", ["level": "\(levelNumber)", "kind": puzzle.kind.rawValue,
-                                                 "needles": "\(paid)", "helped": grade.assisted ? "true" : "false"])
+                Track.bossReward(kind: puzzle.kind, paid: paid)
             }
             // 1.5: the gold thread follows the gold stitch, on first solves from level 10.
             var threadStep: GoldThreadStep? = nil
