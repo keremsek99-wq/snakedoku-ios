@@ -1,5 +1,5 @@
 #:schema node_modules/wrangler/config-schema.json
-name = "studio-funnel"
+name = "purl-funnel"
 main = "src/index.ts"
 compatibility_date = "2026-12-25"
 compatibility_flags = ["nodejs_compat"]
@@ -13,6 +13,6 @@ enabled = false
 # SUMMARY_TOKEN is a secret; it is never written in this file.
 [[d1_databases]]
 binding = "DB"
-database_name = "studio-funnel"
+database_name = "purl-funnel"
 database_id = "00000000-0000-0000-0000-000000000000"
 migrations_dir = "migrations"

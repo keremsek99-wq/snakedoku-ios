@@ -1,6 +1,6 @@
 # Purl ölçüm notu (1.5.2: kendi sayaçlarımız)
 
-1.5.2 ile TelemetryDeck çıktı. Uygulama, Kartuli'deki gibi anonim toplam sayıları kendi sunucumuza (`funnel-worker/`, Cloudflare Worker + D1) gönderiyor. Kullanıcı ya da cihaz kimliği yok; her sayı bir kova: olay, seviye ya da kısa ayrıntı, sürüm, bölge, dil, App Store / TestFlight / debug, UTC gün, adet. İzin listesi `funnel-worker/events.json`; uygulamanın testleri her sayıyı bu listeye karşı kontrol ediyor.
+1.5.2 ile TelemetryDeck çıktı. Uygulama, Kartuli'deki gibi anonim toplam sayıları kendi sunucumuza (`funnel-worker/`, Cloudflare'de `purl-funnel` Worker + D1) gönderiyor. Kullanıcı ya da cihaz kimliği yok; her sayı bir kova: olay, seviye ya da kısa ayrıntı, sürüm, bölge, dil, App Store / TestFlight / debug, UTC gün, adet. İzin listesi `funnel-worker/events.json`; uygulamanın testleri her sayıyı bu listeye karşı kontrol ediyor.
 
 Telefon aynı sayıları toplayıp en çok 20 kovalık paketler halinde gönderiyor: açılışta, 20 kova birikince ve uygulama arka plana geçince. Gönderilemeyen sayılar telefonda bekliyor (en çok 400 kova; doluysa en eski gün düşer).
 

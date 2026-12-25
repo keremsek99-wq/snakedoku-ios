@@ -82,18 +82,18 @@ jobs:
       - name: Find or create the database
         run: |
           set -euo pipefail
-          find_id() { npx wrangler d1 list --json | jq -r '.[] | select(.name == "studio-funnel") | .uuid' | head -1; }
+          find_id() { npx wrangler d1 list --json | jq -r '.[] | select(.name == "purl-funnel") | .uuid' | head -1; }
           id="$(find_id)"
           if [ -z "$id" ]; then
-            npx wrangler d1 create studio-funnel
+            npx wrangler d1 create purl-funnel
             id="$(find_id)"
           fi
-          if [ -z "$id" ]; then echo "::error::Could not find the studio-funnel database."; exit 1; fi
+          if [ -z "$id" ]; then echo "::error::Could not find the purl-funnel database."; exit 1; fi
           sed -i "s/00000000-0000-0000-0000-000000000000/$id/" wrangler.toml
-          echo "Database: studio-funnel ($id)"
+          echo "Database: purl-funnel ($id)"
 
       - name: Apply migrations
-        run: npx wrangler d1 migrations apply studio-funnel --remote
+        run: npx wrangler d1 migrations apply purl-funnel --remote
 
       - name: Deploy
         run: |
@@ -115,7 +115,7 @@ jobs:
           code="$(curl -s -o /dev/null -w '%{http_code}' -H "Authorization: Bearer $FUNNEL_SUMMARY_TOKEN" "$WORKER_URL/summary?app=purl")"
           echo "summary: $code"
           test "$code" = "200"
-          expected="https://studio-funnel.ilmek-oyun.workers.dev"
+          expected="https://purl-funnel.ilmek-oyun.workers.dev"
           if [ "$WORKER_URL" != "$expected" ]; then
             echo "::warning::The worker is at $WORKER_URL, but the app sends to $expected/e (Config/Info.plist PurlFunnelEndpoint). Change one of them before shipping."
           fi

@@ -5,7 +5,7 @@
 	<key>GADApplicationIdentifier</key>
 	<string>$(ADMOB_APP_ID)</string>
 	<key>PurlFunnelEndpoint</key>
-	<string>https://studio-funnel.ilmek-oyun.workers.dev/e</string>
+	<string>https://purl-funnel.ilmek-oyun.workers.dev/e</string>
 	<key>PurlRewardedUnit</key>
 	<string>$(ADMOB_REWARDED_UNIT)</string>
 	<key>PurlInterstitialUnit</key>

@@ -1,6 +1,6 @@
-# studio-funnel
+# purl-funnel
 
-Anonymous aggregate counts for the studio's apps. Purl is the first app on it (from 1.5.2); it replaces TelemetryDeck. The design follows the Kartuli funnel worker: the server adds reports up and never stores a person, a device or an IP address.
+Anonymous aggregate counts for Purl (from 1.5.2); it replaces TelemetryDeck. The design follows the Kartuli funnel worker (`kartuli-funnel`), and like Pashmak's `pashmak-funnel` it is one worker and one D1 database per app. The server adds reports up and never stores a person, a device or an IP address. Rows carry an `app` column so the counts could later move into a shared database without a migration.
 
 ## What gets stored
 
@@ -42,7 +42,7 @@ The phone adds up identical counts before sending, so `n` can be more than 1 (at
 
 ## Deploy
 
-Deploys run from GitHub: Actions → **funnel-worker** → Run workflow → `deploy` = true. The run looks up the D1 database `studio-funnel` (creating it the first time), applies `migrations/`, deploys, sets `SUMMARY_TOKEN` and checks `/health` and `/summary`.
+Deploys run from GitHub: Actions → **funnel-worker** → Run workflow → `deploy` = true. The run looks up the D1 database `purl-funnel` (creating it the first time), applies `migrations/`, deploys, sets `SUMMARY_TOKEN` and checks `/health` and `/summary`.
 
 Repository secrets it needs:
 
@@ -50,9 +50,9 @@ Repository secrets it needs:
 |---|---|
 | `CLOUDFLARE_API_TOKEN` | Cloudflare → My Profile → API Tokens → Create token → "Edit Cloudflare Workers" template, plus **Account → D1 → Edit** |
 | `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard → Workers & Pages → Account ID |
-| `FUNNEL_SUMMARY_TOKEN` | Any random string of 32+ characters (for example `openssl rand -hex 32`). The same value goes into the studio-hq repo, which reads the weekly totals |
+| `FUNNEL_SUMMARY_TOKEN` | Any random string of 32+ characters (for example `openssl rand -hex 32`). The same value goes into the studio-hq repo as `PURL_FUNNEL_SUMMARY_TOKEN`, which reads the weekly totals |
 
-The app sends to `https://studio-funnel.ilmek-oyun.workers.dev/e` (`PurlFunnelEndpoint` in `Config/Info.plist`). If the deploy reports another address, change that key before shipping. Clearing the key turns sending off.
+The app sends to `https://purl-funnel.ilmek-oyun.workers.dev/e` (`PurlFunnelEndpoint` in `Config/Info.plist`). If the deploy reports another address, change that key before shipping. Clearing the key turns sending off.
 
 Free plan: Workers allow 100,000 requests a day and D1 100,000 rows written a day; above that D1 writes fail until midnight UTC (the app keeps unsent counts and retries). The phone batches and merges counts, so this is far away at Purl's size. The Workers Paid plan ($5/month) lifts it.
 

@@ -1,7 +1,7 @@
 import Foundation
 
-/// Anonymous aggregate counts (1.5.2), sent to the studio's own funnel worker
-/// (funnel-worker/ in this repo) instead of an analytics company.
+/// Anonymous aggregate counts (1.5.2), sent to our own worker (funnel-worker/ in this repo,
+/// deployed as purl-funnel) instead of an analytics company.
 ///
 /// A count is an event name, a level or a short detail, and a coarse context: app version,
 /// region, language, App Store / TestFlight / debug, and the UTC day. No user or device id,
