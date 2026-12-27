@@ -1,6 +1,5 @@
 import XCTest
 import StoreKit
-import StoreKitTest
 @testable import Snakedoku
 
 /// Purchases (1.5.3): the product ids, how a product request ends, and what Restore says.
@@ -87,6 +86,9 @@ final class StoreTests: XCTestCase {
     }
 
     // MARK: Config/Purl.storekit
+    // No SKTestSession test here: a StoreKit Testing session stays on the CI simulator after the
+    // tests, and the screenshots taken next would show this file's prices instead of the
+    // App Store sandbox's (PR #23, first run: Remove ads $0.99 instead of $3.99).
 
     private func storeKitURL() throws -> URL {
         try XCTUnwrap(Bundle(for: StoreTests.self).url(forResource: "Purl", withExtension: "storekit"),
@@ -107,24 +109,6 @@ final class StoreTests: XCTestCase {
         XCTAssertEqual(types[StoreCatalog.noAds], "NonConsumable")
         for pack in NeedlePack.allCases {
             XCTAssertEqual(types[pack.rawValue], "Consumable", pack.rawValue)
-        }
-    }
-
-    /// StoreKit Testing serves Config/Purl.storekit locally: every id the app asks for comes back.
-    func testEveryProductLoadsFromTheStoreKitCatalog() async throws {
-        let session: SKTestSession
-        do {
-            session = try SKTestSession(contentsOf: storeKitURL())
-        } catch {
-            throw XCTSkip("StoreKit Testing is not available here: \(error)")
-        }
-        session.disableDialogs = true
-        session.clearTransactions()
-        let products = try await Product.products(for: StoreCatalog.all)
-        XCTAssertEqual(Set(products.map(\.id)), Set(StoreCatalog.all))
-        XCTAssertEqual(products.first { $0.id == StoreCatalog.noAds }?.type, .nonConsumable)
-        for pack in NeedlePack.allCases {
-            XCTAssertEqual(products.first { $0.id == pack.rawValue }?.type, .consumable, pack.rawValue)
         }
     }
 }
