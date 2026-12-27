@@ -9542,6 +9542,53 @@
         }
       }
     },
+    "This purchase isn't available right now. Try again later.": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This purchase isn't available right now. Try again later."
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bu satın alma şu an kullanılamıyor. Daha sonra tekrar dene."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dieser Kauf ist gerade nicht verfügbar. Versuch es später noch einmal."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cet achat n'est pas disponible pour le moment. Réessayez plus tard."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esta compra no está disponible ahora mismo. Inténtalo de nuevo más tarde."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この購入は現在ご利用いただけません。しばらくしてからもう一度お試しください。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "지금은 이 구매를 이용할 수 없어요. 나중에 다시 시도해 주세요."
+          }
+        }
+      }
+    },
     "The boat comes home under the moon with a lantern and a basket of fish.": {
       "extractionState": "manual",
       "localizations": {

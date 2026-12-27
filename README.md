@@ -90,6 +90,9 @@ The source is public so the work can be followed; it is **not** open source.
   (https://keremsek99-wq.github.io/snakedoku-ios/). `docs/` on `main` mirrors them.
 - **No Ads:** StoreKit 2, product `com.keremsekerci.snakedoku.noads` (one-time). Settings and the
   patch screen (from level 11) open the purchase sheet; restore is in Settings.
+- **Product ids:** `StoreCatalog` in `Store.swift` (No Ads + needle packs `needles10/30/80`), pinned by
+  `StoreTests` and mirrored in `Config/Purl.storekit` for StoreKit Testing. The prices in that file are
+  test placeholders, not App Store prices.
 - **Game Center:** daily time leaderboard `com.keremsekerci.snakedoku.daily_time`
   (seconds, +30 s per needle; first solve of the day only). The daily patch changes at 00:00 UTC,
   the same moment the leaderboard resets.

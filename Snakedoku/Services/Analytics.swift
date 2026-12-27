@@ -225,7 +225,13 @@ enum Track {
         Analytics.count("offer_shown", detail: B.pair(offer, source))
     }
 
-    /// step: tapped, bought, failed, restored, notFound · product: noads, needles10/30/80.
+    /// step · product: noads, needles10/30/80.
+    /// - tapped: the buy button (noads counted from 1.5.3; needle packs since 1.3)
+    /// - unavailable: the product could not be loaded, so no purchase sheet opened (1.5.3)
+    /// - bought, failed: the purchase sheet's result
+    /// - restored, notFound, restore_failed: Restore purchase found No Ads / found nothing /
+    ///   could not reach the App Store (restore_failed from 1.5.3). notFound is never
+    ///   "product not found".
     static func purchase(_ step: String, product: String) {
         Analytics.count("purchase", detail: B.pair(step, product))
     }

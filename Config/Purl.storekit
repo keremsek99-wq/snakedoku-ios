@@ -1,0 +1,79 @@
+{
+  "identifier" : "9A2F4C71",
+  "nonRenewingSubscriptions" : [
+
+  ],
+  "products" : [
+    {
+      "displayPrice" : "0.99",
+      "familyShareable" : false,
+      "internalID" : "9A2F4C72",
+      "localizations" : [
+        {
+          "description" : "No ads between levels. Needle boxes open without an ad.",
+          "displayName" : "No Ads",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.keremsekerci.snakedoku.noads",
+      "referenceName" : "No Ads",
+      "type" : "NonConsumable"
+    },
+    {
+      "displayPrice" : "0.99",
+      "familyShareable" : false,
+      "internalID" : "9A2F4C73",
+      "localizations" : [
+        {
+          "description" : "10 needles for the needle box.",
+          "displayName" : "10 Needles",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.keremsekerci.snakedoku.needles10",
+      "referenceName" : "Needles 10",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "1.99",
+      "familyShareable" : false,
+      "internalID" : "9A2F4C74",
+      "localizations" : [
+        {
+          "description" : "30 needles for the needle box.",
+          "displayName" : "30 Needles",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.keremsekerci.snakedoku.needles30",
+      "referenceName" : "Needles 30",
+      "type" : "Consumable"
+    },
+    {
+      "displayPrice" : "3.99",
+      "familyShareable" : false,
+      "internalID" : "9A2F4C75",
+      "localizations" : [
+        {
+          "description" : "80 needles for the needle box.",
+          "displayName" : "80 Needles",
+          "locale" : "en_US"
+        }
+      ],
+      "productID" : "com.keremsekerci.snakedoku.needles80",
+      "referenceName" : "Needles 80",
+      "type" : "Consumable"
+    }
+  ],
+  "settings" : {
+    "_locale" : "en_US",
+    "_storefront" : "USA"
+  },
+  "subscriptionGroups" : [
+
+  ],
+  "version" : {
+    "major" : 3,
+    "minor" : 0
+  }
+}

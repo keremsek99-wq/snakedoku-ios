@@ -93,19 +93,92 @@ enum NeedlePack: String, CaseIterable, Identifiable {
     var signal: String { "\(needles)" }
 }
 
+/// Every product Purl sells, with the ids created in App Store Connect.
+/// StoreTests pins this list and checks it against Config/Purl.storekit.
+enum StoreCatalog {
+    static let noAds = "com.keremsekerci.snakedoku.noads"
+    static var all: [String] { [noAds] + NeedlePack.allCases.map(\.rawValue) }
+
+    /// The ids still to ask the App Store for, in catalog order.
+    static func missing(loaded: Set<String>) -> [String] {
+        all.filter { !loaded.contains($0) }
+    }
+}
+
+/// Where the product list stands. Kept free of StoreKit objects so tests can cover it.
+enum ProductLoad: Equatable {
+    case idle, loading, loaded
+    /// The App Store could not be reached: offline, a timeout or a store error.
+    case unreachable
+    /// The App Store answered without a product we asked for (not for sale here yet, or a wrong id).
+    case unavailable
+
+    static func after(requested: [String], returned: Set<String>, failed: Bool) -> ProductLoad {
+        if failed { return .unreachable }
+        return requested.allSatisfy(returned.contains) ? .loaded : .unavailable
+    }
+
+    var isFailure: Bool { self == .unreachable || self == .unavailable }
+
+    /// What the player reads when a purchase can't start.
+    var purchaseMessage: String {
+        switch self {
+        case .unavailable:
+            return String(localized: "This purchase isn't available right now. Try again later.")
+        default:
+            return String(localized: "The App Store can't be reached right now. Try again in a moment.")
+        }
+    }
+}
+
+/// What "Restore purchase" ends in. Kept free of StoreKit objects so tests can cover it.
+enum RestoreOutcome: Equatable {
+    case restored, nothingFound, cancelled, unreachable
+
+    static func after(syncError: Error?, owned: Bool) -> RestoreOutcome {
+        if owned { return .restored }
+        guard let syncError else { return .nothingFound }
+        if let storeError = syncError as? StoreKitError, case .userCancelled = storeError { return .cancelled }
+        return .unreachable
+    }
+
+    /// Funnel step for `purchase`. "notFound" (sent as notfound:noads) has meant
+    /// "restore asked the App Store and found no No Ads purchase" since 1.1; it is not
+    /// "product not found". A cancelled Apple ID sign-in is not counted.
+    var signal: String? {
+        switch self {
+        case .restored: return "restored"
+        case .nothingFound: return "notFound"
+        case .unreachable: return "restore_failed"
+        case .cancelled: return nil
+        }
+    }
+
+    var message: String? {
+        switch self {
+        case .restored: return String(localized: "Ads are off on this device.")
+        case .nothingFound: return String(localized: "No purchase to restore for this Apple ID.")
+        case .unreachable: return String(localized: "The App Store can't be reached right now. Try again in a moment.")
+        case .cancelled: return nil
+        }
+    }
+}
+
 /// The one-time "No Ads" purchase (StoreKit 2). Removes interstitials, and needle
 /// boxes open without an ad (three a day, then the optional ad as for everyone).
 /// Also sells needle packs, which are delivered to the ProgressStore once attached.
 @MainActor
 final class Store: ObservableObject {
     static let shared = Store()
-    nonisolated static let noAdsID = "com.keremsekerci.snakedoku.noads"
+    nonisolated static let noAdsID = StoreCatalog.noAds
     private static let ownedKey = "noAdsOwned"
 
     @Published private(set) var noAds: Bool
     @Published private(set) var product: Product? = nil
     /// Needle pack products by id, once the App Store answers.
     @Published private(set) var needleProducts: [String: Product] = [:]
+    /// The last product request: loading, loaded, or why it failed.
+    @Published private(set) var loadState: ProductLoad = .idle
     /// The pack being bought, for its button's spinner.
     @Published private(set) var buyingPack: NeedlePack? = nil
     /// Where bought needles go. Until it is attached, needle transactions stay
@@ -115,6 +188,8 @@ final class Store: ObservableObject {
     @Published var message: String? = nil
 
     private var updates: Task<Void, Never>? = nil
+    /// The product request in flight; callers meanwhile wait for it instead of starting another.
+    private var loading: Task<Void, Never>? = nil
 
     init() {
         noAds = Store.debugOwned || UserDefaults.standard.bool(forKey: Store.ownedKey)
@@ -151,19 +226,75 @@ final class Store: ObservableObject {
         needleProducts[pack.rawValue]?.displayPrice
     }
 
-    func refresh() async {
-        if product == nil || needleProducts.isEmpty {
-            let ids = [Store.noAdsID] + NeedlePack.allCases.map(\.rawValue)
-            if let products = try? await Product.products(for: ids) {
-                for item in products {
+    /// The No Ads product's own state: loaded once it is here, else the last request's.
+    var noAdsLoad: ProductLoad { product != nil ? .loaded : loadState }
+
+    func load(of pack: NeedlePack) -> ProductLoad {
+        needleProducts[pack.rawValue] != nil ? .loaded : loadState
+    }
+
+    /// Spinners while the App Store is asked. CI screenshots keep the plain buttons.
+    func isLoading(_ state: ProductLoad) -> Bool {
+        state == .loading && !Ads.screenshotMode
+    }
+
+    /// Shown under the No Ads button when its product could not be loaded; tapping the
+    /// button asks again.
+    var noAdsHint: String? {
+        guard product == nil, loadState.isFailure, !Ads.screenshotMode else { return nil }
+        return loadState.purchaseMessage
+    }
+
+    /// Shown under the needle packs when one of them could not be loaded.
+    var needlesHint: String? {
+        guard NeedlePack.allCases.contains(where: { needleProducts[$0.rawValue] == nil }),
+              loadState.isFailure, !Ads.screenshotMode else { return nil }
+        return loadState.purchaseMessage
+    }
+
+    private var loadedIDs: Set<String> {
+        var ids = Set(needleProducts.keys)
+        if let product { ids.insert(product.id) }
+        return ids
+    }
+
+    /// Asks the App Store for every product not loaded yet. Safe to call often: a call
+    /// made while a request runs waits for that request.
+    func loadProducts() async {
+        if let loading {
+            await loading.value
+            return
+        }
+        let ids = StoreCatalog.missing(loaded: loadedIDs)
+        guard !ids.isEmpty else {
+            loadState = .loaded
+            return
+        }
+        loadState = .loading
+        let request = Task { @MainActor in
+            var returned = Set<String>()
+            var failed = false
+            do {
+                for item in try await Product.products(for: ids) {
+                    returned.insert(item.id)
                     if item.id == Store.noAdsID {
-                        product = item
+                        self.product = item
                     } else {
-                        needleProducts[item.id] = item
+                        self.needleProducts[item.id] = item
                     }
                 }
+            } catch {
+                failed = true
             }
+            self.loadState = ProductLoad.after(requested: ids, returned: returned, failed: failed)
         }
+        loading = request
+        await request.value
+        loading = nil
+    }
+
+    func refresh() async {
+        await loadProducts()
         var owned = false
         for await result in Transaction.currentEntitlements {
             if case .verified(let transaction) = result, transaction.productID == Store.noAdsID,
@@ -177,13 +308,16 @@ final class Store: ObservableObject {
 
     func buy() async {
         message = nil
-        if product == nil { await refresh() }
-        guard let product else {
-            message = String(localized: "The App Store can't be reached right now. Try again in a moment.")
-            return
-        }
+        Track.purchase("tapped", product: "noads")
+        // Busy from the tap, so the button shows a spinner while a missing product loads.
         busy = true
         defer { busy = false }
+        if product == nil { await loadProducts() }
+        guard let product else {
+            Track.purchase("unavailable", product: "noads")
+            message = noAdsLoad.purchaseMessage
+            return
+        }
         do {
             switch try await product.purchase() {
             case .success(let verification):
@@ -201,14 +335,15 @@ final class Store: ObservableObject {
 
     func buy(_ pack: NeedlePack) async {
         message = nil
-        if needleProducts[pack.rawValue] == nil { await refresh() }
-        guard let item = needleProducts[pack.rawValue] else {
-            message = String(localized: "The App Store can't be reached right now. Try again in a moment.")
-            return
-        }
         Track.purchase("tapped", product: "needles\(pack.signal)")
         buyingPack = pack
         defer { buyingPack = nil }
+        if needleProducts[pack.rawValue] == nil { await loadProducts() }
+        guard let item = needleProducts[pack.rawValue] else {
+            Track.purchase("unavailable", product: "needles\(pack.signal)")
+            message = load(of: pack).purchaseMessage
+            return
+        }
         do {
             switch try await item.purchase() {
             case .success(let verification):
@@ -224,14 +359,23 @@ final class Store: ObservableObject {
         }
     }
 
-    func restore() async {
+    /// Returns what happened so a caller without a message line (Settings) can show it.
+    @discardableResult
+    func restore() async -> RestoreOutcome {
         message = nil
         busy = true
         defer { busy = false }
-        try? await AppStore.sync()
+        var syncError: Error? = nil
+        do {
+            try await AppStore.sync()
+        } catch {
+            syncError = error
+        }
         await refresh()
-        Track.purchase(noAds ? "restored" : "notFound", product: "noads")
-        message = noAds ? String(localized: "Ads are off on this device.") : String(localized: "No purchase to restore for this Apple ID.")
+        let outcome = RestoreOutcome.after(syncError: syncError, owned: noAds)
+        if let signal = outcome.signal { Track.purchase(signal, product: "noads") }
+        message = outcome.message
+        return outcome
     }
 
     private func handle(_ result: VerificationResult<Transaction>) async {

@@ -693,6 +693,8 @@ struct SettingsView: View {
     @ObservedObject var ads = Ads.shared
     @State var showNoAds = false
     @State var showTrackingInfo = false
+    /// The result of "Restore purchase": Settings has no message line, so it shows as an alert.
+    @State var restoreMessage: String? = nil
     @State var reminderOn = Reminders.isOn
     @State var showReminderDenied = false
     /// Reminders are on but quiet (Notification Center only), so offer banners.
@@ -756,7 +758,18 @@ struct SettingsView: View {
                     NavigationLink("Buy needles") {
                         NeedleShopView()
                     }
-                    Button("Restore purchase") { Task { await store.restore() } }
+                    Button {
+                        Task { restoreMessage = await store.restore().message }
+                    } label: {
+                        HStack {
+                            Text("Restore purchase")
+                            if store.busy {
+                                Spacer()
+                                ProgressView()
+                            }
+                        }
+                    }
+                    .disabled(store.busy)
                     Button("Privacy choices") {
                         ads.openPrivacyChoices { showTrackingInfo = true }
                     }
@@ -788,6 +801,14 @@ struct SettingsView: View {
                 Button("OK", role: .cancel) {}
             } message: {
                 Text("Turn on notifications for Purl in iOS Settings to get the daily reminder.")
+            }
+            .alert("Restore purchase", isPresented: Binding(
+                get: { restoreMessage != nil },
+                set: { if !$0 { restoreMessage = nil; store.message = nil } }
+            )) {
+                Button("OK", role: .cancel) {}
+            } message: {
+                Text(restoreMessage ?? "")
             }
             .alert("Your privacy choices", isPresented: $showTrackingInfo) {
                 Button("Open iOS Settings") {

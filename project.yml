@@ -32,8 +32,8 @@ targets:
         GENERATE_INFOPLIST_FILE: YES
         INFOPLIST_FILE: Config/Info.plist
         CODE_SIGN_ENTITLEMENTS: Config/Purl.entitlements
-        MARKETING_VERSION: "1.5.2"
-        CURRENT_PROJECT_VERSION: "24"
+        MARKETING_VERSION: "1.5.3"
+        CURRENT_PROJECT_VERSION: "25"
         INFOPLIST_KEY_UILaunchScreen_Generation: YES
         INFOPLIST_KEY_UISupportedInterfaceOrientations: UIInterfaceOrientationPortrait
         INFOPLIST_KEY_CFBundleDisplayName: Purl
@@ -63,6 +63,9 @@ targets:
       - SnakedokuTests
       # The worker's allow-list: tests check every count the app makes against it.
       - path: funnel-worker/events.json
+        buildPhase: resources
+      # Local StoreKit catalog with the App Store Connect product ids: StoreTests load it.
+      - path: Config/Purl.storekit
         buildPhase: resources
     dependencies:
       - target: Snakedoku
