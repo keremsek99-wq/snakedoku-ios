@@ -49,17 +49,20 @@ struct NoAdsView: View {
                     .multilineTextAlignment(.center)
                     .padding(.horizontal, 24)
             } else {
+                // While the product loads the button spins; if loading failed, the hint below
+                // says why and the same button asks the App Store again.
                 Button {
                     Task { await store.buy() }
                 } label: {
-                    if store.busy {
+                    if store.busy || store.isLoading(store.noAdsLoad) {
                         ProgressView().tint(.white)
                     } else {
                         Text(store.removeAdsTitle)
                     }
                 }
                 .buttonStyle(PrimaryButtonStyle())
-                .disabled(store.busy)
+                .disabled(store.busy || store.isLoading(store.noAdsLoad))
+                .accessibilityLabel(Text(store.removeAdsTitle))
                 .padding(.horizontal, 24)
             }
 
@@ -71,7 +74,7 @@ struct NoAdsView: View {
             .disabled(store.busy)
             .padding(.top, 14)
 
-            if let message = store.message {
+            if let message = store.message ?? (store.noAds ? nil : store.noAdsHint) {
                 Text(message)
                     .font(Theme.ui(14, .regular))
                     .foregroundStyle(Theme.quiet)
@@ -130,7 +133,7 @@ struct NeedlePacksRow: View {
                     packButton(pack)
                 }
             }
-            if let message = store.message {
+            if let message = store.message ?? store.needlesHint {
                 Text(message)
                     .font(Theme.ui(12, .regular))
                     .foregroundStyle(Theme.quiet)
@@ -139,6 +142,23 @@ struct NeedlePacksRow: View {
             }
         }
         .task { await store.refresh() }
+    }
+
+    /// A pack without a price: a spinner while the App Store is asked; after a failed
+    /// request a retry arrow, and tapping the pack asks again before buying.
+    @ViewBuilder
+    private func missingPrice(_ pack: NeedlePack) -> some View {
+        if store.isLoading(store.load(of: pack)) {
+            ProgressView().controlSize(.small)
+        } else if store.load(of: pack).isFailure {
+            Image(systemName: "arrow.clockwise")
+                .font(.system(size: 13, weight: .bold))
+                .foregroundStyle(Theme.quiet)
+        } else {
+            Text(verbatim: "…")
+                .font(Theme.ui(13, .bold))
+                .foregroundStyle(Theme.quiet)
+        }
     }
 
     private func packButton(_ pack: NeedlePack) -> some View {
@@ -159,12 +179,14 @@ struct NeedlePacksRow: View {
                 }
                 if store.buyingPack == pack {
                     ProgressView().controlSize(.small)
-                } else {
-                    Text(price ?? "…")
+                } else if let price {
+                    Text(price)
                         .font(Theme.ui(13, .bold))
                         .foregroundStyle(Theme.quiet)
                         .lineLimit(1)
                         .minimumScaleFactor(0.7)
+                } else {
+                    missingPrice(pack)
                 }
             }
             .frame(maxWidth: .infinity)
@@ -187,7 +209,8 @@ struct NeedlePacksRow: View {
             }
         }
         .buttonStyle(.plain)
-        .disabled(store.buyingPack != nil || price == nil)
+        // A pack whose price failed to load stays tappable: the tap asks the App Store again.
+        .disabled(store.buyingPack != nil || (price == nil && !store.load(of: pack).isFailure))
         .accessibilityLabel(Text("\(pack.needles) needles"))
         .accessibilityValue(Text(price ?? ""))
     }

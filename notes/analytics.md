@@ -46,6 +46,8 @@ Tür grupları: `regular`, `hard`, `veryhard`, `breather`, `teach`, `piece`, `da
 - **Altın iplik:** `gold_thread` `grew` uzunluk dağılımı, `held` / (`grew` + `held`) oranı, `snapped`.
 - **Geri alma:** `spool_restore` `restored` / `offered`. %15 altı = buton işe yaramıyor.
 - **Para:** `offer_shown` kaynağa göre, `purchase` `tapped` → `bought` dönüşümü, `ad_interstitial` `shown` / `unavailable`.
+- **`purchase` adımları:** `tapped` satın al düğmesi (No Ads için 1.5.3'ten itibaren, iğne paketleri 1.3'ten beri) · `unavailable` ürün yüklenemedi, satın alma ekranı açılmadı (1.5.3) · `bought` / `failed` satın alma ekranının sonucu · `restored` / `notfound` / `restore_failed` "Restore purchase" sonucu: No Ads bulundu / satın alma yok / App Store'a ulaşılamadı. **`notfound:noads` "ürün bulunamadı" değildir**; Apple ID'de geri yüklenecek No Ads yok demektir ve satın almamış biri (ör. App Review) Restore'a bastığında normaldir. Ürün yüklenemediyse sinyal `unavailable`'dır.
+- **App Review trafiği:** `env`, makbuz dosyasının adından okunuyor (`sandboxReceipt` → `testflight`). 25.12.2026'da incelemedeki 1.5.2'den `appstore` olarak gelen ABD sayımları (`offer_shown noads:settings` 3, `purchase notfound:noads` 3) yayında 1.5.2 kullanıcısı yokken geldi; yani App Review cihazı `appstore` diye sayılabiliyor. Sürüm onaylanana kadar o sürümün `appstore` sayımları inceleme sayılır.
 
 ## Kaybettiklerimiz (bilerek)
 
