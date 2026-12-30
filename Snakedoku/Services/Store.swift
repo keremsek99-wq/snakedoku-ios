@@ -47,6 +47,47 @@ enum AdPolicy {
     static func allowsPersonalizedAds(tracking: TrackingConsent) -> Bool {
         tracking == .authorized
     }
+
+    // MARK: Startup order (1.5.3)
+    //
+    // App Review (30.12.2026, 1.5.2) could not find the tracking prompt: 1.3.1 kept every
+    // question out of the first session and asked only when ads came near. From 1.5.3 the
+    // questions come on the first launch, once the first screen has settled, in this order:
+    // Google consent (UMP, only where the law requires it), then the iOS tracking prompt,
+    // then the ad SDK. Nothing that tracks runs before the tracking answer. The first-session
+    // ad rules stay: no interstitials in the first levels, the first session's rewards are free.
+
+    /// Seconds between the first screen appearing and the first dialog.
+    static let promptSettleSeconds: Double = 1.2
+
+    enum StartupStep: Equatable {
+        /// Ask Google for consent info and show its form where required.
+        case updateConsent
+        /// Show the iOS tracking prompt.
+        case askTracking
+        /// Start the ad SDK (it still needs consent that allows ad requests).
+        case startAds
+        case done
+    }
+
+    /// The next thing to do. There is deliberately no first-session input: the questions
+    /// do not wait for a later session or for the first ad.
+    /// - consentAsked: the consent info was requested in this round (it may have failed offline;
+    ///   the tracking prompt still comes, consent is asked again on the next round).
+    static func nextStartupStep(consentAsked: Bool, tracking: TrackingConsent, started: Bool) -> StartupStep {
+        if started { return .done }
+        if !consentAsked { return .updateConsent }
+        if tracking == .notDetermined { return .askTracking }
+        return .startAds
+    }
+
+    /// iOS drops the tracking dialog unless the app is active, its scene is in the
+    /// foreground, a window is up and no screen is mid-transition (e.g. the consent form
+    /// closing). On iPad the scene check matters: the app can be active before its scene is.
+    static func readyForSystemPrompt(appActive: Bool, sceneForegroundActive: Bool,
+                                     hasWindow: Bool, transitioning: Bool) -> Bool {
+        appActive && sceneForegroundActive && hasWindow && !transitioning
+    }
 }
 
 /// The one-time "Remove ads" card on the patch screen, shown after the player's third

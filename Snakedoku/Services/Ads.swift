@@ -6,9 +6,10 @@ import UserMessagingPlatform
 
 /// Google AdMob: consent first (UMP, shown where the law asks for it), then the
 /// iOS tracking prompt, then the SDK. The SDK does not start until that decision is in.
-/// 1.3.1: nothing is asked in the player's first session (`PlaySession`). From the
-/// second session the questions come when ads are actually near: the player has
-/// reached the level before the first interstitial, or taps "watch an ad".
+/// 1.5.3: the questions come on the first launch, about a second after the first screen
+/// has settled, on iPhone and iPad alike (App Review could not find the prompt in 1.5.2,
+/// when 1.3.1 kept it out of the first session). Order and retries: `AdPolicy.nextStartupStep`.
+/// The first session still shows no ads (`AdPolicy`, `PlaySession`).
 /// Allow uses personalized ads. Don't Allow uses non-personalized ads only.
 /// Rewarded ads for needles; interstitials after the patch card, on Next
 /// (rules in `AdPolicy`).
@@ -35,10 +36,8 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     private var interstitialWanted = false
     private var started = false
     private var preparing = false
-    /// True once this launch has a tracking decision (Allow, Don't Allow, or restricted).
-    /// Stays false when the prompt could not be shown, so the next foreground retries.
-    private var trackingDecided = false
-    /// True after a consent-info refresh succeeded this launch. A network failure stays false and retries.
+    /// True after a consent-info refresh succeeded this launch. A network failure stays false
+    /// and is retried on the next round; the tracking prompt does not wait for it.
     private var consentUpdated = false
     /// Last full-screen ad (interstitial or rewarded). Counts from launch, so a
     /// session never opens with an interstitial.
@@ -48,21 +47,10 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     private var rewardEarned = false
     private var onRewardedDone: ((RewardedResult) -> Void)?
     private var onInterstitialDone: (() -> Void)?
-    /// The player's furthest level, for when the questions may come.
     private weak var progress: ProgressStore?
-    /// The player tapped "watch an ad" this launch.
-    private var adRequestedByPlayer = false
 
     func attach(_ progress: ProgressStore) {
         self.progress = progress
-    }
-
-    /// Whether the consent form and tracking prompt may be shown now.
-    var mayAsk: Bool {
-        guard !PlaySession.isFirst else { return false }
-        if adRequestedByPlayer { return true }
-        let reached = progress?.data.level ?? 1
-        return reached >= AdPolicy.firstInterstitialLevel - 1
     }
 
     private override init() {
@@ -120,39 +108,62 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 
-    /// Asks for consent (where needed) and tracking once the app is active, then loads ads.
-    /// Safe to call again: a prompt that could not be shown is retried, and a started SDK is left alone.
+    /// Asks for consent (where needed) and tracking once the first screen is up, then loads ads.
+    /// Called on launch, on every return to the foreground and when a level opens. Safe to call
+    /// again: a prompt iOS did not show is retried, and a started SDK is left alone.
     func prepareIfNeeded() {
-        guard configured, !started, !preparing, !Ads.screenshotMode, !Ads.runningTests, mayAsk else { return }
+        guard configured, !started, !preparing, !Ads.screenshotMode, !Ads.runningTests else { return }
         preparing = true
         Task { await self.prepare() }
     }
 
     private func prepare() async {
         defer { preparing = false }
-        // The system dialog is dropped unless a screen is up and the app is active.
-        // A call during launch returns without showing anything.
+        // A dialog asked for during launch, or while a screen is still sliding in, is dropped
+        // by iOS without being shown. Wait for a settled screen first.
         guard await waitUntilReadyForPrompt() else { return }
-        if !consentUpdated {
-            consentUpdated = await updateConsent()
+        try? await Task.sleep(nanoseconds: UInt64(AdPolicy.promptSettleSeconds * 1_000_000_000))
+        var consentAsked = false
+        while true {
+            switch AdPolicy.nextStartupStep(consentAsked: consentAsked || consentUpdated,
+                                            tracking: trackingConsent, started: started) {
+            case .updateConsent:
+                consentAsked = true
+                consentUpdated = await updateConsent()
+                // Where Google's form was shown, let it finish closing before the next dialog.
+                try? await Task.sleep(nanoseconds: 600_000_000)
+            case .askTracking:
+                // Not shown (app left the foreground, screen in transition): leave the SDK off.
+                // The next foreground or level asks again.
+                guard await requestTrackingIfNeeded() else { return }
+            case .startAds:
+                startIfAllowed()
+                return
+            case .done:
+                return
+            }
         }
-        if !trackingDecided {
-            trackingDecided = await requestTrackingIfNeeded()
-        }
-        // No ad request until the player has answered the tracking prompt.
-        guard trackingDecided else { return }
-        startIfAllowed()
     }
 
-    /// Active, with a view controller, so a consent form has somewhere to land.
+    /// Whether iOS will actually present a system dialog right now.
+    private static var readyForPrompt: Bool {
+        let scenes = UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }
+        let top = topViewController()
+        return AdPolicy.readyForSystemPrompt(
+            appActive: UIApplication.shared.applicationState == .active,
+            sceneForegroundActive: scenes.contains { $0.activationState == .foregroundActive },
+            hasWindow: top != nil,
+            transitioning: top?.isBeingPresented == true || top?.isBeingDismissed == true
+                || top?.transitionCoordinator != nil)
+    }
+
+    /// Up to 10 seconds for an active foreground scene with a settled screen.
     private func waitUntilReadyForPrompt() async -> Bool {
-        for _ in 0..<50 {
-            if UIApplication.shared.applicationState == .active, Ads.topViewController() != nil {
-                return true
-            }
+        for _ in 0..<100 {
+            if Ads.readyForPrompt { return true }
             try? await Task.sleep(nanoseconds: 100_000_000)
         }
-        return UIApplication.shared.applicationState == .active
+        return Ads.readyForPrompt
     }
 
     /// Returns true when Google's consent info was refreshed. The form shows only where it is required.
@@ -170,12 +181,11 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         }
     }
 
-    /// The player chose a rewarded ad: from the second session on, the questions may come now.
-    /// Returns false in the first session, where the caller gives the reward without an ad.
+    /// The player chose a rewarded ad. Returns false in the first session, where the caller
+    /// gives the reward without an ad. Otherwise makes sure the questions and the SDK are under way.
     @discardableResult
     func playerWantsRewarded() -> Bool {
         guard !PlaySession.isFirst else { return false }
-        adRequestedByPlayer = true
         prepareIfNeeded()
         return true
     }
@@ -192,16 +202,20 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         if interstitialWanted { Task { await loadInterstitial() } }
     }
 
-    /// Shows the system tracking prompt once, after the first screen has settled.
-    /// Returns false when the prompt could not be shown, so the caller does not start AdMob.
+    /// Shows the system tracking prompt. Returns true once there is a decision (Allow,
+    /// Ask App Not to Track, or restricted by the device). iOS sometimes returns without
+    /// showing the dialog (still notDetermined) when the app was not fully active at that
+    /// moment; then it waits for a settled screen and asks again, up to three times.
     private func requestTrackingIfNeeded() async -> Bool {
-        if trackingConsent != .notDetermined { return true }
-        // One second after the app is active. The same turn as launch does not present the dialog.
-        try? await Task.sleep(nanoseconds: 1_000_000_000)
-        guard UIApplication.shared.applicationState == .active else { return false }
-        guard trackingConsent == .notDetermined else { return true }
-        let status = await ATTrackingManager.requestTrackingAuthorization()
-        return status != .notDetermined
+        for attempt in 0..<3 {
+            if trackingConsent != .notDetermined { return true }
+            guard await waitUntilReadyForPrompt() else { return false }
+            if attempt > 0 {
+                try? await Task.sleep(nanoseconds: UInt64(AdPolicy.promptSettleSeconds * 1_000_000_000))
+            }
+            _ = await ATTrackingManager.requestTrackingAuthorization()
+        }
+        return trackingConsent != .notDetermined
     }
 
     private var trackingConsent: AdPolicy.TrackingConsent {
