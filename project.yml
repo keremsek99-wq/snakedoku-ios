@@ -79,3 +79,31 @@ targets:
         BUNDLE_LOADER: "$(TEST_HOST)"
         SWIFT_VERSION: "5.9"
         TARGETED_DEVICE_FAMILY: "1"
+  # CI only: records the App Tracking Transparency request on a clean simulator (build.yml,
+  # "ATT recording"). Not in the Snakedoku scheme, so the unit test step does not run it.
+  SnakedokuUITests:
+    type: bundle.ui-testing
+    platform: iOS
+    sources:
+      - SnakedokuUITests
+    dependencies:
+      - target: Snakedoku
+    settings:
+      base:
+        GENERATE_INFOPLIST_FILE: YES
+        PRODUCT_BUNDLE_IDENTIFIER: com.keremsekerci.snakedoku.uitests
+        DEVELOPMENT_TEAM: Y2QMC43SDB
+        CODE_SIGN_STYLE: Automatic
+        TEST_TARGET_NAME: Snakedoku
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1"
+schemes:
+  PurlATT:
+    build:
+      targets:
+        Snakedoku: all
+        SnakedokuUITests: [test]
+    test:
+      config: Debug
+      targets:
+        - SnakedokuUITests
