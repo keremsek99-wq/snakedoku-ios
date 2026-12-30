@@ -230,7 +230,7 @@ struct HomeView: View {
                 ReviewMoments.noteFirstLaunch(levelsSolved: progress.data.levelsSolved)
             }
             // 1.3.1: reminders and Game Center wait for the second session (`PlaySession`).
-            // 1.5.3: the ad questions (consent, then the tracking prompt) come on the first launch,
+            // 1.5.3: the ad questions (the tracking prompt, then Google's consent) come on the first launch,
             // once this screen has settled; see `Ads.prepareIfNeeded`.
             // No silent provisional permission any more: the question under the daily card is the one ask.
             let asksAllowed = progress.data.seenPrologue && !PlaySession.isFirst

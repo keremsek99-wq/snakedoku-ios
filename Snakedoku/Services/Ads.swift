@@ -9,18 +9,19 @@ import UserMessagingPlatform
 /// the ad SDK starts (and asks for ads) only after the tracking answer. Category "privacy".
 private let privacyLog = Logger(subsystem: "com.keremsekerci.snakedoku", category: "privacy")
 
-/// Google AdMob: consent first (UMP, shown where the law asks for it), then the
-/// iOS tracking prompt, then the SDK. The SDK does not start until that decision is in.
-/// 1.5.3: the questions come on the first launch, about a second after the first screen
-/// has settled, on iPhone and iPad alike (App Review could not find the prompt in 1.5.2,
-/// when 1.3.1 kept it out of the first session). Order and retries: `AdPolicy.nextStartupStep`.
+/// Google AdMob: the iOS tracking prompt first, then Google's consent step (UMP, its form only
+/// where the law asks for it), then the SDK. Nothing from Google runs before the tracking answer.
+/// 1.5.3: the prompt comes on the first launch, about a second after the first screen has
+/// settled, on iPhone and iPad alike (App Review could not find the prompt in 1.5.2, when 1.3.1
+/// kept it out of the first session). It depends on no network answer: the consent step comes
+/// after it, bounded by `AdPolicy.consentTimeoutSeconds`. Order: `AdPolicy.nextStartupStep`, `AdStartup`.
 /// The first session still shows no ads (`AdPolicy`, `PlaySession`).
 /// Allow uses personalized ads. Don't Allow uses non-personalized ads only.
 /// Rewarded ads for needles; interstitials after the patch card, on Next
 /// (rules in `AdPolicy`).
 /// This is the only file that imports the Google SDKs.
 @MainActor
-final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
+final class Ads: NSObject, ObservableObject, FullScreenContentDelegate, AdStartupHost {
     static let shared = Ads()
 
     /// How a rewarded ad ended. `unavailable`: nothing loaded (offline, no fill, expired).
@@ -41,9 +42,6 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     private var interstitialWanted = false
     private var started = false
     private var preparing = false
-    /// True after a consent-info refresh succeeded this launch. A network failure stays false
-    /// and is retried on the next round; the tracking prompt does not wait for it.
-    private var consentUpdated = false
     /// Last full-screen ad (interstitial or rewarded). Counts from launch, so a
     /// session never opens with an interstitial.
     private var lastFullScreenAd = Date()
@@ -113,7 +111,7 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil
     }
 
-    /// Asks for consent (where needed) and tracking once the first screen is up, then loads ads.
+    /// Asks for tracking once the first screen is up, then Google's consent (where needed), then loads ads.
     /// Called on launch, on every return to the foreground and when a level opens. Safe to call
     /// again: a prompt iOS did not show is retried, and a started SDK is left alone.
     func prepareIfNeeded() {
@@ -132,26 +130,9 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         }
         try? await Task.sleep(nanoseconds: UInt64(AdPolicy.promptSettleSeconds * 1_000_000_000))
         privacyLog.notice("startup: first screen settled; ad SDK started=\(self.started, privacy: .public), tracking=\(self.trackingConsent.logName, privacy: .public)")
-        var consentAsked = false
-        while true {
-            switch AdPolicy.nextStartupStep(consentAsked: consentAsked || consentUpdated,
-                                            tracking: trackingConsent, started: started) {
-            case .updateConsent:
-                consentAsked = true
-                consentUpdated = await updateConsent()
-                // Where Google's form was shown, let it finish closing before the next dialog.
-                try? await Task.sleep(nanoseconds: 600_000_000)
-            case .askTracking:
-                // Not shown (app left the foreground, screen in transition): leave the SDK off.
-                // The next foreground or level asks again.
-                guard await requestTrackingIfNeeded() else { return }
-            case .startAds:
-                startIfAllowed()
-                return
-            case .done:
-                return
-            }
-        }
+        // Tracking prompt, Google's consent step (at most 8 s), SDK. A prompt iOS did not show
+        // leaves everything off; the next foreground or level asks again.
+        _ = await AdStartup.run(self)
     }
 
     /// Whether iOS will actually present a system dialog right now.
@@ -175,22 +156,24 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         return Ads.readyForPrompt
     }
 
-    /// Returns true when Google's consent info was refreshed. The form shows only where it is required.
-    private func updateConsent() async -> Bool {
-        privacyLog.notice("consent: requesting Google consent info (UMP); ad SDK not started")
-        let updated = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
-            ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters()) { error in
-                Task { @MainActor in
-                    if error == nil {
-                        try? await ConsentForm.loadAndPresentIfRequired(from: Ads.topViewController())
-                    }
-                    self.privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
-                    continuation.resume(returning: error == nil)
+    /// Google's consent step, after the tracking answer: refreshes the consent info and shows the
+    /// form only where it is required. `AdStartup` waits at most `AdPolicy.consentTimeoutSeconds`.
+    /// If Google answers after that (slow network, a form the player is still reading), the SDK
+    /// start is tried here instead.
+    func requestConsent(_ done: @escaping @MainActor @Sendable (Bool) -> Void) {
+        privacyLog.notice("consent: requesting Google consent info (UMP) after the tracking answer; ad SDK not started")
+        ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters()) { error in
+            Task { @MainActor in
+                if error == nil {
+                    try? await ConsentForm.loadAndPresentIfRequired(from: Ads.topViewController())
                 }
+                self.privacyOptionsRequired = ConsentInformation.shared.privacyOptionsRequirementStatus == .required
+                privacyLog.notice("consent: \(error == nil ? "info updated" : "info request failed", privacy: .public); canRequestAds=\(ConsentInformation.shared.canRequestAds, privacy: .public)")
+                let roundTimedOut = !self.preparing
+                done(error == nil)
+                if roundTimedOut { self.startIfAllowed() }
             }
         }
-        privacyLog.notice("consent: \(updated ? "info updated" : "info request failed (tracking prompt still comes)", privacy: .public); canRequestAds=\(ConsentInformation.shared.canRequestAds, privacy: .public)")
-        return updated
     }
 
     /// The player chose a rewarded ad. Returns false in the first session, where the caller
@@ -218,7 +201,7 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     /// Ask App Not to Track, or restricted by the device). iOS sometimes returns without
     /// showing the dialog (still notDetermined) when the app was not fully active at that
     /// moment; then it waits for a settled screen and asks again, up to three times.
-    private func requestTrackingIfNeeded() async -> Bool {
+    func requestTrackingIfNeeded() async -> Bool {
         for attempt in 0..<3 {
             if trackingConsent != .notDetermined {
                 privacyLog.notice("tracking: already answered (\(self.trackingConsent.logName, privacy: .public))")
@@ -228,14 +211,14 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
             if attempt > 0 {
                 try? await Task.sleep(nanoseconds: UInt64(AdPolicy.promptSettleSeconds * 1_000_000_000))
             }
-            privacyLog.notice("tracking: showing the App Tracking Transparency request (attempt \(attempt + 1, privacy: .public)); ad SDK not started")
+            privacyLog.notice("tracking: showing the App Tracking Transparency request (attempt \(attempt + 1, privacy: .public)); Google consent not requested yet, ad SDK not started")
             _ = await ATTrackingManager.requestTrackingAuthorization()
             privacyLog.notice("tracking: answer=\(self.trackingConsent.logName, privacy: .public)")
         }
         return trackingConsent != .notDetermined
     }
 
-    private var trackingConsent: AdPolicy.TrackingConsent {
+    var trackingConsent: AdPolicy.TrackingConsent {
         switch ATTrackingManager.trackingAuthorizationStatus {
         case .authorized: return .authorized
         case .notDetermined: return .notDetermined
@@ -244,7 +227,7 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         }
     }
 
-    private func startIfAllowed() {
+    func startIfAllowed() {
         guard !started, ConsentInformation.shared.canRequestAds, AdPolicy.mayStartAds(tracking: trackingConsent) else {
             privacyLog.notice("ads: SDK not started (canRequestAds=\(ConsentInformation.shared.canRequestAds, privacy: .public), tracking=\(self.trackingConsent.logName, privacy: .public))")
             return

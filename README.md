@@ -78,10 +78,11 @@ The source is public so the work can be followed; it is **not** open source.
 ## Ads, purchase, Game Center
 
 - **Ads:** Google AdMob (`Snakedoku/Services/Ads.swift`, the only file that imports the Google SDKs).
-  Consent first through Google's UMP form where the law asks for it, then the iOS tracking prompt,
-  then the SDK. From 1.5.3 these come on the first launch, about a second after the first screen
-  has settled, on iPhone and iPad (App Review rejected 1.5.2 for not finding the prompt); a prompt
-  iOS drops is asked again on the next foreground. The first session still shows no ads. Rewarded ads give a fresh spool or two needles; interstitials show between levels
+  The iOS tracking prompt first, then Google's consent step (UMP; its form only where the law asks
+  for it, at most 8 s of waiting), then the SDK. Nothing from Google runs before the tracking
+  answer, and the prompt waits for no network answer. From 1.5.3 the prompt comes on the first
+  launch, about a second after the first screen has settled, on iPhone and iPad (App Review
+  rejected 1.5.2 for not finding the prompt); a prompt iOS drops is asked again on the next foreground. The first session still shows no ads. Rewarded ads give a fresh spool or two needles; interstitials show between levels
   from level 11, at most one every 120 seconds, never for No Ads owners.
   The IDs live in `project.yml` (`ADMOB_APP_ID`, `ADMOB_REWARDED_UNIT`, `ADMOB_INTERSTITIAL_UNIT`):
   Debug uses Google's public test IDs, Release uses the real AdMob app (publisher

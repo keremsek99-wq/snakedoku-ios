@@ -3,7 +3,9 @@
 # Runs in its own CI job (build.yml, att-recording): builds only the app and the UI test for one
 # iPhone simulator, no unit tests.
 #
-# iPhone: a freshly created simulator (no app, no answer). A UI test launches Purl, waits for the
+# iPhone: a freshly created simulator (no app, no answer), booted while the build runs. The screen
+#         recording starts once the UI test runner is up (on Intel simulators that takes minutes);
+#         the test then waits 6 s, launches Purl, checks it is in the foreground, waits for the
 #         request and taps "Ask App Not to Track"; the flow after it stays on screen ~12 seconds.
 # iPad (ATT_IPAD=1 only): Purl is an iPhone app (Apple reviews it on iPad in compatibility mode),
 #         so it is launched with simctl and the request is recorded unanswered.
@@ -45,13 +47,17 @@ PY
 echo "runtime=$RUNTIME iphone=$PHONE_TYPE ipad=$IPAD_TYPE"
 [ "$PHONE_TYPE" != "none" ] || { echo "no iPhone simulator type on $RUNTIME"; exit 1; }
 
+boot_device() {  # udid: boot, wait until ready, clean status bar
+    xcrun simctl boot "$1" >/dev/null 2>&1 || true
+    xcrun simctl bootstatus "$1" -b >/dev/null
+    xcrun simctl status_bar "$1" override --time "9:41" --batteryState charged --batteryLevel 100 \
+        --cellularMode active --cellularBars 4 --wifiBars 3 >/dev/null 2>&1 || true
+}
+
 fresh_device() {  # name type -> udid of a new, booted simulator (no apps, no answers)
     local udid
     udid=$(xcrun simctl create "$1" "$2" "$RUNTIME")
-    xcrun simctl boot "$udid" >/dev/null 2>&1 || true
-    xcrun simctl bootstatus "$udid" -b >/dev/null
-    xcrun simctl status_bar "$udid" override --time "9:41" --batteryState charged --batteryLevel 100 \
-        --cellularMode active --cellularBars 4 --wifiBars 3 >/dev/null 2>&1 || true
+    boot_device "$udid"
     echo "$udid"
 }
 
@@ -61,7 +67,11 @@ start_capture() {  # udid tag
     LOG_PID=$!
     xcrun simctl io "$1" recordVideo --codec=h264 --force "$OUT/att-$2.mp4" > "$OUT/record-$2.log" 2>&1 &
     REC_PID=$!
-    sleep 3  # the recorder needs a moment before the first frame
+    for _ in $(seq 1 10); do  # the recorder prints a line once it is capturing
+        grep -qi "recording" "$OUT/record-$2.log" 2>/dev/null && break
+        sleep 0.5
+    done
+    CAPTURE_START=$(date +%s)
 }
 
 stop_capture() {
@@ -73,8 +83,10 @@ stop_capture() {
 STATUS=0
 
 # --- iPhone: clean install, the UI test answers the request ---
-PHONE=$(fresh_device "ATT iPhone" "$PHONE_TYPE")
-echo "iPhone simulator: $PHONE"
+PHONE=$(xcrun simctl create "ATT iPhone" "$PHONE_TYPE" "$RUNTIME")
+echo "iPhone simulator: $PHONE (booting while the build runs)"
+boot_device "$PHONE" > "$OUT/boot-iphone.log" 2>&1 &
+BOOT_PID=$!
 echo "::group::build-for-testing (app + UI test, one simulator)"
 BUILD_START=$(date +%s)
 xcodebuild build-for-testing -project Snakedoku.xcodeproj -scheme PurlATT -destination "id=$PHONE" \
@@ -82,21 +94,37 @@ xcodebuild build-for-testing -project Snakedoku.xcodeproj -scheme PurlATT -desti
 BUILD_RC=$?
 echo "build-for-testing: rc=$BUILD_RC in $(( $(date +%s) - BUILD_START ))s"
 echo "::endgroup::"
+wait "$BOOT_PID"
+echo "simulator ready after $(( $(date +%s) - BUILD_START ))s"
 if [ "$BUILD_RC" -eq 0 ]; then
-    start_capture "$PHONE" iphone
+    TEST_START=$(date +%s)
     TEST_RUNNER_ATT_CHOICE=deny xcodebuild test-without-building -project Snakedoku.xcodeproj -scheme PurlATT \
         -destination "id=$PHONE" -derivedDataPath build -resultBundlePath "$OUT/iphone.xcresult" \
-        -only-testing:SnakedokuUITests/TrackingPromptUITests "${SIGN[@]}" > "$OUT/uitest-iphone.log" 2>&1 &
+        -parallel-testing-enabled NO -only-testing:SnakedokuUITests/TrackingPromptUITests "${SIGN[@]}" \
+        > "$OUT/uitest-iphone.log" 2>&1 &
     TEST_PID=$!
-    # Backup screenshots while the test runs, in case the result bundle can't be exported.
+    # Start the recording when the UI test runner is up, not minutes earlier on an idle home screen.
+    # The runner is a host process; xcodebuild's log is the fallback signal.
+    while kill -0 "$TEST_PID" 2>/dev/null; do
+        if pgrep -f "SnakedokuUITests-Runner" >/dev/null 2>&1 \
+            || grep -qE "Test (Suite|Case) .* started" "$OUT/uitest-iphone.log" 2>/dev/null \
+            || [ $(( $(date +%s) - TEST_START )) -ge 900 ]; then
+            break
+        fi
+        sleep 1
+    done
+    echo "UI test runner up after $(( $(date +%s) - TEST_START ))s; recording"
+    start_capture "$PHONE" iphone
+    # Backup screenshots every 2 s while the test runs, in case the result bundle can't be exported.
     n=0
-    while kill -0 "$TEST_PID" 2>/dev/null && [ $n -lt 40 ]; do
-        sleep 3
+    while kill -0 "$TEST_PID" 2>/dev/null && [ $n -lt 90 ]; do
+        sleep 2
         n=$((n + 1))
-        xcrun simctl io "$PHONE" screenshot "$OUT/frames/iphone-t$(printf %02d $((n * 3))).png" >/dev/null 2>&1 || true
+        xcrun simctl io "$PHONE" screenshot "$OUT/frames/iphone-t$(printf %03d $(( $(date +%s) - CAPTURE_START ))).png" >/dev/null 2>&1 || true
     done
     wait "$TEST_PID"; ATT_RC=$?
     stop_capture
+    echo "recording: $(( $(date +%s) - CAPTURE_START ))s"
     grep -E "Test Case .*(passed|failed)|error:|XCTAssert|\*\* TEST" "$OUT/uitest-iphone.log" | head -20
     [ "$ATT_RC" -eq 0 ] || { echo "iPhone UI test failed (rc=$ATT_RC)"; tail -30 "$OUT/uitest-iphone.log"; STATUS=1; }
     if xcrun xcresulttool export attachments --path "$OUT/iphone.xcresult" --output-path "$OUT/iphone-attachments" >/dev/null 2>&1; then

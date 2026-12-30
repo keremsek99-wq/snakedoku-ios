@@ -69,24 +69,30 @@ enum AdPolicy {
     /// Seconds between the first screen appearing and the first dialog.
     static let promptSettleSeconds: Double = 1.2
 
+    /// The longest a startup round waits for Google's consent step before trying the ad SDK.
+    /// The tracking prompt never waits for Google: it comes first. This only keeps a request that
+    /// never answers (no network, a form that never loads) from holding the round open.
+    static let consentTimeoutSeconds: Double = 8
+
     enum StartupStep: Equatable {
-        /// Ask Google for consent info and show its form where required.
-        case updateConsent
         /// Show the iOS tracking prompt.
         case askTracking
+        /// Ask Google for consent info and show its form where required (at most `consentTimeoutSeconds`).
+        case updateConsent
         /// Start the ad SDK (it still needs consent that allows ad requests).
         case startAds
         case done
     }
 
-    /// The next thing to do. There is deliberately no first-session input: the questions
-    /// do not wait for a later session or for the first ad.
-    /// - consentAsked: the consent info was requested in this round (it may have failed offline;
-    ///   the tracking prompt still comes, consent is asked again on the next round).
-    static func nextStartupStep(consentAsked: Bool, tracking: TrackingConsent, started: Bool) -> StartupStep {
+    /// The next thing to do. The tracking prompt comes first and needs nothing from Google: in
+    /// CI on 30.12.2026 the prompt waited for Google's consent answer, the answer never came and
+    /// the prompt never showed. Google's consent step and the SDK come only after the answer.
+    /// There is deliberately no first-session input: nothing waits for a later session or the first ad.
+    /// - consentAsked: Google's consent step ran in this round (answered, failed or timed out).
+    static func nextStartupStep(tracking: TrackingConsent, consentAsked: Bool, started: Bool) -> StartupStep {
         if started { return .done }
-        if !consentAsked { return .updateConsent }
         if tracking == .notDetermined { return .askTracking }
+        if !consentAsked { return .updateConsent }
         return .startAds
     }
 
@@ -465,5 +471,75 @@ final class Store: ObservableObject {
     private func setOwned(_ owned: Bool) {
         noAds = owned || Store.debugOwned
         UserDefaults.standard.set(owned, forKey: Store.ownedKey)
+    }
+}
+
+
+/// What a startup round needs from the platform: the iOS tracking dialog, Google's consent step
+/// and the ad SDK. `Ads` is the real one; tests pass a fake (Google never answering, iOS dropping
+/// the dialog) and check the order. No Google import here.
+@MainActor
+protocol AdStartupHost: AnyObject {
+    var trackingConsent: AdPolicy.TrackingConsent { get }
+    var isStarted: Bool { get }
+    /// Shows the tracking prompt; true once there is an answer.
+    func requestTrackingIfNeeded() async -> Bool
+    /// Google's consent step. Calls `done` when it is over (true: consent info updated); may never call it.
+    func requestConsent(_ done: @escaping @MainActor @Sendable (Bool) -> Void)
+    /// Starts the ad SDK if consent and the tracking answer allow it.
+    func startIfAllowed()
+}
+
+/// One startup round, in `AdPolicy.nextStartupStep` order: tracking prompt, Google's consent step
+/// (bounded by `consentTimeoutSeconds`), the ad SDK.
+enum AdStartup {
+    enum ConsentResult: Equatable { case updated, failed, timedOut }
+
+    /// Returns the step the round stopped at: `.askTracking` when iOS did not show the prompt
+    /// (the next foreground or level asks again), `.startAds` when the SDK start was tried.
+    @MainActor
+    static func run(_ host: any AdStartupHost,
+                    consentTimeout: Double = AdPolicy.consentTimeoutSeconds) async -> AdPolicy.StartupStep {
+        var consentAsked = false
+        while true {
+            switch AdPolicy.nextStartupStep(tracking: host.trackingConsent, consentAsked: consentAsked,
+                                            started: host.isStarted) {
+            case .askTracking:
+                guard await host.requestTrackingIfNeeded() else { return .askTracking }
+            case .updateConsent:
+                consentAsked = true
+                _ = await consent(host, timeout: consentTimeout)
+            case .startAds:
+                host.startIfAllowed()
+                return .startAds
+            case .done:
+                return .done
+            }
+        }
+    }
+
+    /// Google's consent step, or `timedOut` after `timeout` seconds if it has not answered.
+    @MainActor
+    static func consent(_ host: any AdStartupHost, timeout: Double) async -> ConsentResult {
+        await withCheckedContinuation { (continuation: CheckedContinuation<ConsentResult, Never>) in
+            let once = FirstOnly()
+            host.requestConsent { updated in
+                once.run { continuation.resume(returning: updated ? .updated : .failed) }
+            }
+            Task { @MainActor in
+                try? await Task.sleep(nanoseconds: UInt64(timeout * 1_000_000_000))
+                once.run { continuation.resume(returning: .timedOut) }
+            }
+        }
+    }
+}
+
+/// Runs only the first closure handed to it: Google's answer and the timeout race. Used on the main actor only.
+private final class FirstOnly: @unchecked Sendable {
+    private var done = false
+    func run(_ body: () -> Void) {
+        guard !done else { return }
+        done = true
+        body()
     }
 }

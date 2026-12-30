@@ -4,9 +4,11 @@
 
 **Cause:** from 1.3.1 the request waited until the player's second session and the levels with ads, so a reviewer never reached it.
 
-**Fix (PR, 1.5.3):** the request comes on the first launch, about a second after the first screen has settled, on iPhone and iPad. Order:
-1. Google consent form, only where required (EEA, UK, Switzerland).
-2. The ATT request.
+**Second cause (found in CI, 30.12.2026):** the request also waited for Google's consent answer (UMP). On the CI simulator that answer never came, so the request never appeared. The same can happen on a reviewer's device (slow or filtered network).
+
+**Fix (PR, 1.5.3):** the request comes on the first launch, about a second after the first screen has settled, on iPhone and iPad, and it waits for nothing from the network. Order:
+1. The ATT request.
+2. Google's consent step: consent info request, its form only where required (EEA, UK, Switzerland). The app waits at most 8 seconds for it.
 3. The ad SDK.
 
 ## App Review Notes (paste into App Store Connect)
@@ -16,7 +18,7 @@ Regarding Guideline 2.1 (App Tracking Transparency):
 
 In 1.5.2 the tracking permission request appeared only after a player reached the levels that show ads, so it did not come up during review. We are sorry for that.
 
-In 1.5.3 (build 25) the App Tracking Transparency request appears on first launch, about one second after the first screen is shown, on iPhone and iPad. Where Google's consent form is required (EEA, UK, Switzerland), that form comes first and the tracking request follows immediately after it. The Google Mobile Ads SDK is not started and no ad is requested until the user has answered the tracking request. No tracking data is collected before that answer.
+In 1.5.3 (build 25) the App Tracking Transparency request appears on first launch, about one second after the first screen is shown, on iPhone and iPad. The request does not depend on a network connection. Google's consent form (shown only where it is required: EEA, UK, Switzerland) comes after the tracking request. No Google SDK is started and no ad is requested until the user has answered the tracking request. No tracking data is collected before that answer.
 
 To see the request again: make sure Settings > Privacy & Security > Tracking > "Allow Apps to Request to Track" is on, then delete Purl and install it again.
 
@@ -39,7 +41,7 @@ What the `att-recording` artifact contains:
 | --- | --- |
 | `att-iphone.mp4`, `att-ipad.mp4` | Videos (`xcrun simctl io recordVideo`) |
 | `iphone-01-launch.png` … `iphone-04-flow.png`, `ipad-01..03-*.png` | Screenshots |
-| `privacy-log-iphone.txt`, `privacy-log-ipad.txt` | The app's own startup log (category `privacy`): consent → tracking request → answer → SDK start → first ad request |
+| `privacy-log-iphone.txt`, `privacy-log-ipad.txt` | The app's own startup log (category `privacy`): tracking request → answer → Google consent step → SDK start → first ad request |
 | `order-check.txt` | PASS/FAIL: the request was shown; the ad SDK started only after the answer (on iPad, not at all while the request was open); no ad was requested before that |
 
 The artifact is uploaded even when the step fails. The result is in the job summary and `order-check.txt`.

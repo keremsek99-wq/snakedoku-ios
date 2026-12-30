@@ -7,8 +7,8 @@ attachments <exported dir> <out dir> <tag>
 
 order <out dir>
     Reads privacy-log-*.txt (the app's own startup log, category "privacy") and checks the order:
-    the tracking request is shown, the ad SDK starts only after an answer, and no ad is requested
-    before the SDK starts. With the request left open (iPad), the SDK must not start at all.
+    the tracking request is shown, Google's consent step and the ad SDK come only after an answer,
+    and no ad is requested before the SDK starts. With the request left open (iPad), the SDK must not start at all.
     Prints the relevant lines and a verdict; exits 1 if the order is wrong.
 """
 import glob
@@ -22,6 +22,7 @@ SHOWN = "tracking: showing the App Tracking Transparency request"
 ANSWER = re.compile(r"tracking: (answer=|already answered \()(denied|authorized)")
 SDK = "ads: starting Google Mobile Ads SDK"
 REQUEST = "ads: requesting"
+CONSENT = "consent: requesting Google consent info"
 MARKERS = ("startup:", "consent:", "tracking:", "ads:", "Google Mobile Ads")
 
 
@@ -58,6 +59,7 @@ def order(out):
         answer = next((i for i, l in enumerate(lines) if ANSWER.search(l)), None)
         sdk = next((i for i, l in enumerate(lines) if SDK in l), None)
         request = next((i for i, l in enumerate(lines) if REQUEST in l), None)
+        consent = next((i for i, l in enumerate(lines) if CONSENT in l), None)
         print(f"== {tag} ==")
         for l in lines[:40]:
             print("   " + re.sub(r"^\S+ \S+ \S+ ", "", l)[:220])
@@ -66,6 +68,8 @@ def order(out):
             problems.append("the tracking request was never shown")
         if sdk is not None and (answer is None or answer > sdk):
             problems.append("the ad SDK started before a tracking answer")
+        if consent is not None and (answer is None or consent < answer):
+            problems.append("Google's consent step ran before the tracking answer")
         if request is not None and (sdk is None or request < sdk):
             problems.append("an ad was requested before the SDK started")
         if tag == "ipad" and answer is None and sdk is not None:
@@ -77,6 +81,7 @@ def order(out):
             state = "answered" if answer is not None else "left open"
             print(f"   PASS: request shown ({state}); ad SDK " +
                   ("started only after the answer" if sdk is not None else "not started") +
+                  ("; Google consent only after the answer" if consent is not None else "") +
                   "; no ad requested before that")
     return ok
 

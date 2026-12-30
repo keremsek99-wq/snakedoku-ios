@@ -11,15 +11,23 @@ final class TrackingPromptUITests: XCTestCase {
     }
 
     func testTrackingRequestOnFirstLaunch() throws {
+        // The workflow starts the screen recording when this runner comes up; give the recorder a
+        // few seconds so the video opens on the home screen and shows the launch itself.
+        sleep(6)
         let app = XCUIApplication()
         app.launch()
+        if !app.wait(for: .runningForeground, timeout: 30) {
+            app.activate()
+        }
+        XCTAssertTrue(app.wait(for: .runningForeground, timeout: 15), "Purl is not in the foreground")
         snap("01-launch")
 
         // The request is a system alert, owned by SpringBoard, about a second after the first screen.
+        // It waits for no network answer. 45 s: first launches on CI's Intel simulators are slow.
         let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
         let allow = springboard.buttons["Allow"]
         let deny = springboard.buttons["Ask App Not to Track"]
-        XCTAssertTrue(deny.waitForExistence(timeout: 25), "The App Tracking Transparency request did not appear")
+        XCTAssertTrue(deny.waitForExistence(timeout: 45), "The App Tracking Transparency request did not appear")
         snap("02-att-request")
 
         let wantsAllow = ProcessInfo.processInfo.environment["ATT_CHOICE"] == "allow"

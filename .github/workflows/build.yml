@@ -428,7 +428,7 @@ jobs:
   # simulator; the unit tests stay in simulator-build. iPad only from a manual run (att_ipad).
   att-recording:
     runs-on: ${{ inputs.att_runner || 'macos-15-intel' }}
-    timeout-minutes: 45
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v4
 
@@ -441,7 +441,7 @@ jobs:
           xcodegen generate
 
       - name: ATT recording (clean iPhone simulator)
-        timeout-minutes: 35
+        timeout-minutes: 50
         env:
           ATT_IPAD: ${{ inputs.att_ipad && '1' || '0' }}
         run: bash .github/scripts/att-recording.sh
