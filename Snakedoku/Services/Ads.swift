@@ -1,8 +1,13 @@
 import SwiftUI
 import UIKit
+import os
 import AppTrackingTransparency
 @preconcurrency import GoogleMobileAds
 import UserMessagingPlatform
+
+/// The startup order, as it happens: CI's ATT recording keeps this log next to the video to show
+/// the ad SDK starts (and asks for ads) only after the tracking answer. Category "privacy".
+private let privacyLog = Logger(subsystem: "com.keremsekerci.snakedoku", category: "privacy")
 
 /// Google AdMob: consent first (UMP, shown where the law asks for it), then the
 /// iOS tracking prompt, then the SDK. The SDK does not start until that decision is in.
@@ -121,8 +126,12 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
         defer { preparing = false }
         // A dialog asked for during launch, or while a screen is still sliding in, is dropped
         // by iOS without being shown. Wait for a settled screen first.
-        guard await waitUntilReadyForPrompt() else { return }
+        guard await waitUntilReadyForPrompt() else {
+            privacyLog.notice("startup: no settled foreground screen yet; ad SDK not started, no ad requests")
+            return
+        }
         try? await Task.sleep(nanoseconds: UInt64(AdPolicy.promptSettleSeconds * 1_000_000_000))
+        privacyLog.notice("startup: first screen settled; ad SDK started=\(self.started, privacy: .public), tracking=\(self.trackingConsent.logName, privacy: .public)")
         var consentAsked = false
         while true {
             switch AdPolicy.nextStartupStep(consentAsked: consentAsked || consentUpdated,
@@ -168,7 +177,8 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
 
     /// Returns true when Google's consent info was refreshed. The form shows only where it is required.
     private func updateConsent() async -> Bool {
-        await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
+        privacyLog.notice("consent: requesting Google consent info (UMP); ad SDK not started")
+        let updated = await withCheckedContinuation { (continuation: CheckedContinuation<Bool, Never>) in
             ConsentInformation.shared.requestConsentInfoUpdate(with: RequestParameters()) { error in
                 Task { @MainActor in
                     if error == nil {
@@ -179,6 +189,8 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
                 }
             }
         }
+        privacyLog.notice("consent: \(updated ? "info updated" : "info request failed (tracking prompt still comes)", privacy: .public); canRequestAds=\(ConsentInformation.shared.canRequestAds, privacy: .public)")
+        return updated
     }
 
     /// The player chose a rewarded ad. Returns false in the first session, where the caller
@@ -208,12 +220,17 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     /// moment; then it waits for a settled screen and asks again, up to three times.
     private func requestTrackingIfNeeded() async -> Bool {
         for attempt in 0..<3 {
-            if trackingConsent != .notDetermined { return true }
+            if trackingConsent != .notDetermined {
+                privacyLog.notice("tracking: already answered (\(self.trackingConsent.logName, privacy: .public))")
+                return true
+            }
             guard await waitUntilReadyForPrompt() else { return false }
             if attempt > 0 {
                 try? await Task.sleep(nanoseconds: UInt64(AdPolicy.promptSettleSeconds * 1_000_000_000))
             }
+            privacyLog.notice("tracking: showing the App Tracking Transparency request (attempt \(attempt + 1, privacy: .public)); ad SDK not started")
             _ = await ATTrackingManager.requestTrackingAuthorization()
+            privacyLog.notice("tracking: answer=\(self.trackingConsent.logName, privacy: .public)")
         }
         return trackingConsent != .notDetermined
     }
@@ -228,8 +245,11 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
     }
 
     private func startIfAllowed() {
-        guard !started, ConsentInformation.shared.canRequestAds else { return }
-        guard AdPolicy.mayStartAds(tracking: trackingConsent) else { return }
+        guard !started, ConsentInformation.shared.canRequestAds, AdPolicy.mayStartAds(tracking: trackingConsent) else {
+            privacyLog.notice("ads: SDK not started (canRequestAds=\(ConsentInformation.shared.canRequestAds, privacy: .public), tracking=\(self.trackingConsent.logName, privacy: .public))")
+            return
+        }
+        privacyLog.notice("ads: starting Google Mobile Ads SDK after the tracking answer (\(self.trackingConsent.logName, privacy: .public)); personalized=\(AdPolicy.allowsPersonalizedAds(tracking: self.trackingConsent), privacy: .public)")
         started = true
         // A cozy game for every age: only G-rated ads (1.3). Costs some fill, keeps the tone.
         MobileAds.shared.requestConfiguration.maxAdContentRating = .general
@@ -277,6 +297,7 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
 
     private func loadRewarded() async {
         guard started, rewarded == nil, !rewardedUnit.isEmpty else { return }
+        privacyLog.notice("ads: requesting a rewarded ad (personalized=\(AdPolicy.allowsPersonalizedAds(tracking: self.trackingConsent), privacy: .public))")
         do {
             let ad = try await RewardedAd.load(with: rewardedUnit, request: adRequest())
             ad.fullScreenContentDelegate = self
@@ -290,6 +311,7 @@ final class Ads: NSObject, ObservableObject, FullScreenContentDelegate {
 
     private func loadInterstitial() async {
         guard started, interstitialWanted, interstitial == nil, !interstitialUnit.isEmpty else { return }
+        privacyLog.notice("ads: requesting an interstitial (personalized=\(AdPolicy.allowsPersonalizedAds(tracking: self.trackingConsent), privacy: .public))")
         do {
             let ad = try await InterstitialAd.load(with: interstitialUnit, request: adRequest())
             ad.fullScreenContentDelegate = self

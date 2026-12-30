@@ -104,6 +104,35 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # App Review 2.1 (1.5.3): the tracking request on clean simulators, recorded. Its own
+      # simulators, so the screenshot simulator below stays as it is. Never fails the build:
+      # the result is in the step log, order-check.txt and the att-recording artifact.
+      - name: ATT recording (clean iPhone and iPad simulators)
+        if: success()
+        continue-on-error: true
+        timeout-minutes: 20
+        run: bash .github/scripts/att-recording.sh
+
+      - name: Upload ATT recording
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: att-recording
+          path: att/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: ATT recording summary
+        if: always()
+        run: |
+          {
+            echo '### ATT recording'
+            echo '```'
+            cat att/order-check.txt 2>/dev/null || echo "no order check (recording did not run)"
+            ls att 2>/dev/null | grep -E "\.(mp4|png)$" || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
       - name: Capture simulator screenshots
         if: success()
         run: |

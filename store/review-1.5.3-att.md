@@ -20,10 +20,32 @@ In 1.5.3 (build 25) the App Tracking Transparency request appears on first launc
 
 To see the request again: make sure Settings > Privacy & Security > Tracking > "Allow Apps to Request to Track" is on, then delete Purl and install it again.
 
-A screen recording from a physical iPhone (clean install, first launch, the request, the flow after it) is attached.
+A screen recording (clean install, first launch, the request, the flow after it) is attached.
 ```
 
-## Ekran kaydı: Kerem'in iPhone'u (adım adım)
+If the recording comes from CI (simulator), the note must not say "physical device". Apple asked for a recording on a physical device, so a simulator recording may be asked for again; the manual steps below stay as the fallback.
+
+## CI recording (build workflow, "ATT recording")
+
+Every build of this branch records the flow on simulators created fresh for the run (no app installed, no answer given):
+
+- **iPhone:** a UI test (`SnakedokuUITests/TrackingPromptUITests`) opens Purl, waits for the request, taps "Ask App Not to Track", and leaves the flow on screen for about 12 seconds.
+- **iPad:** Purl is an iPhone app (Apple reviews it on iPad in compatibility mode). It is opened with simctl and the request is recorded unanswered.
+
+What the `att-recording` artifact contains:
+
+| File | Content |
+| --- | --- |
+| `att-iphone.mp4`, `att-ipad.mp4` | Videos (`xcrun simctl io recordVideo`) |
+| `iphone-01-launch.png` … `iphone-04-flow.png`, `ipad-01..03-*.png` | Screenshots |
+| `privacy-log-iphone.txt`, `privacy-log-ipad.txt` | The app's own startup log (category `privacy`): consent → tracking request → answer → SDK start → first ad request |
+| `order-check.txt` | PASS/FAIL: the request was shown; the ad SDK started only after the answer (on iPad, not at all while the request was open); no ad was requested before that |
+
+The step never fails the build; its result is in the step summary and `order-check.txt`.
+
+## Fiziksel cihazda ekran kaydı (yedek, adım adım)
+
+Kerem bu kaydı almayacak. Apple simülatör kaydını kabul etmez ve tekrar fiziksel cihaz isterse, bu adımlar kullanılır.
 
 Önce: PR merge edilip TestFlight 25 (1.5.3) yüklenmiş ve App Store Connect'te işlenmiş olmalı. Kayıt, incelemeye gidecek build ile alınır.
 

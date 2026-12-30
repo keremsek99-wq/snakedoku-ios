@@ -36,6 +36,15 @@ enum AdPolicy {
     /// The player's App Tracking Transparency choice. Kept free of that framework so tests can cover it.
     enum TrackingConsent: Equatable {
         case notDetermined, denied, authorized
+
+        /// For the privacy log (denied also covers a device that restricts tracking).
+        var logName: String {
+            switch self {
+            case .notDetermined: return "notDetermined"
+            case .denied: return "denied"
+            case .authorized: return "authorized"
+            }
+        }
     }
 
     /// The ad SDK stays off until the system prompt has a decision.
