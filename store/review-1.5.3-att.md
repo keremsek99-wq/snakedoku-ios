@@ -25,12 +25,13 @@ A screen recording (clean install, first launch, the request, the flow after it)
 
 If the recording comes from CI (simulator), the note must not say "physical device". Apple asked for a recording on a physical device, so a simulator recording may be asked for again; the manual steps below stay as the fallback.
 
-## CI recording (build workflow, "ATT recording")
+## CI recording (build workflow, job `att-recording`)
 
 Every build of this branch records the flow on simulators created fresh for the run (no app installed, no answer given):
 
 - **iPhone:** a UI test (`SnakedokuUITests/TrackingPromptUITests`) opens Purl, waits for the request, taps "Ask App Not to Track", and leaves the flow on screen for about 12 seconds.
-- **iPad:** Purl is an iPhone app (Apple reviews it on iPad in compatibility mode). It is opened with simctl and the request is recorded unanswered.
+- **iPad** (only in a manual run with `att_ipad`): Purl is an iPhone app (Apple reviews it on iPad in compatibility mode). It is opened with simctl and the request is recorded unanswered.
+- **Runner:** its own job with its own timeout, on the Intel macOS runner (`macos-15-intel`); a manual run can pick another runner (`att_runner`). It builds only the app and the UI test for one simulator. `frames/` holds screenshots taken every 3 s during the test, as a backup.
 
 What the `att-recording` artifact contains:
 
@@ -41,7 +42,7 @@ What the `att-recording` artifact contains:
 | `privacy-log-iphone.txt`, `privacy-log-ipad.txt` | The app's own startup log (category `privacy`): consent → tracking request → answer → SDK start → first ad request |
 | `order-check.txt` | PASS/FAIL: the request was shown; the ad SDK started only after the answer (on iPad, not at all while the request was open); no ad was requested before that |
 
-The step never fails the build; its result is in the step summary and `order-check.txt`.
+The artifact is uploaded even when the step fails. The result is in the job summary and `order-check.txt`.
 
 ## Fiziksel cihazda ekran kaydı (yedek, adım adım)
 

@@ -13,6 +13,15 @@ on:
       - "*.md"
       - "pipeline/**"
   workflow_dispatch:
+    inputs:
+      att_runner:
+        description: "Runner for the ATT recording job"
+        default: macos-15-intel
+        type: string
+      att_ipad:
+        description: "Also record the iPad (iPhone first)"
+        default: false
+        type: boolean
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.ref }}
@@ -101,35 +110,6 @@ jobs:
             echo '```'
             grep -E "(warning|error):" build.log | sort -u | head -80 || true
             grep -E "(Test Case .* (passed|failed)|\*\* TEST (SUCCEEDED|FAILED)|BUILD FAILED)" build.log || true
-            echo '```'
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      # App Review 2.1 (1.5.3): the tracking request on clean simulators, recorded. Its own
-      # simulators, so the screenshot simulator below stays as it is. Never fails the build:
-      # the result is in the step log, order-check.txt and the att-recording artifact.
-      - name: ATT recording (clean iPhone and iPad simulators)
-        if: success()
-        continue-on-error: true
-        timeout-minutes: 20
-        run: bash .github/scripts/att-recording.sh
-
-      - name: Upload ATT recording
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: att-recording
-          path: att/
-          if-no-files-found: warn
-          retention-days: 30
-
-      - name: ATT recording summary
-        if: always()
-        run: |
-          {
-            echo '### ATT recording'
-            echo '```'
-            cat att/order-check.txt 2>/dev/null || echo "no order check (recording did not run)"
-            ls att 2>/dev/null | grep -E "\.(mp4|png)$" || true
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -441,3 +421,47 @@ jobs:
         with:
           name: build-log
           path: build.log
+
+  # App Review 2.1 (1.5.3): records the tracking request on a clean iPhone simulator. Its own job,
+  # timeout and runner pool: on 30.12.2026 the macOS arm64 pool dropped this repo's jobs unassigned
+  # after 15 minutes ("not acquired", no step ran). Builds only the app and the UI test for one
+  # simulator; the unit tests stay in simulator-build. iPad only from a manual run (att_ipad).
+  att-recording:
+    runs-on: ${{ inputs.att_runner || 'macos-15-intel' }}
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Generate Xcode project
+        run: |
+          brew install xcodegen
+          xcodegen generate
+
+      - name: ATT recording (clean iPhone simulator)
+        timeout-minutes: 35
+        env:
+          ATT_IPAD: ${{ inputs.att_ipad && '1' || '0' }}
+        run: bash .github/scripts/att-recording.sh
+
+      - name: Upload ATT recording
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: att-recording
+          path: att/
+          if-no-files-found: warn
+          retention-days: 30
+
+      - name: ATT recording summary
+        if: always()
+        run: |
+          {
+            echo '### ATT recording'
+            echo '```'
+            cat att/order-check.txt 2>/dev/null || echo "no order check"
+            ls att att/frames 2>/dev/null | grep -E "\.(mp4|png)$" | head -30 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
