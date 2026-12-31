@@ -266,25 +266,24 @@ final class NotificationRouter: NSObject, UNUserNotificationCenterDelegate {
 }
 
 /// When to ask for an App Store rating with Apple's sheet (`requestReview`).
-/// iOS still decides whether the sheet appears. No custom rating screen.
+/// iOS still decides whether the sheet appears (at most three times in 365 days).
+/// No custom rating screen, and nothing is given for a rating (guideline 5.6.1):
+/// the ask is only Apple's sheet, with no reward, pin or needle attached.
 ///
-/// A solve counts only after real play: 8 levels finished (the tutorial is
-/// levels 1–3) and 2 days since first launch, so a first-day binge waits.
-/// Never on a tutorial level, and never on a win that is about to show an ad
-/// or another ask (the reminder card, the Remove ads offer).
-/// At most once per version, and not again until 120 days have passed, so a
-/// quick update does not spend Apple's three-a-year sheet.
+/// 1.5.4: asks after 4 solved puzzles and 1 day since first launch (was 8 and 2 days,
+/// plus a 120-day wait across versions). Only right after a successful solve, on the
+/// stitched-patch screen. Never on a tutorial level (1–3), and never on a win that is
+/// about to show an ad or another ask (the first session, the Remove ads offer).
+/// At most once per app version.
 enum ReviewMoments {
     static let firstLaunchKey = "reviewFirstLaunch"
     static let askedVersionKey = "reviewAskedVersion"
     static let askedAtKey = "reviewAskedAt"
 
-    /// Past the three tutorial levels, with a few more wins behind them.
-    static let minimumSolves = 8
-    /// A couple of days with the app installed. Same-day binges wait.
-    static let minimumAge: TimeInterval = 2 * 24 * 60 * 60
-    /// Across versions. Apple shows the sheet at most three times a year.
-    static let cooldown: TimeInterval = 120 * 24 * 60 * 60
+    /// A few wins behind the player (the tutorial is three of them).
+    static let minimumSolves = 4
+    /// A day with the app installed. A first-sitting binge waits.
+    static let minimumAge: TimeInterval = 24 * 60 * 60
     /// Levels 1–3 draw a guiding hand. A solve there is still onboarding.
     static let tutorialThroughLevel = 3
 
@@ -313,11 +312,10 @@ enum ReviewMoments {
         guard let first = decision.firstLaunch,
               decision.now.timeIntervalSince(first) >= minimumAge else { return false }
         guard !decision.version.isEmpty, decision.askedVersion != decision.version else { return false }
-        if let askedAt = decision.askedAt, decision.now.timeIntervalSince(askedAt) < cooldown { return false }
         return true
     }
 
-    /// Starts the two-day clock on the first launch that has no saved date.
+    /// Starts the one-day clock on the first launch that has no saved date.
     /// A player who already has enough solves (an update) is counted as past
     /// that wait: the install date was never stored before.
     static func noteFirstLaunch(levelsSolved: Int, now: Date = Date(), defaults: UserDefaults = .standard) {

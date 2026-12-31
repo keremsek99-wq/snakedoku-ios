@@ -1262,6 +1262,7 @@ struct GameView: View {
             guard UIApplication.shared.applicationState == .active else { return }
             ReviewMoments.markAsked()
             requestReview()
+            Track.reviewPromptShown(level: isDaily ? nil : levelNumber)
         }
     }
 

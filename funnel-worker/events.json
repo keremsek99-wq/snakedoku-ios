@@ -46,6 +46,7 @@
       "badge_backfill": {},
       "reminder": { "detail": ["yes", "no"] },
       "reminder_opened": { "detail": "id" },
+      "review_prompt_shown": { "detail": ["daily", "level"] },
       "deep_link": { "detail": "id" }
     }
   }

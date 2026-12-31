@@ -80,6 +80,8 @@ final class AnalyticsTests: XCTestCase {
         Track.collectionEquipped("kitten.bow")
         Track.reminderAnswered(accepted: true)
         Track.reminderOpened(kind: "daily")
+        Track.reviewPromptShown(level: 12)
+        Track.reviewPromptShown(level: nil)
         Track.deepLink("sewing-box")
         Track.deepLink("")
         Track.badgeEarned("first-patch")
