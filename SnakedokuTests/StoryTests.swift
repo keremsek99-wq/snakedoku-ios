@@ -385,6 +385,7 @@ final class EngagementTests: XCTestCase {
         defer { defaults.removePersistentDomain(forName: suite) }
         let day = Date(timeIntervalSince1970: 1_700_000_000)
         let version = "1.3"
+        let dayLater = day.addingTimeInterval(ReviewMoments.minimumAge)
 
         func due(solves: Int, level: Int?, ad: Bool = false, competing: Bool = false, now: Date, ver: String = "1.3") -> Bool {
             ReviewMoments.isDueNow(levelsSolved: solves, level: level, adWillShow: ad, competingPrompt: competing,
@@ -392,20 +393,20 @@ final class EngagementTests: XCTestCase {
         }
 
         XCTAssertFalse(due(solves: 0, level: 1, now: day))
-        XCTAssertFalse(due(solves: 8, level: 8, now: day))
-        XCTAssertFalse(due(solves: 8, level: 3, now: day.addingTimeInterval(ReviewMoments.minimumAge)))
-        XCTAssertFalse(due(solves: 7, level: 9, now: day.addingTimeInterval(ReviewMoments.minimumAge)))
-        XCTAssertFalse(due(solves: 8, level: 9, ad: true, now: day.addingTimeInterval(ReviewMoments.minimumAge)))
-        XCTAssertFalse(due(solves: 8, level: 9, competing: true, now: day.addingTimeInterval(ReviewMoments.minimumAge)))
-        XCTAssertTrue(due(solves: 8, level: 9, now: day.addingTimeInterval(ReviewMoments.minimumAge)))
-        XCTAssertTrue(due(solves: 8, level: nil, now: day.addingTimeInterval(ReviewMoments.minimumAge)))
+        XCTAssertFalse(due(solves: 4, level: 5, now: day), "same day as the first launch")
+        XCTAssertFalse(due(solves: 4, level: 5, now: dayLater.addingTimeInterval(-60)), "just under a day")
+        XCTAssertFalse(due(solves: 4, level: 3, now: dayLater), "tutorial level")
+        XCTAssertFalse(due(solves: 3, level: 5, now: dayLater))
+        XCTAssertFalse(due(solves: 4, level: 5, ad: true, now: dayLater))
+        XCTAssertFalse(due(solves: 4, level: 5, competing: true, now: dayLater))
+        XCTAssertTrue(due(solves: 4, level: 5, now: dayLater))
+        XCTAssertTrue(due(solves: 4, level: nil, now: dayLater))
 
-        ReviewMoments.markAsked(now: day.addingTimeInterval(ReviewMoments.minimumAge), version: version, defaults: defaults)
-        XCTAssertFalse(due(solves: 12, level: 12, now: day.addingTimeInterval(ReviewMoments.minimumAge + 86_400), ver: version))
-        XCTAssertFalse(due(solves: 12, level: 12, now: day.addingTimeInterval(ReviewMoments.minimumAge + 86_400), ver: "1.4"))
-        let later = day.addingTimeInterval(ReviewMoments.minimumAge + ReviewMoments.cooldown)
-        XCTAssertFalse(due(solves: 20, level: 20, ad: true, now: later, ver: "1.4"))
-        XCTAssertTrue(due(solves: 20, level: 20, now: later, ver: "1.4"))
+        // Once per version: not again on this one, but the next version may ask after its next solve.
+        ReviewMoments.markAsked(now: dayLater, version: version, defaults: defaults)
+        XCTAssertFalse(due(solves: 12, level: 12, now: dayLater.addingTimeInterval(86_400), ver: version))
+        XCTAssertFalse(due(solves: 20, level: 20, ad: true, now: dayLater.addingTimeInterval(86_400), ver: "1.4"))
+        XCTAssertTrue(due(solves: 20, level: 20, now: dayLater.addingTimeInterval(86_400), ver: "1.4"))
     }
 
     func testReviewUpdateTreatsEngagedPlayersAsPastTheWait() {
@@ -435,7 +436,7 @@ final class EngagementTests: XCTestCase {
     func testReviewRulesArePure() {
         let now = Date(timeIntervalSince1970: 1_800_000_000)
         var decision = ReviewMoments.Decision(
-            levelsSolved: 8, level: 9, firstLaunch: now.addingTimeInterval(-ReviewMoments.minimumAge),
+            levelsSolved: 4, level: 5, firstLaunch: now.addingTimeInterval(-ReviewMoments.minimumAge),
             now: now, version: "1.3", askedVersion: nil, askedAt: nil,
             adWillShow: false, competingPrompt: false, screenshotMode: false)
         XCTAssertTrue(ReviewMoments.isDue(decision))

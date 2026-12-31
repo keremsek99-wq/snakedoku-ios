@@ -31,6 +31,7 @@ Telefon aynı sayıları toplayıp en çok 20 kovalık paketler halinde gönderi
 | `ad_interstitial`, `ad_rewarded` | Reklamlar | | `shown`/`unavailable`; `ödül:sonuç` |
 | `offer_shown`, `purchase` | Teklif / satın alma adımı | | `teklif:kaynak`; `adım:ürün` |
 | `collection_*`, `badge`, `badge_backfill` | Dikiş kutusu, rozetler | | id |
+| `review_prompt_shown` | Apple'ın puanlama penceresi istendi (çözüm sonrası; iOS göstermeyebilir) | | `daily`, `level` |
 | `reminder`, `reminder_opened`, `deep_link`, `hard_intro` | Diğer | | |
 
 Tür grupları: `regular`, `hard`, `veryhard`, `breather`, `teach`, `piece`, `daily`. Seviye kovası: 1–200 tek tek, sonrası onluk (257 → 250).

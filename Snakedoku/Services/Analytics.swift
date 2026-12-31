@@ -251,6 +251,12 @@ enum Track {
         Analytics.count("collection_equipped", detail: B.clean(item))
     }
 
+    /// Apple's rating sheet was requested after a solve (`ReviewMoments`). iOS decides whether it
+    /// actually appears, so this counts requests. Daily patch or level, nothing more.
+    static func reviewPromptShown(level: Int?) {
+        Analytics.count("review_prompt_shown", detail: level == nil ? "daily" : "level")
+    }
+
     static func reminderAnswered(accepted: Bool) {
         Analytics.count("reminder", detail: accepted ? "yes" : "no")
     }
