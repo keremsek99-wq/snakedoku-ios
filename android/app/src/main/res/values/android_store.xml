@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android-only purchase copy. The iOS catalog still says Apple ID. -->
+    <string name="no_ads_stays_with_account" formatted="false">Buy once. It stays with your Google account on all your devices.</string>
+    <string name="no_ads_payment_charged" formatted="false">One-time purchase. Payment is charged through Google Play.</string>
+    <string name="no_ads_restore_none" formatted="false">No purchase to restore for this Google account.</string>
+</resources>
